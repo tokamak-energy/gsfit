@@ -14,7 +14,7 @@ level has been sliced, so values are gathered into a numpy array.
 
 Any number of levels may be sliced. The dimensions are gained from left to right: one
 per sliced level, in the order they appear on the path, then the leaf's own dimensions.
-So `flux_loop[:].greens.pf_active[:].value` is `(n_flux_loop, n_pf)` and
+So `coil[:].element[:].turns_with_sign` is `(n_coil, n_element)` and
 `time_slice[:].profiles_2d[0].psi` is `(n_time, n_z, n_r)`.
 """
 
@@ -53,11 +53,11 @@ class Equilibrium:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -71,8 +71,7 @@ class Equilibrium:
 # ==========================================================================
 
 class _EquilibriumBTorVacuum1Item:
-    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS
-    """
+    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS"""
 
     @property
     def r0(self) -> Path[float]:
@@ -88,8 +87,7 @@ class _EquilibriumBTorVacuum1Item:
         """
 
 class _EquilibriumBTorVacuum1Many:
-    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS
-    """
+    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS"""
 
     @property
     def r0(self) -> Path[npt.NDArray[np.float64]]:
@@ -105,115 +103,70 @@ class _EquilibriumBTorVacuum1Many:
         """
 
 class _EquilibriumCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _EquilibriumLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
-    @property
-    def numerics(self) -> _EquilibriumCodeNumericsItem:
-        """Numerical settings the Grad-Shafranov solve is run with
-        """
-    @property
-    def grid(self) -> _EquilibriumCodeGridItem:
-        """The (R, Z) grid the Grad-Shafranov equation is solved on
-        """
-    @property
-    def initial_guess(self) -> _EquilibriumCodeInitialGuessItem:
-        """Initial guess for the plasma, used to seed the first iteration
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _EquilibriumCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _EquilibriumLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
-    @property
-    def numerics(self) -> _EquilibriumCodeNumericsMany:
-        """Numerical settings the Grad-Shafranov solve is run with
-        """
-    @property
-    def grid(self) -> _EquilibriumCodeGridMany:
-        """The (R, Z) grid the Grad-Shafranov equation is solved on
-        """
-    @property
-    def initial_guess(self) -> _EquilibriumCodeInitialGuessMany:
-        """Initial guess for the plasma, used to seed the first iteration
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _EquilibriumBoundaryItem:
-    """Geometry of the plasma boundary
-    """
+    """Geometry of the plasma boundary"""
 
     @property
     def type(self) -> Path[int]:
-        """0 (limiter) or 1 (diverted)
-        """
+        """0 (limiter) or 1 (diverted)"""
     @property
     def outline(self) -> _EquilibriumRz1dDynamicAosItem:
-        """RZ outline of the plasma boundary
-        """
+        """RZ outline of the plasma boundary"""
     @property
     def psi_norm(self) -> Path[float]:
         """Value of the normalized poloidal flux at which the boundary is taken, the flux being normalized to its value at the separatrix (so psi_norm = 1 if the boundary is the separatrix)
@@ -228,8 +181,7 @@ class _EquilibriumBoundaryItem:
         """
     @property
     def geometric_axis(self) -> _EquilibriumRz0dDynamicAosItem:
-        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)
-        """
+        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)"""
     @property
     def minor_radius(self) -> Path[float]:
         """Minor radius of the plasma boundary (defined as (Rmax-Rmin) / 2 of the boundary)
@@ -286,16 +238,13 @@ class _EquilibriumBoundaryItem:
         """
     @property
     def closest_wall_point(self) -> _EquilibriumBoundaryClosestItem:
-        """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary
-        """
+        """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary"""
     @property
     def dr_dz_zero_point(self) -> _EquilibriumRz0dDynamicAosItem:
-        """Outboard point on the separatrix on which dr/dz = 0 (local maximum of the major radius of the separatrix). In case of multiple local maxima, the closest one from z=z_magnetic_axis is chosen.
-        """
+        """Outboard point on the separatrix on which dr/dz = 0 (local maximum of the major radius of the separatrix). In case of multiple local maxima, the closest one from z=z_magnetic_axis is chosen."""
     @property
     def gap(self) -> _EquilibriumGapArrayFromItem:
-        """Set of gaps, defined by a reference point and a direction.
-        """
+        """Set of gaps, defined by a reference point and a direction."""
     @property
     def rho_tor(self) -> Path[float]:
         """Toroidal flux coordinate at the selected plasma boundary
@@ -316,22 +265,17 @@ class _EquilibriumBoundaryItem:
         """
     @property
     def bounding(self) -> _EquilibriumBoundaryBoundingItem:
-        """Point which defines the plasma boundary: the limiter point when the plasma is limited, or
-the X-point when it is diverted
-        """
+        """Point which defines the plasma boundary: the limiter point when the plasma is limited, or the X-point when it is diverted"""
 
 class _EquilibriumBoundaryMany:
-    """Geometry of the plasma boundary
-    """
+    """Geometry of the plasma boundary"""
 
     @property
     def type(self) -> Path[npt.NDArray[np.int32]]:
-        """0 (limiter) or 1 (diverted)
-        """
+        """0 (limiter) or 1 (diverted)"""
     @property
     def outline(self) -> _EquilibriumRz1dDynamicAosMany:
-        """RZ outline of the plasma boundary
-        """
+        """RZ outline of the plasma boundary"""
     @property
     def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
         """Value of the normalized poloidal flux at which the boundary is taken, the flux being normalized to its value at the separatrix (so psi_norm = 1 if the boundary is the separatrix)
@@ -346,8 +290,7 @@ class _EquilibriumBoundaryMany:
         """
     @property
     def geometric_axis(self) -> _EquilibriumRz0dDynamicAosMany:
-        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)
-        """
+        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)"""
     @property
     def minor_radius(self) -> Path[npt.NDArray[np.float64]]:
         """Minor radius of the plasma boundary (defined as (Rmax-Rmin) / 2 of the boundary)
@@ -404,16 +347,13 @@ class _EquilibriumBoundaryMany:
         """
     @property
     def closest_wall_point(self) -> _EquilibriumBoundaryClosestMany:
-        """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary
-        """
+        """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary"""
     @property
     def dr_dz_zero_point(self) -> _EquilibriumRz0dDynamicAosMany:
-        """Outboard point on the separatrix on which dr/dz = 0 (local maximum of the major radius of the separatrix). In case of multiple local maxima, the closest one from z=z_magnetic_axis is chosen.
-        """
+        """Outboard point on the separatrix on which dr/dz = 0 (local maximum of the major radius of the separatrix). In case of multiple local maxima, the closest one from z=z_magnetic_axis is chosen."""
     @property
     def gap(self) -> _EquilibriumGapArrayFromMany:
-        """Set of gaps, defined by a reference point and a direction.
-        """
+        """Set of gaps, defined by a reference point and a direction."""
     @property
     def rho_tor(self) -> Path[npt.NDArray[np.float64]]:
         """Toroidal flux coordinate at the selected plasma boundary
@@ -434,12 +374,11 @@ class _EquilibriumBoundaryMany:
         """
     @property
     def bounding(self) -> _EquilibriumBoundaryBoundingMany:
-        """Point which defines the plasma boundary: the limiter point when the plasma is limited, or
-the X-point when it is diverted
-        """
+        """Point which defines the plasma boundary: the limiter point when the plasma is limited, or the X-point when it is diverted"""
 
 class _EquilibriumBoundaryBoundingItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Point which defines the plasma boundary
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -456,7 +395,8 @@ class _EquilibriumBoundaryBoundingItem:
         """
 
 class _EquilibriumBoundaryBoundingMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Point which defines the plasma boundary
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -473,8 +413,7 @@ class _EquilibriumBoundaryBoundingMany:
         """
 
 class _EquilibriumBoundaryClosestItem:
-    """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary
-    """
+    """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary"""
 
     @property
     def r(self) -> Path[float]:
@@ -496,8 +435,7 @@ class _EquilibriumBoundaryClosestItem:
         """
 
 class _EquilibriumBoundaryClosestMany:
-    """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary
-    """
+    """Position and distance to the plasma boundary of the point of the first wall which is the closest to plasma boundary"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -518,301 +456,8 @@ class _EquilibriumBoundaryClosestMany:
         Units: m
         """
 
-class _EquilibriumCodeGridItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def n_r(self) -> Path[int]:
-        """Number of grid points in the radial direction
-        """
-    @property
-    def n_z(self) -> Path[int]:
-        """Number of grid points in the vertical direction
-        """
-    @property
-    def r_min(self) -> Path[float]:
-        """Major radius of the innermost grid column
-
-        Units: m
-        """
-    @property
-    def r_max(self) -> Path[float]:
-        """Major radius of the outermost grid column
-
-        Units: m
-        """
-    @property
-    def z_min(self) -> Path[float]:
-        """Height of the lowest grid row
-
-        Units: m
-        """
-    @property
-    def z_max(self) -> Path[float]:
-        """Height of the highest grid row
-
-        Units: m
-        """
-
-class _EquilibriumCodeGridMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def n_r(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of grid points in the radial direction
-        """
-    @property
-    def n_z(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of grid points in the vertical direction
-        """
-    @property
-    def r_min(self) -> Path[npt.NDArray[np.float64]]:
-        """Major radius of the innermost grid column
-
-        Units: m
-        """
-    @property
-    def r_max(self) -> Path[npt.NDArray[np.float64]]:
-        """Major radius of the outermost grid column
-
-        Units: m
-        """
-    @property
-    def z_min(self) -> Path[npt.NDArray[np.float64]]:
-        """Height of the lowest grid row
-
-        Units: m
-        """
-    @property
-    def z_max(self) -> Path[npt.NDArray[np.float64]]:
-        """Height of the highest grid row
-
-        Units: m
-        """
-
-class _EquilibriumCodeInitialGuessItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def ip(self) -> Path[float]:
-        """Initial total plasma current
-
-        Units: A
-        """
-    @property
-    def cur_r(self) -> Path[float]:
-        """Radial centre of the initial current distribution
-
-        Units: m
-        """
-    @property
-    def cur_z(self) -> Path[float]:
-        """Vertical centre of the initial current distribution
-
-        Units: m
-        """
-    @property
-    def minor_radius(self) -> Path[float]:
-        """Radial semi-axis of the initial current distribution
-
-        Units: m
-        """
-    @property
-    def elongation(self) -> Path[float]:
-        """Elongation of the initial current distribution
-        """
-
-class _EquilibriumCodeInitialGuessMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def ip(self) -> Path[npt.NDArray[np.float64]]:
-        """Initial total plasma current
-
-        Units: A
-        """
-    @property
-    def cur_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial centre of the initial current distribution
-
-        Units: m
-        """
-    @property
-    def cur_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical centre of the initial current distribution
-
-        Units: m
-        """
-    @property
-    def minor_radius(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial semi-axis of the initial current distribution
-
-        Units: m
-        """
-    @property
-    def elongation(self) -> Path[npt.NDArray[np.float64]]:
-        """Elongation of the initial current distribution
-        """
-
-class _EquilibriumCodeNumericsItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def iterations(self) -> _EquilibriumCodeNumericsIterationsItem:
-        """Bounds on the Picard iteration loop
-        """
-    @property
-    def anderson_mixing(self) -> _EquilibriumCodeNumericsAndersonMixingItem:
-        """Mixing of the previous iteration's degrees of freedom into the current ones
-        """
-    @property
-    def pressure_edge(self) -> _EquilibriumCodeNumericsPressureEdgeItem:
-        """Treatment of the pressure at the plasma boundary
-        """
-    @property
-    def grad_shafranov_deviation_tolerance(self) -> Path[float]:
-        """Value of convergence/grad_shafranov_deviation_value below which the solution is taken as
-converged
-
-        Units: mixed
-        """
-
-class _EquilibriumCodeNumericsMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def iterations(self) -> _EquilibriumCodeNumericsIterationsMany:
-        """Bounds on the Picard iteration loop
-        """
-    @property
-    def anderson_mixing(self) -> _EquilibriumCodeNumericsAndersonMixingMany:
-        """Mixing of the previous iteration's degrees of freedom into the current ones
-        """
-    @property
-    def pressure_edge(self) -> _EquilibriumCodeNumericsPressureEdgeMany:
-        """Treatment of the pressure at the plasma boundary
-        """
-    @property
-    def grad_shafranov_deviation_tolerance(self) -> Path[npt.NDArray[np.float64]]:
-        """Value of convergence/grad_shafranov_deviation_value below which the solution is taken as
-converged
-
-        Units: mixed
-        """
-
-class _EquilibriumCodeNumericsAndersonMixingItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def use(self) -> Path[int]:
-        """Whether the mixing is applied; 0 for off, 1 for on. The data dictionary has no boolean
-base type, so this is an integer
-        """
-    @property
-    def mixing_from_previous_iter(self) -> Path[float]:
-        """Fraction of the previous iteration's degrees of freedom mixed into the current ones
-
-        Units: dimensionless
-        """
-
-class _EquilibriumCodeNumericsAndersonMixingMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def use(self) -> Path[npt.NDArray[np.int32]]:
-        """Whether the mixing is applied; 0 for off, 1 for on. The data dictionary has no boolean
-base type, so this is an integer
-        """
-    @property
-    def mixing_from_previous_iter(self) -> Path[npt.NDArray[np.float64]]:
-        """Fraction of the previous iteration's degrees of freedom mixed into the current ones
-
-        Units: dimensionless
-        """
-
-class _EquilibriumCodeNumericsPressureEdgeItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def free(self) -> Path[int]:
-        """Whether the edge pressure is fitted; 0 for a fixed zero edge pressure, 1 for a free
-parameter. The data dictionary has no boolean base type, so this is an integer
-        """
-    @property
-    def regularisation_weight(self) -> Path[float]:
-        """Weight of the regularisation which pulls the fitted edge pressure towards zero. It keeps
-the least-squares problem well-posed when few pressure sensors lie inside the plasma, and
-is applied as the row `weight * pressure_edge = 0`, so it is a weight per pascal and is
-directly comparable with a pressure sensor's `weight / expected_value`
-
-        Units: Pa^-1
-        """
-
-class _EquilibriumCodeNumericsPressureEdgeMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def free(self) -> Path[npt.NDArray[np.int32]]:
-        """Whether the edge pressure is fitted; 0 for a fixed zero edge pressure, 1 for a free
-parameter. The data dictionary has no boolean base type, so this is an integer
-        """
-    @property
-    def regularisation_weight(self) -> Path[npt.NDArray[np.float64]]:
-        """Weight of the regularisation which pulls the fitted edge pressure towards zero. It keeps
-the least-squares problem well-posed when few pressure sensors lie inside the plasma, and
-is applied as the row `weight * pressure_edge = 0`, so it is a weight per pascal and is
-directly comparable with a pressure sensor's `weight / expected_value`
-
-        Units: Pa^-1
-        """
-
-class _EquilibriumCodeNumericsIterationsItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def n_max(self) -> Path[int]:
-        """Maximum number of iterations the convergence loop is allowed to run for
-        """
-    @property
-    def n_min(self) -> Path[int]:
-        """Minimum number of iterations before the convergence test is allowed to pass
-        """
-    @property
-    def n_no_vertical_feedback(self) -> Path[int]:
-        """Number of initial iterations for which the vertical feedback is switched off
-        """
-
-class _EquilibriumCodeNumericsIterationsMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def n_max(self) -> Path[npt.NDArray[np.int32]]:
-        """Maximum number of iterations the convergence loop is allowed to run for
-        """
-    @property
-    def n_min(self) -> Path[npt.NDArray[np.int32]]:
-        """Minimum number of iterations before the convergence test is allowed to pass
-        """
-    @property
-    def n_no_vertical_feedback(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of initial iterations for which the vertical feedback is switched off
-        """
-
 class _EquilibriumConstraintsItem:
-    """Measurements to constrain the equilibrium, output values and accuracy of the fit
-    """
+    """Measurements to constrain the equilibrium, output values and accuracy of the fit"""
 
     @property
     def b_field_tor_vacuum_r(self) -> _EquilibriumConstraints0dItem:
@@ -918,12 +563,10 @@ class _EquilibriumConstraintsItem:
         """
     @property
     def x_point(self) -> _EquilibriumConstraintsPurePositionArrayFromItem:
-        """Array of X-points, for each of them the RZ position is given
-        """
+        """Array of X-points, for each of them the RZ position is given"""
     @property
     def strike_point(self) -> _EquilibriumConstraintsPurePositionArrayFromItem:
-        """Array of strike points, for each of them the RZ position is given
-        """
+        """Array of strike points, for each of them the RZ position is given"""
     @property
     def chi_squared_reduced(self) -> Path[float]:
         """Sum of the chi_squared of all constraints used for the equilibrium reconstruction, divided by the number of degrees of freedom of the identification model
@@ -932,16 +575,35 @@ class _EquilibriumConstraintsItem:
         """
     @property
     def freedom_degrees_n(self) -> Path[int]:
-        """Number of degrees of freedom of the identification model
-        """
+        """Number of degrees of freedom of the identification model"""
     @property
     def constraints_n(self) -> Path[int]:
-        """Number of constraints used (i.e. having a non-zero weight)
+        """Number of constraints used (i.e. having a non-zero weight)"""
+    @property
+    def rogowski_coil(self) -> _EquilibriumConstraints0dIpLikeArrayFromItem:
+        """Set of Rogowski coils, in the same order as `magnetics/rogowski_coil`.
+        The data dictionary has no constraint for them
+
+        Units: A
+        """
+    @property
+    def isoflux(self) -> _EquilibriumConstraintsIsofluxArrayFromItem:
+        """Set of isoflux constraints, each making a pair of points lie on the same flux surface, one for each isoflux in the fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)`.
+        The data dictionary has no constraint for them
+        """
+    @property
+    def isoflux_boundary(self) -> _EquilibriumConstraintsIsofluxBoundaryArrayFromItem:
+        """Set of isoflux boundary constraints, each making a point lie on the plasma boundary.
+        The data dictionary has no constraint for them
+        """
+    @property
+    def stationary_point(self) -> _EquilibriumConstraintsStationaryPointArrayFromItem:
+        """Set of stationary point constraints, each making both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, zero at a point: an X-point or the magnetic axis.
+        The data dictionary has no constraint for them: its `x_point(i1)` constrains the position of an X-point, not the flux there
         """
 
 class _EquilibriumConstraintsMany:
-    """Measurements to constrain the equilibrium, output values and accuracy of the fit
-    """
+    """Measurements to constrain the equilibrium, output values and accuracy of the fit"""
 
     @property
     def b_field_tor_vacuum_r(self) -> _EquilibriumConstraints0dMany:
@@ -1047,12 +709,10 @@ class _EquilibriumConstraintsMany:
         """
     @property
     def x_point(self) -> _EquilibriumConstraintsPurePositionArrayFromMany:
-        """Array of X-points, for each of them the RZ position is given
-        """
+        """Array of X-points, for each of them the RZ position is given"""
     @property
     def strike_point(self) -> _EquilibriumConstraintsPurePositionArrayFromMany:
-        """Array of strike points, for each of them the RZ position is given
-        """
+        """Array of strike points, for each of them the RZ position is given"""
     @property
     def chi_squared_reduced(self) -> Path[npt.NDArray[np.float64]]:
         """Sum of the chi_squared of all constraints used for the equilibrium reconstruction, divided by the number of degrees of freedom of the identification model
@@ -1061,16 +721,35 @@ class _EquilibriumConstraintsMany:
         """
     @property
     def freedom_degrees_n(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of degrees of freedom of the identification model
-        """
+        """Number of degrees of freedom of the identification model"""
     @property
     def constraints_n(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of constraints used (i.e. having a non-zero weight)
+        """Number of constraints used (i.e. having a non-zero weight)"""
+    @property
+    def rogowski_coil(self) -> _EquilibriumConstraints0dIpLikeArrayFromMany:
+        """Set of Rogowski coils, in the same order as `magnetics/rogowski_coil`.
+        The data dictionary has no constraint for them
+
+        Units: A
+        """
+    @property
+    def isoflux(self) -> _EquilibriumConstraintsIsofluxArrayFromMany:
+        """Set of isoflux constraints, each making a pair of points lie on the same flux surface, one for each isoflux in the fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)`.
+        The data dictionary has no constraint for them
+        """
+    @property
+    def isoflux_boundary(self) -> _EquilibriumConstraintsIsofluxBoundaryArrayFromMany:
+        """Set of isoflux boundary constraints, each making a point lie on the plasma boundary.
+        The data dictionary has no constraint for them
+        """
+    @property
+    def stationary_point(self) -> _EquilibriumConstraintsStationaryPointArrayFromMany:
+        """Set of stationary point constraints, each making both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, zero at a point: an X-point or the magnetic axis.
+        The data dictionary has no constraint for them: its `x_point(i1)` constrains the position of an X-point, not the flux there
         """
 
 class _EquilibriumConstraints0dItem:
-    """Scalar constraint with no sign convention transformation
-    """
+    """Scalar constraint with no sign convention transformation"""
 
     @property
     def measured(self) -> Path[float]:
@@ -1080,8 +759,7 @@ class _EquilibriumConstraints0dItem:
         """
     @property
     def source(self) -> Path[str]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[float]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1090,8 +768,7 @@ class _EquilibriumConstraints0dItem:
         """
     @property
     def exact(self) -> Path[int]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[float]:
         """Weight given to the measurement
@@ -1113,13 +790,36 @@ class _EquilibriumConstraints0dItem:
     @property
     def chi_squared(self) -> Path[float]:
         """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
+
+        Units: 1
+        """
+    @property
+    def name(self) -> Path[str]:
+        """Name of what was measured or fitted, matching its name in the source IDS, e.g. the `name` of a `pf_passive/loop` for `constraints/pf_passive_current(i1)`, and `magnetics/flux_loop(i1)/name` for `constraints/flux_loop(i1)`"""
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, e.g. `equilibrium_settings/constraints/flux_loop/flux_loop(i1)/expected_value` for `constraints/flux_loop(i1)`.
+        The fit weights a flux loop's measurement by `2 pi weight / expected_value`
+
+        Units: as_parent
+        """
+    @property
+    def dof(self) -> _EquilibriumConstraints0dDofArrayFromItem:
+        """The degrees of freedom the passive loop's current is fitted with: `constant_current_density`, or the loop's `n_dof` slowest decaying eigenmodes, `eig_01`, `eig_02`, ..., as its fit settings, `equilibrium_settings/pf_passive_dof/passive`, say"""
+    @property
+    def regularisations(self) -> Path[npt.NDArray[np.float64]]:
+        """The regularisations of the degrees of freedom, from the fit settings, `equilibrium_settings/pf_passive_dof/passive/regularisations`: one row of coefficients for each regularisation, one coefficient for each `dof`; no rows for none.
+        Shape = `(n_regularisations, n_dof)`
+        """
+    @property
+    def regularisations_weight(self) -> Path[npt.NDArray[np.float64]]:
+        """The weight of each regularisation in the fit, from the fit settings, `equilibrium_settings/pf_passive_dof/passive/regularisations_weight`, one for each row of `regularisations`
 
         Units: 1
         """
 
 class _EquilibriumConstraints0dMany:
-    """Scalar constraint with no sign convention transformation
-    """
+    """Scalar constraint with no sign convention transformation"""
 
     @property
     def measured(self) -> Path[npt.NDArray[np.float64]]:
@@ -1129,8 +829,7 @@ class _EquilibriumConstraints0dMany:
         """
     @property
     def source(self) -> Path[npt.NDArray[np.str_]]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1139,8 +838,7 @@ class _EquilibriumConstraints0dMany:
         """
     @property
     def exact(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[npt.NDArray[np.float64]]:
         """Weight given to the measurement
@@ -1162,13 +860,36 @@ class _EquilibriumConstraints0dMany:
     @property
     def chi_squared(self) -> Path[npt.NDArray[np.float64]]:
         """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
+
+        Units: 1
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of what was measured or fitted, matching its name in the source IDS, e.g. the `name` of a `pf_passive/loop` for `constraints/pf_passive_current(i1)`, and `magnetics/flux_loop(i1)/name` for `constraints/flux_loop(i1)`"""
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, e.g. `equilibrium_settings/constraints/flux_loop/flux_loop(i1)/expected_value` for `constraints/flux_loop(i1)`.
+        The fit weights a flux loop's measurement by `2 pi weight / expected_value`
+
+        Units: as_parent
+        """
+    @property
+    def dof(self) -> _EquilibriumConstraints0dDofArrayFromMany:
+        """The degrees of freedom the passive loop's current is fitted with: `constant_current_density`, or the loop's `n_dof` slowest decaying eigenmodes, `eig_01`, `eig_02`, ..., as its fit settings, `equilibrium_settings/pf_passive_dof/passive`, say"""
+    @property
+    def regularisations(self) -> Path[npt.NDArray[np.float64]]:
+        """The regularisations of the degrees of freedom, from the fit settings, `equilibrium_settings/pf_passive_dof/passive/regularisations`: one row of coefficients for each regularisation, one coefficient for each `dof`; no rows for none.
+        Shape = `(n_regularisations, n_dof)`
+        """
+    @property
+    def regularisations_weight(self) -> Path[npt.NDArray[np.float64]]:
+        """The weight of each regularisation in the fit, from the fit settings, `equilibrium_settings/pf_passive_dof/passive/regularisations_weight`, one for each row of `regularisations`
 
         Units: 1
         """
 
 class _EquilibriumConstraints0dB0LikeItem:
-    """Scalar constraint with toroidal-field-like sign convention
-    """
+    """Scalar constraint with toroidal-field-like sign convention"""
 
     @property
     def measured(self) -> Path[float]:
@@ -1178,8 +899,7 @@ class _EquilibriumConstraints0dB0LikeItem:
         """
     @property
     def source(self) -> Path[str]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[float]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1188,8 +908,7 @@ class _EquilibriumConstraints0dB0LikeItem:
         """
     @property
     def exact(self) -> Path[int]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[float]:
         """Weight given to the measurement
@@ -1213,11 +932,17 @@ class _EquilibriumConstraints0dB0LikeItem:
         """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
 
         Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, `equilibrium_settings/constraints/diamagnetic_flux/diamagnetic_flux/expected_value`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
         """
 
 class _EquilibriumConstraints0dB0LikeMany:
-    """Scalar constraint with toroidal-field-like sign convention
-    """
+    """Scalar constraint with toroidal-field-like sign convention"""
 
     @property
     def measured(self) -> Path[npt.NDArray[np.float64]]:
@@ -1227,8 +952,7 @@ class _EquilibriumConstraints0dB0LikeMany:
         """
     @property
     def source(self) -> Path[npt.NDArray[np.str_]]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1237,8 +961,7 @@ class _EquilibriumConstraints0dB0LikeMany:
         """
     @property
     def exact(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[npt.NDArray[np.float64]]:
         """Weight given to the measurement
@@ -1262,11 +985,65 @@ class _EquilibriumConstraints0dB0LikeMany:
         """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
 
         Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, `equilibrium_settings/constraints/diamagnetic_flux/diamagnetic_flux/expected_value`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
+        """
+
+class _EquilibriumConstraints0dDofItem:
+    """One degree of freedom of a passive loop's current: a current distribution over the loop's elements, whose amplitude the reconstruction fits
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the degree of freedom: `constant_current_density`, or `eig_01`, `eig_02`, ... for the eigenmodes, slowest decaying first"""
+    @property
+    def current_distribution(self) -> Path[npt.NDArray[np.float64]]:
+        """The current in each element of the passive loop, `pf_passive/loop(:)/element`, in their order, for a unit amplitude of this degree of freedom.
+        For `constant_current_density` it is each element's area, in m^2, so that the amplitude, `passive_dof_values`, is the current density.
+        For an eigenmode it is 100 times the eigenvector, normalised to a length of 1, and so dimensionless, so that the amplitude is a current
+
+        Units: mixed
+        """
+    @property
+    def time_constant(self) -> Path[float]:
+        """The eigenmode's time constant, the ratio of its inductance to its resistance, from the loop's mutual inductances and resistances.
+        Unset for `constant_current_density`
+
+        Units: s
+        """
+
+class _EquilibriumConstraints0dDofMany:
+    """One degree of freedom of a passive loop's current: a current distribution over the loop's elements, whose amplitude the reconstruction fits
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the degree of freedom: `constant_current_density`, or `eig_01`, `eig_02`, ... for the eigenmodes, slowest decaying first"""
+    @property
+    def current_distribution(self) -> Path[npt.NDArray[np.float64]]:
+        """The current in each element of the passive loop, `pf_passive/loop(:)/element`, in their order, for a unit amplitude of this degree of freedom.
+        For `constant_current_density` it is each element's area, in m^2, so that the amplitude, `passive_dof_values`, is the current density.
+        For an eigenmode it is 100 times the eigenvector, normalised to a length of 1, and so dimensionless, so that the amplitude is a current
+
+        Units: mixed
+        """
+    @property
+    def time_constant(self) -> Path[npt.NDArray[np.float64]]:
+        """The eigenmode's time constant, the ratio of its inductance to its resistance, from the loop's mutual inductances and resistances.
+        Unset for `constant_current_density`
+
+        Units: s
         """
 
 class _EquilibriumConstraints0dIpLikeItem:
-    """Scalar constraint with plasma-current-like sign convention
-    """
+    """Scalar constraint with plasma-current-like sign convention"""
 
     @property
     def measured(self) -> Path[float]:
@@ -1276,8 +1053,7 @@ class _EquilibriumConstraints0dIpLikeItem:
         """
     @property
     def source(self) -> Path[str]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[float]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1286,8 +1062,7 @@ class _EquilibriumConstraints0dIpLikeItem:
         """
     @property
     def exact(self) -> Path[int]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[float]:
         """Weight given to the measurement
@@ -1311,11 +1086,20 @@ class _EquilibriumConstraints0dIpLikeItem:
         """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
 
         Units: 1
+        """
+    @property
+    def name(self) -> Path[str]:
+        """Name of what was measured, matching its name in the source IDS, e.g. `pf_active/coil(i1)/name` for `constraints/pf_current(i1)`, `magnetics/rogowski_coil(i1)/name` for `constraints/rogowski_coil(i1)`, and `magnetics/ip(0)/method_name` for `constraints/ip`"""
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, e.g. `equilibrium_settings/constraints/rogowski_coil/rogowski_coil(i1)/expected_value` for `constraints/rogowski_coil(i1)`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
         """
 
 class _EquilibriumConstraints0dIpLikeMany:
-    """Scalar constraint with plasma-current-like sign convention
-    """
+    """Scalar constraint with plasma-current-like sign convention"""
 
     @property
     def measured(self) -> Path[npt.NDArray[np.float64]]:
@@ -1325,8 +1109,7 @@ class _EquilibriumConstraints0dIpLikeMany:
         """
     @property
     def source(self) -> Path[npt.NDArray[np.str_]]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1335,8 +1118,7 @@ class _EquilibriumConstraints0dIpLikeMany:
         """
     @property
     def exact(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[npt.NDArray[np.float64]]:
         """Weight given to the measurement
@@ -1361,10 +1143,19 @@ class _EquilibriumConstraints0dIpLikeMany:
 
         Units: 1
         """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of what was measured, matching its name in the source IDS, e.g. `pf_active/coil(i1)/name` for `constraints/pf_current(i1)`, `magnetics/rogowski_coil(i1)/name` for `constraints/rogowski_coil(i1)`, and `magnetics/ip(0)/method_name` for `constraints/ip`"""
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, e.g. `equilibrium_settings/constraints/rogowski_coil/rogowski_coil(i1)/expected_value` for `constraints/rogowski_coil(i1)`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
+        """
 
 class _EquilibriumConstraints0dOneLikeItem:
-    """Scalar constraint with geometry-dependent sign convention
-    """
+    """Scalar constraint with geometry-dependent sign convention"""
 
     @property
     def measured(self) -> Path[float]:
@@ -1374,8 +1165,7 @@ class _EquilibriumConstraints0dOneLikeItem:
         """
     @property
     def source(self) -> Path[str]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[float]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1384,8 +1174,7 @@ class _EquilibriumConstraints0dOneLikeItem:
         """
     @property
     def exact(self) -> Path[int]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[float]:
         """Weight given to the measurement
@@ -1410,10 +1199,19 @@ class _EquilibriumConstraints0dOneLikeItem:
 
         Units: 1
         """
+    @property
+    def name(self) -> Path[str]:
+        """Name of the poloidal field probe, matching `magnetics/b_field_pol_probe(i1)/name`, e.g. `"P101"`"""
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, `equilibrium_settings/constraints/b_field_pol_probe/b_field_pol_probe(i1)/expected_value`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
+        """
 
 class _EquilibriumConstraints0dOneLikeMany:
-    """Scalar constraint with geometry-dependent sign convention
-    """
+    """Scalar constraint with geometry-dependent sign convention"""
 
     @property
     def measured(self) -> Path[npt.NDArray[np.float64]]:
@@ -1423,8 +1221,7 @@ class _EquilibriumConstraints0dOneLikeMany:
         """
     @property
     def source(self) -> Path[npt.NDArray[np.str_]]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1433,8 +1230,7 @@ class _EquilibriumConstraints0dOneLikeMany:
         """
     @property
     def exact(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[npt.NDArray[np.float64]]:
         """Weight given to the measurement
@@ -1459,10 +1255,19 @@ class _EquilibriumConstraints0dOneLikeMany:
 
         Units: 1
         """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the poloidal field probe, matching `magnetics/b_field_pol_probe(i1)/name`, e.g. `"P101"`"""
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, `equilibrium_settings/constraints/b_field_pol_probe/b_field_pol_probe(i1)/expected_value`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
+        """
 
 class _EquilibriumConstraints0dPositionItem:
-    """Scalar constraint with R,Z,phi position
-    """
+    """Scalar constraint with R,Z,phi position"""
 
     @property
     def measured(self) -> Path[float]:
@@ -1472,12 +1277,10 @@ class _EquilibriumConstraints0dPositionItem:
         """
     @property
     def position(self) -> _EquilibriumRphizpsirho0dDynamicAos3Item:
-        """Position at which this measurement is given
-        """
+        """Position at which this measurement is given"""
     @property
     def source(self) -> Path[str]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[float]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1486,8 +1289,7 @@ class _EquilibriumConstraints0dPositionItem:
         """
     @property
     def exact(self) -> Path[int]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[float]:
         """Weight given to the measurement
@@ -1512,10 +1314,37 @@ class _EquilibriumConstraints0dPositionItem:
 
         Units: as_parent
         """
+    @property
+    def name(self) -> Path[str]:
+        """Name of the constraint, e.g. `"PRESSURE05"` for `constraints/pressure(i1)`: the prefix
+        `equilibrium_settings/constraints/pressure/pressure/sensor_name_prefix` followed by the two-digit number of the point it
+        was measured at, from 1, in the order of the points of the source IDS, e.g. `core_profiles/profiles_2d(itime)/grid/dim1`
+        """
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, e.g. `equilibrium_settings/constraints/pressure/pressure/expected_value` for `constraints/pressure(i1)`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
+        """
+    @property
+    def f(self) -> Path[float]:
+        """For `constraints/j_parallel(i1)` only: the diamagnetic function, `F = R B_phi`, on the flux surface `position/psi_norm` of
+        the equilibrium which `measured` was calculated on, `profiles_1d/f` there. With `gm5` it makes the constraint linear in the
+        source functions: the fit takes `<J . B> = 2 pi (F p' + gm5 F F' / (mu_0 F))` with them held at these values
+
+        Units: T.m
+        """
+    @property
+    def gm5(self) -> Path[float]:
+        """For `constraints/j_parallel(i1)` only: the flux-surface average of the magnetic field squared, `<B ** 2>`, on the flux
+        surface `position/psi_norm` of the equilibrium which `measured` was calculated on, `profiles_1d/gm5` there; see `f`
+
+        Units: T^2
+        """
 
 class _EquilibriumConstraints0dPositionMany:
-    """Scalar constraint with R,Z,phi position
-    """
+    """Scalar constraint with R,Z,phi position"""
 
     @property
     def measured(self) -> Path[npt.NDArray[np.float64]]:
@@ -1525,12 +1354,10 @@ class _EquilibriumConstraints0dPositionMany:
         """
     @property
     def position(self) -> _EquilibriumRphizpsirho0dDynamicAos3Many:
-        """Position at which this measurement is given
-        """
+        """Position at which this measurement is given"""
     @property
     def source(self) -> Path[npt.NDArray[np.str_]]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1539,8 +1366,7 @@ class _EquilibriumConstraints0dPositionMany:
         """
     @property
     def exact(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[npt.NDArray[np.float64]]:
         """Weight given to the measurement
@@ -1565,10 +1391,255 @@ class _EquilibriumConstraints0dPositionMany:
 
         Units: as_parent
         """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the constraint, e.g. `"PRESSURE05"` for `constraints/pressure(i1)`: the prefix
+        `equilibrium_settings/constraints/pressure/pressure/sensor_name_prefix` followed by the two-digit number of the point it
+        was measured at, from 1, in the order of the points of the source IDS, e.g. `core_profiles/profiles_2d(itime)/grid/dim1`
+        """
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the measurement is normalised by in the fit, from its fit settings, e.g. `equilibrium_settings/constraints/pressure/pressure/expected_value` for `constraints/pressure(i1)`.
+        The fit weights the measurement by `weight / expected_value`
+
+        Units: as_parent
+        """
+    @property
+    def f(self) -> Path[npt.NDArray[np.float64]]:
+        """For `constraints/j_parallel(i1)` only: the diamagnetic function, `F = R B_phi`, on the flux surface `position/psi_norm` of
+        the equilibrium which `measured` was calculated on, `profiles_1d/f` there. With `gm5` it makes the constraint linear in the
+        source functions: the fit takes `<J . B> = 2 pi (F p' + gm5 F F' / (mu_0 F))` with them held at these values
+
+        Units: T.m
+        """
+    @property
+    def gm5(self) -> Path[npt.NDArray[np.float64]]:
+        """For `constraints/j_parallel(i1)` only: the flux-surface average of the magnetic field squared, `<B ** 2>`, on the flux
+        surface `position/psi_norm` of the equilibrium which `measured` was calculated on, `profiles_1d/gm5` there; see `f`
+
+        Units: T^2
+        """
+
+class _EquilibriumConstraintsIsofluxItem:
+    """An isoflux constraint: two points, `position_1` and `position_2`, which lie on the same flux surface, so that the poloidal flux at the first minus the poloidal flux at the second is zero.
+    The points can move from one time-slice to the next, e.g. when they are read from another reconstruction's boundary; a time-slice where either point is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the isoflux constraint, matching its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/name`"""
+    @property
+    def position_1(self) -> _EquilibriumRphizpsirho0dDynamicAos3Item:
+        """The first point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def position_2(self) -> _EquilibriumRphizpsirho0dDynamicAos3Item:
+        """The second point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def measured(self) -> Path[float]:
+        """The poloidal flux at `position_1` minus the poloidal flux at `position_2` which is fitted: zero, as the two points lie on the same flux surface
+
+        Units: Wb
+        """
+    @property
+    def source(self) -> Path[str]:
+        """Path to the source data the two points were read from"""
+    @property
+    def time_measurement(self) -> Path[float]:
+        """Exact time slice used from the time array of the source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def weight(self) -> Path[float]:
+        """Weight given to the constraint, from its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/weight`
+
+        Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the flux difference is normalised by in the fit, from its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/expected_value`.
+        The fit weights the constraint by `weight / expected_value`
+
+        Units: Wb
+        """
+    @property
+    def reconstructed(self) -> Path[float]:
+        """The poloidal flux at `position_1` minus the poloidal flux at `position_2` in the reconstructed equilibrium, `position_1/psi - position_2/psi`
+
+        Units: Wb
+        """
+    @property
+    def chi_squared(self) -> Path[float]:
+        """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / expected_value^2
+
+        Units: 1
+        """
+
+class _EquilibriumConstraintsIsofluxMany:
+    """An isoflux constraint: two points, `position_1` and `position_2`, which lie on the same flux surface, so that the poloidal flux at the first minus the poloidal flux at the second is zero.
+    The points can move from one time-slice to the next, e.g. when they are read from another reconstruction's boundary; a time-slice where either point is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the isoflux constraint, matching its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/name`"""
+    @property
+    def position_1(self) -> _EquilibriumRphizpsirho0dDynamicAos3Many:
+        """The first point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def position_2(self) -> _EquilibriumRphizpsirho0dDynamicAos3Many:
+        """The second point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def measured(self) -> Path[npt.NDArray[np.float64]]:
+        """The poloidal flux at `position_1` minus the poloidal flux at `position_2` which is fitted: zero, as the two points lie on the same flux surface
+
+        Units: Wb
+        """
+    @property
+    def source(self) -> Path[npt.NDArray[np.str_]]:
+        """Path to the source data the two points were read from"""
+    @property
+    def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
+        """Exact time slice used from the time array of the source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def weight(self) -> Path[npt.NDArray[np.float64]]:
+        """Weight given to the constraint, from its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/weight`
+
+        Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the flux difference is normalised by in the fit, from its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/expected_value`.
+        The fit weights the constraint by `weight / expected_value`
+
+        Units: Wb
+        """
+    @property
+    def reconstructed(self) -> Path[npt.NDArray[np.float64]]:
+        """The poloidal flux at `position_1` minus the poloidal flux at `position_2` in the reconstructed equilibrium, `position_1/psi - position_2/psi`
+
+        Units: Wb
+        """
+    @property
+    def chi_squared(self) -> Path[npt.NDArray[np.float64]]:
+        """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / expected_value^2
+
+        Units: 1
+        """
+
+class _EquilibriumConstraintsIsofluxBoundaryItem:
+    """An isoflux boundary constraint: a point, `position`, which lies on the plasma boundary, so that the poloidal flux there minus the poloidal flux at the boundary, `boundary/psi`, is zero.
+    The point can move from one time-slice to the next, e.g. when it is read from another reconstruction's boundary; a time-slice where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the isoflux boundary constraint"""
+    @property
+    def position(self) -> _EquilibriumRphizpsirho0dDynamicAos3Item:
+        """The point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def measured(self) -> Path[float]:
+        """The poloidal flux at `position` minus the poloidal flux at the boundary which is fitted: zero, as the point lies on the boundary
+
+        Units: Wb
+        """
+    @property
+    def source(self) -> Path[str]:
+        """Path to the source data the point was read from"""
+    @property
+    def time_measurement(self) -> Path[float]:
+        """Exact time slice used from the time array of the source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def weight(self) -> Path[float]:
+        """Weight given to the constraint, from its fit settings
+
+        Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude the flux difference is normalised by in the fit, from its fit settings.
+        The fit weights the constraint by `weight / expected_value`
+
+        Units: Wb
+        """
+    @property
+    def reconstructed(self) -> Path[float]:
+        """The poloidal flux at `position` minus the poloidal flux at the boundary in the reconstructed equilibrium, `position/psi - boundary/psi`
+
+        Units: Wb
+        """
+    @property
+    def chi_squared(self) -> Path[float]:
+        """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / expected_value^2
+
+        Units: 1
+        """
+
+class _EquilibriumConstraintsIsofluxBoundaryMany:
+    """An isoflux boundary constraint: a point, `position`, which lies on the plasma boundary, so that the poloidal flux there minus the poloidal flux at the boundary, `boundary/psi`, is zero.
+    The point can move from one time-slice to the next, e.g. when it is read from another reconstruction's boundary; a time-slice where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the isoflux boundary constraint"""
+    @property
+    def position(self) -> _EquilibriumRphizpsirho0dDynamicAos3Many:
+        """The point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def measured(self) -> Path[npt.NDArray[np.float64]]:
+        """The poloidal flux at `position` minus the poloidal flux at the boundary which is fitted: zero, as the point lies on the boundary
+
+        Units: Wb
+        """
+    @property
+    def source(self) -> Path[npt.NDArray[np.str_]]:
+        """Path to the source data the point was read from"""
+    @property
+    def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
+        """Exact time slice used from the time array of the source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def weight(self) -> Path[npt.NDArray[np.float64]]:
+        """Weight given to the constraint, from its fit settings
+
+        Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude the flux difference is normalised by in the fit, from its fit settings.
+        The fit weights the constraint by `weight / expected_value`
+
+        Units: Wb
+        """
+    @property
+    def reconstructed(self) -> Path[npt.NDArray[np.float64]]:
+        """The poloidal flux at `position` minus the poloidal flux at the boundary in the reconstructed equilibrium, `position/psi - boundary/psi`
+
+        Units: Wb
+        """
+    @property
+    def chi_squared(self) -> Path[npt.NDArray[np.float64]]:
+        """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / expected_value^2
+
+        Units: 1
+        """
 
 class _EquilibriumConstraintsMagnetizationItem:
-    """Magnetization constraints along R and Z axis
-    """
+    """Magnetization constraints along R and Z axis"""
 
     @property
     def magnetization_r(self) -> _EquilibriumConstraints0dItem:
@@ -1584,8 +1655,7 @@ class _EquilibriumConstraintsMagnetizationItem:
         """
 
 class _EquilibriumConstraintsMagnetizationMany:
-    """Magnetization constraints along R and Z axis
-    """
+    """Magnetization constraints along R and Z axis"""
 
     @property
     def magnetization_r(self) -> _EquilibriumConstraints0dMany:
@@ -1601,17 +1671,14 @@ class _EquilibriumConstraintsMagnetizationMany:
         """
 
 class _EquilibriumConstraintsPurePositionItem:
-    """R,Z position constraint
-    """
+    """R,Z position constraint"""
 
     @property
     def position_measured(self) -> _EquilibriumRz0dDynamicAosItem:
-        """Measured or estimated position
-        """
+        """Measured or estimated position"""
     @property
     def source(self) -> Path[str]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[float]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1620,8 +1687,7 @@ class _EquilibriumConstraintsPurePositionItem:
         """
     @property
     def exact(self) -> Path[int]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[float]:
         """Weight given to the measurement
@@ -1636,8 +1702,7 @@ class _EquilibriumConstraintsPurePositionItem:
         """
     @property
     def position_reconstructed(self) -> _EquilibriumRz0dDynamicAosItem:
-        """Position estimated from the reconstructed equilibrium
-        """
+        """Position estimated from the reconstructed equilibrium"""
     @property
     def chi_squared_r(self) -> Path[float]:
         """Squared error on the major radius normalized by the variance considered in the minimization process : chi_squared = weight^2 *(position_reconstructed/r - position_measured/r)^2 / sigma^2, where sigma is the standard deviation of the measurement error
@@ -1652,17 +1717,14 @@ class _EquilibriumConstraintsPurePositionItem:
         """
 
 class _EquilibriumConstraintsPurePositionMany:
-    """R,Z position constraint
-    """
+    """R,Z position constraint"""
 
     @property
     def position_measured(self) -> _EquilibriumRz0dDynamicAosMany:
-        """Measured or estimated position
-        """
+        """Measured or estimated position"""
     @property
     def source(self) -> Path[npt.NDArray[np.str_]]:
-        """Path to the source data for this measurement in the IMAS data dictionary
-        """
+        """Path to the source data for this measurement in the IMAS data dictionary"""
     @property
     def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
         """Exact time slice used from the time array of the measurement source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
@@ -1671,8 +1733,7 @@ class _EquilibriumConstraintsPurePositionMany:
         """
     @property
     def exact(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit
-        """
+        """Integer flag : 1 means exact data, taken as an exact input without being fitted; 0 means the equilibrium code does a least square fit"""
     @property
     def weight(self) -> Path[npt.NDArray[np.float64]]:
         """Weight given to the measurement
@@ -1687,8 +1748,7 @@ class _EquilibriumConstraintsPurePositionMany:
         """
     @property
     def position_reconstructed(self) -> _EquilibriumRz0dDynamicAosMany:
-        """Position estimated from the reconstructed equilibrium
-        """
+        """Position estimated from the reconstructed equilibrium"""
     @property
     def chi_squared_r(self) -> Path[npt.NDArray[np.float64]]:
         """Squared error on the major radius normalized by the variance considered in the minimization process : chi_squared = weight^2 *(position_reconstructed/r - position_measured/r)^2 / sigma^2, where sigma is the standard deviation of the measurement error
@@ -1702,44 +1762,165 @@ class _EquilibriumConstraintsPurePositionMany:
         Units: m^-2
         """
 
-class _EquilibriumContourTreeItem:
-    """A structure to store the location, value, and connectivity of poloidal flux critical points and limiter points
+class _EquilibriumConstraintsStationaryPointItem:
+    """A stationary point constraint: a point, `position`, where both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, are zero, either an X-point or the magnetic axis.
+    The point can move from one time-slice to the next, e.g. when it is read from another reconstruction; a time-slice where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the stationary point constraint, e.g. `"MAGNETIC_AXIS"` or `"X_POINT_LOWER"`"""
+    @property
+    def position(self) -> _EquilibriumRphizpsirho0dDynamicAos3Item:
+        """The point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def source(self) -> Path[str]:
+        """Path to the source data the point was read from"""
+    @property
+    def time_measurement(self) -> Path[float]:
+        """Exact time slice used from the time array of the source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def weight(self) -> Path[float]:
+        """Weight given to the constraint, from its fit settings
+
+        Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[float]:
+        """The magnitude each derivative of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, is normalised by in the fit, from its fit settings.
+        The fit weights each derivative by `weight / expected_value`
+
+        Units: Wb.m^-1
+        """
+    @property
+    def d_psi_d_r(self) -> _EquilibriumConstraintsStationaryPointDPsiItem:
+        """The radial derivative of the poloidal flux at `position`"""
+    @property
+    def d_psi_d_z(self) -> _EquilibriumConstraintsStationaryPointDPsiItem:
+        """The vertical derivative of the poloidal flux at `position`"""
+
+class _EquilibriumConstraintsStationaryPointMany:
+    """A stationary point constraint: a point, `position`, where both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, are zero, either an X-point or the magnetic axis.
+    The point can move from one time-slice to the next, e.g. when it is read from another reconstruction; a time-slice where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the stationary point constraint, e.g. `"MAGNETIC_AXIS"` or `"X_POINT_LOWER"`"""
+    @property
+    def position(self) -> _EquilibriumRphizpsirho0dDynamicAos3Many:
+        """The point, `r` and `z`, interpolated onto the time-slice's time, and the poloidal flux there in the reconstructed equilibrium, `psi`"""
+    @property
+    def source(self) -> Path[npt.NDArray[np.str_]]:
+        """Path to the source data the point was read from"""
+    @property
+    def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
+        """Exact time slice used from the time array of the source data. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def weight(self) -> Path[npt.NDArray[np.float64]]:
+        """Weight given to the constraint, from its fit settings
+
+        Units: 1
+        """
+    @property
+    def expected_value(self) -> Path[npt.NDArray[np.float64]]:
+        """The magnitude each derivative of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, is normalised by in the fit, from its fit settings.
+        The fit weights each derivative by `weight / expected_value`
+
+        Units: Wb.m^-1
+        """
+    @property
+    def d_psi_d_r(self) -> _EquilibriumConstraintsStationaryPointDPsiMany:
+        """The radial derivative of the poloidal flux at `position`"""
+    @property
+    def d_psi_d_z(self) -> _EquilibriumConstraintsStationaryPointDPsiMany:
+        """The vertical derivative of the poloidal flux at `position`"""
+
+class _EquilibriumConstraintsStationaryPointDPsiItem:
+    """One derivative of the poloidal flux at a stationary point, `d_psi_d_r` or `d_psi_d_z`
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def measured(self) -> Path[float]:
+        """The derivative which is fitted: zero, as the poloidal flux is stationary at a stationary point
+
+        Units: Wb.m^-1
+        """
+    @property
+    def reconstructed(self) -> Path[float]:
+        """The derivative at the stationary point's `position` in the reconstructed equilibrium
+
+        Units: Wb.m^-1
+        """
+    @property
+    def chi_squared(self) -> Path[float]:
+        """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / expected_value^2, with the stationary point's `weight` and `expected_value`
+
+        Units: 1
+        """
+
+class _EquilibriumConstraintsStationaryPointDPsiMany:
+    """One derivative of the poloidal flux at a stationary point, `d_psi_d_r` or `d_psi_d_z`
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
+    """
+
+    @property
+    def measured(self) -> Path[npt.NDArray[np.float64]]:
+        """The derivative which is fitted: zero, as the poloidal flux is stationary at a stationary point
+
+        Units: Wb.m^-1
+        """
+    @property
+    def reconstructed(self) -> Path[npt.NDArray[np.float64]]:
+        """The derivative at the stationary point's `position` in the reconstructed equilibrium
+
+        Units: Wb.m^-1
+        """
+    @property
+    def chi_squared(self) -> Path[npt.NDArray[np.float64]]:
+        """Squared error normalized by the variance considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / expected_value^2, with the stationary point's `weight` and `expected_value`
+
+        Units: 1
+        """
+
+class _EquilibriumContourTreeItem:
+    """A structure to store the location, value, and connectivity of poloidal flux critical points and limiter points"""
 
     @property
     def node(self) -> _EquilibriumContourTreeNodeArrayFromItem:
-        """Set of critical points and limiter points of the poloidal flux. Each node is defined by its critical type (see critical_type), node type (see node_type), and position within the poloidal plane. All ordering rules below are defined in terms of normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), which is 0 at the magnetic axis and 1 at the plasma boundary. Nodes are partitioned into two groups: critical points (critical_type 0, 1, 2) occupy the leading indices, followed by limiter points (critical_type 3). Within each partition, nodes are ordered by ascending psi_norm; ties are broken by ascending R, then ascending Z. Node 0 must contain the primary O-point (magnetic axis), which has psi_norm = 0. Node 1 must contain the primary X-point, defined as the X-point with the lowest psi_norm value. For double-null divertor (DND) configurations, the secondary X-point has a higher psi_norm value and must be stored at a higher node index than the primary; the two psi_norm values are always distinct in practice. For limiter-bounded plasmas where no X-point defines the LCFS, node 1 should contain the X-point with the lowest psi_norm value (nearest to the plasma boundary), if any X-point exists. If no X-points exist, nodes are ordered by ascending psi_norm starting from node 1. For doublet or multi-region plasmas, each confined plasma region has its own O-point; additional O-points follow the same ascending psi_norm ordering. When limiter points are absent, only the critical point partition is present and the ordering is unchanged from earlier versions. The node_type identifier distinguishes O-points that represent confined plasma regions (node_type = plasma) from vacuum field extrema (node_type = vacuum).
-        """
+        """Set of critical points and limiter points of the poloidal flux. Each node is defined by its critical type (see critical_type), node type (see node_type), and position within the poloidal plane. All ordering rules below are defined in terms of normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), which is 0 at the magnetic axis and 1 at the plasma boundary. Nodes are partitioned into two groups: critical points (critical_type 0, 1, 2) occupy the leading indices, followed by limiter points (critical_type 3). Within each partition, nodes are ordered by ascending psi_norm; ties are broken by ascending R, then ascending Z. Node 0 must contain the primary O-point (magnetic axis), which has psi_norm = 0. Node 1 must contain the primary X-point, defined as the X-point with the lowest psi_norm value. For double-null divertor (DND) configurations, the secondary X-point has a higher psi_norm value and must be stored at a higher node index than the primary; the two psi_norm values are always distinct in practice. For limiter-bounded plasmas where no X-point defines the LCFS, node 1 should contain the X-point with the lowest psi_norm value (nearest to the plasma boundary), if any X-point exists. If no X-points exist, nodes are ordered by ascending psi_norm starting from node 1. For doublet or multi-region plasmas, each confined plasma region has its own O-point; additional O-points follow the same ascending psi_norm ordering. When limiter points are absent, only the critical point partition is present and the ordering is unchanged from earlier versions. The node_type identifier distinguishes O-points that represent confined plasma regions (node_type = plasma) from vacuum field extrema (node_type = vacuum)."""
     @property
     def edges(self) -> Path[npt.NDArray[np.int32]]:
-        """Edges encode the Reeb graph (contour tree) of the poloidal flux by connecting topologically adjacent nodes. For each edge (1st dimension), the indices of the two connected nodes are listed (indices referring to the ../node array). An edge (i, j) indicates that sweeping the contour level continuously between the psi values at nodes i and j encounters no other critical point or limiter point. Limiter point nodes participate in edges like any other node; they are inserted by splitting an existing edge at the limiter point's psi level, replacing one edge with two. The number of edges equals n_nodes minus the number of connected components of the graph. For simply-connected 2D domains the graph is a tree with n_edges = n_nodes - 1. For doublet or multi-island configurations the graph may be a forest of disconnected trees. Each edge pair must be stored with the lower node index first (edges[k, 0] < edges[k, 1]).
-        """
+        """Edges encode the Reeb graph (contour tree) of the poloidal flux by connecting topologically adjacent nodes. For each edge (1st dimension), the indices of the two connected nodes are listed (indices referring to the ../node array). An edge (i, j) indicates that sweeping the contour level continuously between the psi values at nodes i and j encounters no other critical point or limiter point. Limiter point nodes participate in edges like any other node; they are inserted by splitting an existing edge at the limiter point's psi level, replacing one edge with two. The number of edges equals n_nodes minus the number of connected components of the graph. For simply-connected 2D domains the graph is a tree with n_edges = n_nodes - 1. For doublet or multi-island configurations the graph may be a forest of disconnected trees. Each edge pair must be stored with the lower node index first (edges[k, 0] < edges[k, 1])."""
 
 class _EquilibriumContourTreeMany:
-    """A structure to store the location, value, and connectivity of poloidal flux critical points and limiter points
-    """
+    """A structure to store the location, value, and connectivity of poloidal flux critical points and limiter points"""
 
     @property
     def node(self) -> _EquilibriumContourTreeNodeArrayFromMany:
-        """Set of critical points and limiter points of the poloidal flux. Each node is defined by its critical type (see critical_type), node type (see node_type), and position within the poloidal plane. All ordering rules below are defined in terms of normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), which is 0 at the magnetic axis and 1 at the plasma boundary. Nodes are partitioned into two groups: critical points (critical_type 0, 1, 2) occupy the leading indices, followed by limiter points (critical_type 3). Within each partition, nodes are ordered by ascending psi_norm; ties are broken by ascending R, then ascending Z. Node 0 must contain the primary O-point (magnetic axis), which has psi_norm = 0. Node 1 must contain the primary X-point, defined as the X-point with the lowest psi_norm value. For double-null divertor (DND) configurations, the secondary X-point has a higher psi_norm value and must be stored at a higher node index than the primary; the two psi_norm values are always distinct in practice. For limiter-bounded plasmas where no X-point defines the LCFS, node 1 should contain the X-point with the lowest psi_norm value (nearest to the plasma boundary), if any X-point exists. If no X-points exist, nodes are ordered by ascending psi_norm starting from node 1. For doublet or multi-region plasmas, each confined plasma region has its own O-point; additional O-points follow the same ascending psi_norm ordering. When limiter points are absent, only the critical point partition is present and the ordering is unchanged from earlier versions. The node_type identifier distinguishes O-points that represent confined plasma regions (node_type = plasma) from vacuum field extrema (node_type = vacuum).
-        """
+        """Set of critical points and limiter points of the poloidal flux. Each node is defined by its critical type (see critical_type), node type (see node_type), and position within the poloidal plane. All ordering rules below are defined in terms of normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), which is 0 at the magnetic axis and 1 at the plasma boundary. Nodes are partitioned into two groups: critical points (critical_type 0, 1, 2) occupy the leading indices, followed by limiter points (critical_type 3). Within each partition, nodes are ordered by ascending psi_norm; ties are broken by ascending R, then ascending Z. Node 0 must contain the primary O-point (magnetic axis), which has psi_norm = 0. Node 1 must contain the primary X-point, defined as the X-point with the lowest psi_norm value. For double-null divertor (DND) configurations, the secondary X-point has a higher psi_norm value and must be stored at a higher node index than the primary; the two psi_norm values are always distinct in practice. For limiter-bounded plasmas where no X-point defines the LCFS, node 1 should contain the X-point with the lowest psi_norm value (nearest to the plasma boundary), if any X-point exists. If no X-points exist, nodes are ordered by ascending psi_norm starting from node 1. For doublet or multi-region plasmas, each confined plasma region has its own O-point; additional O-points follow the same ascending psi_norm ordering. When limiter points are absent, only the critical point partition is present and the ordering is unchanged from earlier versions. The node_type identifier distinguishes O-points that represent confined plasma regions (node_type = plasma) from vacuum field extrema (node_type = vacuum)."""
     @property
     def edges(self) -> Path[npt.NDArray[np.int32]]:
-        """Edges encode the Reeb graph (contour tree) of the poloidal flux by connecting topologically adjacent nodes. For each edge (1st dimension), the indices of the two connected nodes are listed (indices referring to the ../node array). An edge (i, j) indicates that sweeping the contour level continuously between the psi values at nodes i and j encounters no other critical point or limiter point. Limiter point nodes participate in edges like any other node; they are inserted by splitting an existing edge at the limiter point's psi level, replacing one edge with two. The number of edges equals n_nodes minus the number of connected components of the graph. For simply-connected 2D domains the graph is a tree with n_edges = n_nodes - 1. For doublet or multi-island configurations the graph may be a forest of disconnected trees. Each edge pair must be stored with the lower node index first (edges[k, 0] < edges[k, 1]).
-        """
+        """Edges encode the Reeb graph (contour tree) of the poloidal flux by connecting topologically adjacent nodes. For each edge (1st dimension), the indices of the two connected nodes are listed (indices referring to the ../node array). An edge (i, j) indicates that sweeping the contour level continuously between the psi values at nodes i and j encounters no other critical point or limiter point. Limiter point nodes participate in edges like any other node; they are inserted by splitting an existing edge at the limiter point's psi level, replacing one edge with two. The number of edges equals n_nodes minus the number of connected components of the graph. For simply-connected 2D domains the graph is a tree with n_edges = n_nodes - 1. For doublet or multi-island configurations the graph may be a forest of disconnected trees. Each edge pair must be stored with the lower node index first (edges[k, 0] < edges[k, 1])."""
 
 class _EquilibriumContourTreeNodeItem:
-    """Node description for critical points and limiter points
-    """
+    """Node description for critical points and limiter points"""
 
     @property
     def critical_type(self) -> Path[int]:
-        """Critical-point type of the poloidal flux: 0 = local minimum, 1 = saddle (X-point), 2 = local maximum, 3 = limiter point. Whether the magnetic axis is a minimum or maximum of psi depends on the sign of the plasma current. A limiter point represents a point on the first wall where the plasma boundary makes contact. Limiter point nodes are inserted by splitting an existing tree edge at the limiter point's psi level; they have degree 2 in the tree. A limiter point is valid only if it belongs to the same connected component as at least one O-point in the subgraph obtained by removing all saddle nodes (critical_type = 1). Limiter points store the last closed flux surface passing through the limiter point in their levelset
-        """
+        """Critical-point type of the poloidal flux: 0 = local minimum, 1 = saddle (X-point), 2 = local maximum, 3 = limiter point. Whether the magnetic axis is a minimum or maximum of psi depends on the sign of the plasma current. A limiter point represents a point on the first wall where the plasma boundary makes contact. Limiter point nodes are inserted by splitting an existing tree edge at the limiter point's psi level; they have degree 2 in the tree. A limiter point is valid only if it belongs to the same connected component as at least one O-point in the subgraph obtained by removing all saddle nodes (critical_type = 1). Limiter points store the last closed flux surface passing through the limiter point in their levelset"""
     @property
     def node_type(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Identifies whether this node represents a confined plasma feature or a vacuum field feature. Only meaningful for O-point nodes (critical_type 0 or 2). Limiter points are always plasma features. X-points and saddle points do not require classification
-        """
+        """Identifies whether this node represents a confined plasma feature or a vacuum field feature. Only meaningful for O-point nodes (critical_type 0 or 2). Limiter points are always plasma features. X-points and saddle points do not require classification"""
     @property
     def r(self) -> Path[float]:
         """Major radius
@@ -1760,21 +1941,17 @@ class _EquilibriumContourTreeNodeItem:
         """
     @property
     def levelset(self) -> _EquilibriumRz1dDynamicAosArrayFromItem:
-        """Poloidal flux contour segments at the node's psi value that are topologically connected to the node. Each element of the array of structures stores one distinct contour segment. Only segments whose contour passes through the node are included; disconnected contours that share the same psi value but are spatially remote must be excluded. For O-points (flux extrema), no contour passes through the extremum and this field must contain a single entry with empty r and z arrays. For limiter points, the levelset contains the last closed flux surface (LCFS) that passes through the limiter point. For X-points, the segments are ordered as follows: segment 0 is the last closed flux surface (LCFS), the closed contour bounding the confined plasma that passes through the X-point. Segments 1..N are divertor or scrape-off layer leg contours, ordered by their departure angle from the X-point measured counterclockwise from the outboard midplane (theta=0 at R_max, Z of the X-point) in the standard (R, Z) poloidal plane. A standard single-null divertor (SND) X-point has 2 segments: the LCFS and the divertor legs. A double-null divertor (DND) has 2 segments per X-point; the primary X-point (lower psi_norm, closer to the magnetic axis) is stored at a lower node index than the secondary, so their levelsets are unambiguously associated. An exact snowflake, where two X-points merge into a single higher-order null with 6 separatrix branches, produces 3 segments: the LCFS and 2 distinct divertor channel contours.
-        """
+        """Poloidal flux contour segments at the node's psi value that are topologically connected to the node. Each element of the array of structures stores one distinct contour segment. Only segments whose contour passes through the node are included; disconnected contours that share the same psi value but are spatially remote must be excluded. For O-points (flux extrema), no contour passes through the extremum and this field must contain a single entry with empty r and z arrays. For limiter points, the levelset contains the last closed flux surface (LCFS) that passes through the limiter point. For X-points, the segments are ordered as follows: segment 0 is the last closed flux surface (LCFS), the closed contour bounding the confined plasma that passes through the X-point. Segments 1..N are divertor or scrape-off layer leg contours, ordered by their departure angle from the X-point measured counterclockwise from the outboard midplane (theta=0 at R_max, Z of the X-point) in the standard (R, Z) poloidal plane. A standard single-null divertor (SND) X-point has 2 segments: the LCFS and the divertor legs. A double-null divertor (DND) has 2 segments per X-point; the primary X-point (lower psi_norm, closer to the magnetic axis) is stored at a lower node index than the secondary, so their levelsets are unambiguously associated. An exact snowflake, where two X-points merge into a single higher-order null with 6 separatrix branches, produces 3 segments: the LCFS and 2 distinct divertor channel contours."""
 
 class _EquilibriumContourTreeNodeMany:
-    """Node description for critical points and limiter points
-    """
+    """Node description for critical points and limiter points"""
 
     @property
     def critical_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Critical-point type of the poloidal flux: 0 = local minimum, 1 = saddle (X-point), 2 = local maximum, 3 = limiter point. Whether the magnetic axis is a minimum or maximum of psi depends on the sign of the plasma current. A limiter point represents a point on the first wall where the plasma boundary makes contact. Limiter point nodes are inserted by splitting an existing tree edge at the limiter point's psi level; they have degree 2 in the tree. A limiter point is valid only if it belongs to the same connected component as at least one O-point in the subgraph obtained by removing all saddle nodes (critical_type = 1). Limiter points store the last closed flux surface passing through the limiter point in their levelset
-        """
+        """Critical-point type of the poloidal flux: 0 = local minimum, 1 = saddle (X-point), 2 = local maximum, 3 = limiter point. Whether the magnetic axis is a minimum or maximum of psi depends on the sign of the plasma current. A limiter point represents a point on the first wall where the plasma boundary makes contact. Limiter point nodes are inserted by splitting an existing tree edge at the limiter point's psi level; they have degree 2 in the tree. A limiter point is valid only if it belongs to the same connected component as at least one O-point in the subgraph obtained by removing all saddle nodes (critical_type = 1). Limiter points store the last closed flux surface passing through the limiter point in their levelset"""
     @property
     def node_type(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Identifies whether this node represents a confined plasma feature or a vacuum field feature. Only meaningful for O-point nodes (critical_type 0 or 2). Limiter points are always plasma features. X-points and saddle points do not require classification
-        """
+        """Identifies whether this node represents a confined plasma feature or a vacuum field feature. Only meaningful for O-point nodes (critical_type 0 or 2). Limiter points are always plasma features. X-points and saddle points do not require classification"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Major radius
@@ -1795,21 +1972,17 @@ class _EquilibriumContourTreeNodeMany:
         """
     @property
     def levelset(self) -> _EquilibriumRz1dDynamicAosArrayFromMany:
-        """Poloidal flux contour segments at the node's psi value that are topologically connected to the node. Each element of the array of structures stores one distinct contour segment. Only segments whose contour passes through the node are included; disconnected contours that share the same psi value but are spatially remote must be excluded. For O-points (flux extrema), no contour passes through the extremum and this field must contain a single entry with empty r and z arrays. For limiter points, the levelset contains the last closed flux surface (LCFS) that passes through the limiter point. For X-points, the segments are ordered as follows: segment 0 is the last closed flux surface (LCFS), the closed contour bounding the confined plasma that passes through the X-point. Segments 1..N are divertor or scrape-off layer leg contours, ordered by their departure angle from the X-point measured counterclockwise from the outboard midplane (theta=0 at R_max, Z of the X-point) in the standard (R, Z) poloidal plane. A standard single-null divertor (SND) X-point has 2 segments: the LCFS and the divertor legs. A double-null divertor (DND) has 2 segments per X-point; the primary X-point (lower psi_norm, closer to the magnetic axis) is stored at a lower node index than the secondary, so their levelsets are unambiguously associated. An exact snowflake, where two X-points merge into a single higher-order null with 6 separatrix branches, produces 3 segments: the LCFS and 2 distinct divertor channel contours.
-        """
+        """Poloidal flux contour segments at the node's psi value that are topologically connected to the node. Each element of the array of structures stores one distinct contour segment. Only segments whose contour passes through the node are included; disconnected contours that share the same psi value but are spatially remote must be excluded. For O-points (flux extrema), no contour passes through the extremum and this field must contain a single entry with empty r and z arrays. For limiter points, the levelset contains the last closed flux surface (LCFS) that passes through the limiter point. For X-points, the segments are ordered as follows: segment 0 is the last closed flux surface (LCFS), the closed contour bounding the confined plasma that passes through the X-point. Segments 1..N are divertor or scrape-off layer leg contours, ordered by their departure angle from the X-point measured counterclockwise from the outboard midplane (theta=0 at R_max, Z of the X-point) in the standard (R, Z) poloidal plane. A standard single-null divertor (SND) X-point has 2 segments: the LCFS and the divertor legs. A double-null divertor (DND) has 2 segments per X-point; the primary X-point (lower psi_norm, closer to the magnetic axis) is stored at a lower node index than the secondary, so their levelsets are unambiguously associated. An exact snowflake, where two X-points merge into a single higher-order null with 6 separatrix branches, produces 3 segments: the LCFS and 2 distinct divertor channel contours."""
 
 class _EquilibriumConvergenceItem:
-    """Convergence details for the equilibrium calculation
-    """
+    """Convergence details for the equilibrium calculation"""
 
     @property
     def iterations_n(self) -> Path[int]:
-        """Number of iterations carried out in the convergence loop
-        """
+        """Number of iterations carried out in the convergence loop"""
     @property
     def grad_shafranov_deviation_expression(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Expression for calculating the residual deviation between the left and right hand side of the Grad Shafranov equation
-        """
+        """Expression for calculating the residual deviation between the left and right hand side of the Grad Shafranov equation"""
     @property
     def grad_shafranov_deviation_value(self) -> Path[float]:
         """Value of the residual deviation between the left and right hand side of the Grad Shafranov equation, evaluated as per grad_shafranov_deviation_expression
@@ -1818,28 +1991,30 @@ class _EquilibriumConvergenceItem:
         """
     @property
     def result(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Convergence result
-        """
+        """Convergence result"""
     @property
     def delta_z(self) -> Path[float]:
-        """Vertical shift applied by the vertical feedback controller. Unset until the first inverse
-solve has run, and 0 while the vertical feedback is switched off
+        """Vertical shift applied by the vertical feedback controller.
+        Unset until the first inverse solve has run, and 0 while the vertical feedback is switched off
 
         Units: m
         """
+    @property
+    def flux_evaluations_n(self) -> Path[int]:
+        """Number of times the flux was calculated on the grid from the current density, each followed by the search for the magnetic axis and the plasma boundary.
+        This is where nearly all the time goes: a Picard iteration does it once, a Newton iteration several times.
+        Recorded whether or not the solve converged
+        """
 
 class _EquilibriumConvergenceMany:
-    """Convergence details for the equilibrium calculation
-    """
+    """Convergence details for the equilibrium calculation"""
 
     @property
     def iterations_n(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of iterations carried out in the convergence loop
-        """
+        """Number of iterations carried out in the convergence loop"""
     @property
     def grad_shafranov_deviation_expression(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Expression for calculating the residual deviation between the left and right hand side of the Grad Shafranov equation
-        """
+        """Expression for calculating the residual deviation between the left and right hand side of the Grad Shafranov equation"""
     @property
     def grad_shafranov_deviation_value(self) -> Path[npt.NDArray[np.float64]]:
         """Value of the residual deviation between the left and right hand side of the Grad Shafranov equation, evaluated as per grad_shafranov_deviation_expression
@@ -1848,28 +2023,30 @@ class _EquilibriumConvergenceMany:
         """
     @property
     def result(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Convergence result
-        """
+        """Convergence result"""
     @property
     def delta_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical shift applied by the vertical feedback controller. Unset until the first inverse
-solve has run, and 0 while the vertical feedback is switched off
+        """Vertical shift applied by the vertical feedback controller.
+        Unset until the first inverse solve has run, and 0 while the vertical feedback is switched off
 
         Units: m
         """
+    @property
+    def flux_evaluations_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Number of times the flux was calculated on the grid from the current density, each followed by the search for the magnetic axis and the plasma boundary.
+        This is where nearly all the time goes: a Picard iteration does it once, a Newton iteration several times.
+        Recorded whether or not the solve converged
+        """
 
 class _EquilibriumCoordinateSystemItem:
-    """Flux surface coordinate system on a square grid of flux and poloidal angle
-    """
+    """Flux surface coordinate system on a square grid of flux and poloidal angle"""
 
     @property
     def grid_type(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Type of coordinate system
-        """
+        """Type of coordinate system"""
     @property
     def grid(self) -> _EquilibriumProfiles2dGridItem:
-        """Definition of the 2D grid
-        """
+        """Definition of the 2D grid"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Values of the major radius on the grid
@@ -1902,17 +2079,14 @@ class _EquilibriumCoordinateSystemItem:
         """
 
 class _EquilibriumCoordinateSystemMany:
-    """Flux surface coordinate system on a square grid of flux and poloidal angle
-    """
+    """Flux surface coordinate system on a square grid of flux and poloidal angle"""
 
     @property
     def grid_type(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Type of coordinate system
-        """
+        """Type of coordinate system"""
     @property
     def grid(self) -> _EquilibriumProfiles2dGridMany:
-        """Definition of the 2D grid
-        """
+        """Definition of the 2D grid"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Values of the major radius on the grid
@@ -1945,17 +2119,14 @@ class _EquilibriumCoordinateSystemMany:
         """
 
 class _EquilibriumGapItem:
-    """Gap for describing the plasma boundary
-    """
+    """Gap for describing the plasma boundary"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. mid-plane gap
-        """
+        """Description, e.g. mid-plane gap"""
     @property
     def r(self) -> Path[float]:
         """Major radius of the reference point
@@ -1982,17 +2153,14 @@ class _EquilibriumGapItem:
         """
 
 class _EquilibriumGapMany:
-    """Gap for describing the plasma boundary
-    """
+    """Gap for describing the plasma boundary"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. mid-plane gap
-        """
+        """Description, e.g. mid-plane gap"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Major radius of the reference point
@@ -2019,8 +2187,7 @@ class _EquilibriumGapMany:
         """
 
 class _EquilibriumGgdItem:
-    """Equilibrium ggd representation
-    """
+    """Equilibrium ggd representation"""
 
     @property
     def r(self) -> _EquilibriumGenericGridScalarArrayFromItem:
@@ -2084,8 +2251,7 @@ class _EquilibriumGgdItem:
         """
 
 class _EquilibriumGgdMany:
-    """Equilibrium ggd representation
-    """
+    """Equilibrium ggd representation"""
 
     @property
     def r(self) -> _EquilibriumGenericGridScalarArrayFromMany:
@@ -2149,13 +2315,11 @@ class _EquilibriumGgdMany:
         """
 
 class _EquilibriumGgdArrayItem:
-    """Multiple GGDs provided at a given time slice
-    """
+    """Multiple GGDs provided at a given time slice"""
 
     @property
     def grid(self) -> _EquilibriumGenericGridDynamicArrayFromItem:
-        """Set of GGD grids for describing the equilibrium, at a given time slice
-        """
+        """Set of GGD grids for describing the equilibrium, at a given time slice"""
     @property
     def time(self) -> Path[float]:
         """Time
@@ -2164,13 +2328,11 @@ class _EquilibriumGgdArrayItem:
         """
 
 class _EquilibriumGgdArrayMany:
-    """Multiple GGDs provided at a given time slice
-    """
+    """Multiple GGDs provided at a given time slice"""
 
     @property
     def grid(self) -> _EquilibriumGenericGridDynamicArrayFromMany:
-        """Set of GGD grids for describing the equilibrium, at a given time slice
-        """
+        """Set of GGD grids for describing the equilibrium, at a given time slice"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -2179,8 +2341,7 @@ class _EquilibriumGgdArrayMany:
         """
 
 class _EquilibriumGlobalQuantitiesItem:
-    """0D parameters of the equilibrium
-    """
+    """0D parameters of the equilibrium"""
 
     @property
     def beta_pol(self) -> Path[float]:
@@ -2244,12 +2405,10 @@ class _EquilibriumGlobalQuantitiesItem:
         """
     @property
     def magnetic_axis(self) -> _EquilibriumGlobalQuantitiesMagneticAxisItem:
-        """Magnetic axis position and toroidal field
-        """
+        """Magnetic axis position and toroidal field"""
     @property
     def current_centre(self) -> _EquilibriumGlobalQuantitiesCurrentCentreItem:
-        """Position and vertical velocity of the current centre
-        """
+        """Position and vertical velocity of the current centre"""
     @property
     def q_axis(self) -> Path[float]:
         """q at the magnetic axis. Positive when toroidal current and toroidal magnetic field are in the same direction
@@ -2264,8 +2423,7 @@ class _EquilibriumGlobalQuantitiesItem:
         """
     @property
     def q_min(self) -> _EquilibriumGlobalQuantitiesQminItem:
-        """Minimum q value and position
-        """
+        """Minimum q value and position"""
     @property
     def energy_mhd(self) -> Path[float]:
         """Plasma energy content = 3/2 * int(p,dV) with p being the total pressure (thermal + fast particles) [J]. Time-dependent; Scalar
@@ -2298,80 +2456,70 @@ class _EquilibriumGlobalQuantitiesItem:
         """
     @property
     def beta_pol_1(self) -> Path[float]:
-        """Poloidal beta normalised to the flux-surface-averaged poloidal field:
-`2 * mu_0 * <p> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the
-flux-surface average
-        """
+        """Poloidal beta normalised to the flux-surface-averaged poloidal field: `2 * mu_0 * <p> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the flux-surface average"""
     @property
     def beta_pol_2(self) -> Path[float]:
-        """Poloidal beta normalised to the magnetic axis major radius:
-`4 * int(p dV) / (mu_0 * ip ** 2 * magnetic_axis/r)`
-        """
+        """Poloidal beta normalised to the magnetic axis major radius: `4 * int(p dV) / (mu_0 * ip ** 2 * magnetic_axis/r)`"""
     @property
     def beta_pol_3(self) -> Path[float]:
-        """Poloidal beta normalised to the geometric major radius:
-`4 * int(p dV) / (mu_0 * ip ** 2 * boundary/geometric_axis/r)`
-This is the closest of the three to the data dictionary's own `beta_pol`, which uses the
-vacuum toroidal field reference radius `vacuum_toroidal_field/r0` instead
+        """Poloidal beta normalised to the geometric major radius: `4 * int(p dV) / (mu_0 * ip ** 2 * boundary/geometric_axis/r)`
+
+        This is the closest of the three to the data dictionary's own `beta_pol`, which uses the vacuum toroidal field reference radius `vacuum_toroidal_field/r0` instead
+        """
+    @property
+    def bp_omp(self) -> Path[float]:
+        """Magnitude of the poloidal magnetic field at the outboard midplane, `sqrt(b_field_r ** 2 + b_field_z ** 2)`, where the plasma boundary crosses the height of the magnetic axis on the outboard side.
+        This is the same point `delta_r_sep` and `f_x` use.
+        Evaluated from the solver's bicubic interpolation of `psi`, not from the gridded `profiles_2d/b_field_r` and `.../b_field_z`.
+        NaN when the boundary does not cross that height within the grid
+
+        Units: T
         """
     @property
     def bt_vac_at_r_geo(self) -> Path[float]:
-        """Vacuum toroidal magnetic field at the plasma geometric axis,
-`vacuum_toroidal_field/r0 * b0 / boundary/geometric_axis/r`. Distinct from
-`vacuum_toroidal_field/b0`, which is evaluated at the fixed machine reference radius
-`vacuum_toroidal_field/r0` rather than following the plasma
+        """Vacuum toroidal magnetic field at the plasma geometric axis, `vacuum_toroidal_field/r0 * b0 / boundary/geometric_axis/r`.
+        Distinct from `vacuum_toroidal_field/b0`, which is evaluated at the fixed machine reference radius `vacuum_toroidal_field/r0` rather than following the plasma
 
         Units: T
         """
     @property
     def li_1(self) -> Path[float]:
-        """Internal inductance normalised to the flux-surface-averaged poloidal field:
-`<b_p ** 2> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the
-flux-surface average
-        """
+        """Internal inductance normalised to the flux-surface-averaged poloidal field: `<b_p ** 2> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the flux-surface average"""
     @property
     def li_2(self) -> Path[float]:
-        """Internal inductance normalised to the magnetic axis major radius:
-`2 * int(b_p ** 2 dV) / (mu_0 ** 2 * ip ** 2 * magnetic_axis/r)`
-The data dictionary's own `li_3` is the same quantity normalised to
-`boundary/geometric_axis/r` instead
+        """Internal inductance normalised to the magnetic axis major radius: `2 * int(b_p ** 2 dV) / (mu_0 ** 2 * ip ** 2 * magnetic_axis/r)`
+
+        The data dictionary's own `li_3` is the same quantity normalised to `boundary/geometric_axis/r` instead
         """
     @property
     def delta_r_sep(self) -> Path[float]:
-        """Radial separation of the two separatrices at the height of the magnetic axis, on the
-outboard side: `r_outboard(psi at the lower X-point) - r_outboard(psi at the upper
-X-point)`. So it is negative for a lower single null, positive for an upper single null,
-and passes through zero at a connected double null. NaN when the plasma is limited, or
-when only one X-point was found
-It is evaluated in flux rather than by differencing two traced contours: the difference in
-`psi` between the two X-points is mapped to the outboard midplane through
-`d(psi)/d(r)` there. `psi` is stationary at an X-point, so this is insensitive to the
-X-point positions at second order, which is what makes a sub-millimetre answer meaningful
-on a centimetre grid
+        """Radial separation of the two separatrices at the height of the magnetic axis, on the outboard side: `r_outboard(psi at the lower X-point) - r_outboard(psi at the upper X-point)`.
+        So it is negative for a lower single null, positive for an upper single null, and passes through zero at a connected double null.
+        NaN when the plasma is limited, or when only one X-point was found
+
+        It is evaluated in flux rather than by differencing two traced contours: the difference in `psi` between the two X-points is mapped to the outboard midplane through `d(psi)/d(r)` there.
+        `psi` is stationary at an X-point, so this is insensitive to the X-point positions at second order, which is what makes a sub-millimetre answer meaningful on a centimetre grid
 
         Units: m
         """
     @property
     def f_x(self) -> Path[float]:
-        """Flux expansion from the outboard midplane to the outboard strike point on the active
-X-point's last closed flux surface, `(r_omp * b_p_omp) / (r_strike * b_p_strike)`. The
-outboard midplane is at the height of the magnetic axis. This excludes the additional
-expansion along the target caused by the field-line incidence angle
+        """Flux expansion from the outboard midplane to the outboard strike point on the active X-point's last closed flux surface, `(r_omp * b_p_omp) / (r_strike * b_p_strike)`.
+        The outboard midplane is at the height of the magnetic axis.
+        This excludes the additional expansion along the target caused by the field-line incidence angle
 
-        Units: dimensionless
+        Units: 1
         """
     @property
     def v_loop(self) -> Path[float]:
-        """Loop voltage at the plasma boundary, `-d(boundary/psi)/d(time)`, by finite differences over
-the reconstruction times. Distinct from the data dictionary's `v_external`, which
-differentiates `psi_external_average` instead
+        """Loop voltage at the plasma boundary, `-d(boundary/psi)/d(time)`, by finite differences over the reconstruction times.
+        Distinct from the data dictionary's `v_external`, which differentiates `psi_external_average` instead
 
         Units: V
         """
 
 class _EquilibriumGlobalQuantitiesMany:
-    """0D parameters of the equilibrium
-    """
+    """0D parameters of the equilibrium"""
 
     @property
     def beta_pol(self) -> Path[npt.NDArray[np.float64]]:
@@ -2435,12 +2583,10 @@ class _EquilibriumGlobalQuantitiesMany:
         """
     @property
     def magnetic_axis(self) -> _EquilibriumGlobalQuantitiesMagneticAxisMany:
-        """Magnetic axis position and toroidal field
-        """
+        """Magnetic axis position and toroidal field"""
     @property
     def current_centre(self) -> _EquilibriumGlobalQuantitiesCurrentCentreMany:
-        """Position and vertical velocity of the current centre
-        """
+        """Position and vertical velocity of the current centre"""
     @property
     def q_axis(self) -> Path[npt.NDArray[np.float64]]:
         """q at the magnetic axis. Positive when toroidal current and toroidal magnetic field are in the same direction
@@ -2455,8 +2601,7 @@ class _EquilibriumGlobalQuantitiesMany:
         """
     @property
     def q_min(self) -> _EquilibriumGlobalQuantitiesQminMany:
-        """Minimum q value and position
-        """
+        """Minimum q value and position"""
     @property
     def energy_mhd(self) -> Path[npt.NDArray[np.float64]]:
         """Plasma energy content = 3/2 * int(p,dV) with p being the total pressure (thermal + fast particles) [J]. Time-dependent; Scalar
@@ -2489,80 +2634,70 @@ class _EquilibriumGlobalQuantitiesMany:
         """
     @property
     def beta_pol_1(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal beta normalised to the flux-surface-averaged poloidal field:
-`2 * mu_0 * <p> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the
-flux-surface average
-        """
+        """Poloidal beta normalised to the flux-surface-averaged poloidal field: `2 * mu_0 * <p> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the flux-surface average"""
     @property
     def beta_pol_2(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal beta normalised to the magnetic axis major radius:
-`4 * int(p dV) / (mu_0 * ip ** 2 * magnetic_axis/r)`
-        """
+        """Poloidal beta normalised to the magnetic axis major radius: `4 * int(p dV) / (mu_0 * ip ** 2 * magnetic_axis/r)`"""
     @property
     def beta_pol_3(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal beta normalised to the geometric major radius:
-`4 * int(p dV) / (mu_0 * ip ** 2 * boundary/geometric_axis/r)`
-This is the closest of the three to the data dictionary's own `beta_pol`, which uses the
-vacuum toroidal field reference radius `vacuum_toroidal_field/r0` instead
+        """Poloidal beta normalised to the geometric major radius: `4 * int(p dV) / (mu_0 * ip ** 2 * boundary/geometric_axis/r)`
+
+        This is the closest of the three to the data dictionary's own `beta_pol`, which uses the vacuum toroidal field reference radius `vacuum_toroidal_field/r0` instead
+        """
+    @property
+    def bp_omp(self) -> Path[npt.NDArray[np.float64]]:
+        """Magnitude of the poloidal magnetic field at the outboard midplane, `sqrt(b_field_r ** 2 + b_field_z ** 2)`, where the plasma boundary crosses the height of the magnetic axis on the outboard side.
+        This is the same point `delta_r_sep` and `f_x` use.
+        Evaluated from the solver's bicubic interpolation of `psi`, not from the gridded `profiles_2d/b_field_r` and `.../b_field_z`.
+        NaN when the boundary does not cross that height within the grid
+
+        Units: T
         """
     @property
     def bt_vac_at_r_geo(self) -> Path[npt.NDArray[np.float64]]:
-        """Vacuum toroidal magnetic field at the plasma geometric axis,
-`vacuum_toroidal_field/r0 * b0 / boundary/geometric_axis/r`. Distinct from
-`vacuum_toroidal_field/b0`, which is evaluated at the fixed machine reference radius
-`vacuum_toroidal_field/r0` rather than following the plasma
+        """Vacuum toroidal magnetic field at the plasma geometric axis, `vacuum_toroidal_field/r0 * b0 / boundary/geometric_axis/r`.
+        Distinct from `vacuum_toroidal_field/b0`, which is evaluated at the fixed machine reference radius `vacuum_toroidal_field/r0` rather than following the plasma
 
         Units: T
         """
     @property
     def li_1(self) -> Path[npt.NDArray[np.float64]]:
-        """Internal inductance normalised to the flux-surface-averaged poloidal field:
-`<b_p ** 2> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the
-flux-surface average
-        """
+        """Internal inductance normalised to the flux-surface-averaged poloidal field: `<b_p ** 2> / <<b_p ** 2>>`, where `<x>` is the volume average and `<<x>>` the flux-surface average"""
     @property
     def li_2(self) -> Path[npt.NDArray[np.float64]]:
-        """Internal inductance normalised to the magnetic axis major radius:
-`2 * int(b_p ** 2 dV) / (mu_0 ** 2 * ip ** 2 * magnetic_axis/r)`
-The data dictionary's own `li_3` is the same quantity normalised to
-`boundary/geometric_axis/r` instead
+        """Internal inductance normalised to the magnetic axis major radius: `2 * int(b_p ** 2 dV) / (mu_0 ** 2 * ip ** 2 * magnetic_axis/r)`
+
+        The data dictionary's own `li_3` is the same quantity normalised to `boundary/geometric_axis/r` instead
         """
     @property
     def delta_r_sep(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial separation of the two separatrices at the height of the magnetic axis, on the
-outboard side: `r_outboard(psi at the lower X-point) - r_outboard(psi at the upper
-X-point)`. So it is negative for a lower single null, positive for an upper single null,
-and passes through zero at a connected double null. NaN when the plasma is limited, or
-when only one X-point was found
-It is evaluated in flux rather than by differencing two traced contours: the difference in
-`psi` between the two X-points is mapped to the outboard midplane through
-`d(psi)/d(r)` there. `psi` is stationary at an X-point, so this is insensitive to the
-X-point positions at second order, which is what makes a sub-millimetre answer meaningful
-on a centimetre grid
+        """Radial separation of the two separatrices at the height of the magnetic axis, on the outboard side: `r_outboard(psi at the lower X-point) - r_outboard(psi at the upper X-point)`.
+        So it is negative for a lower single null, positive for an upper single null, and passes through zero at a connected double null.
+        NaN when the plasma is limited, or when only one X-point was found
+
+        It is evaluated in flux rather than by differencing two traced contours: the difference in `psi` between the two X-points is mapped to the outboard midplane through `d(psi)/d(r)` there.
+        `psi` is stationary at an X-point, so this is insensitive to the X-point positions at second order, which is what makes a sub-millimetre answer meaningful on a centimetre grid
 
         Units: m
         """
     @property
     def f_x(self) -> Path[npt.NDArray[np.float64]]:
-        """Flux expansion from the outboard midplane to the outboard strike point on the active
-X-point's last closed flux surface, `(r_omp * b_p_omp) / (r_strike * b_p_strike)`. The
-outboard midplane is at the height of the magnetic axis. This excludes the additional
-expansion along the target caused by the field-line incidence angle
+        """Flux expansion from the outboard midplane to the outboard strike point on the active X-point's last closed flux surface, `(r_omp * b_p_omp) / (r_strike * b_p_strike)`.
+        The outboard midplane is at the height of the magnetic axis.
+        This excludes the additional expansion along the target caused by the field-line incidence angle
 
-        Units: dimensionless
+        Units: 1
         """
     @property
     def v_loop(self) -> Path[npt.NDArray[np.float64]]:
-        """Loop voltage at the plasma boundary, `-d(boundary/psi)/d(time)`, by finite differences over
-the reconstruction times. Distinct from the data dictionary's `v_external`, which
-differentiates `psi_external_average` instead
+        """Loop voltage at the plasma boundary, `-d(boundary/psi)/d(time)`, by finite differences over the reconstruction times.
+        Distinct from the data dictionary's `v_external`, which differentiates `psi_external_average` instead
 
         Units: V
         """
 
 class _EquilibriumGlobalQuantitiesCurrentCentreItem:
-    """R, Z, and vertical velocity of current centre, dynamic within a type 3 array of structure (index on time)
-    """
+    """R, Z, and vertical velocity of current centre, dynamic within a type 3 array of structure (index on time)"""
 
     @property
     def r(self) -> Path[float]:
@@ -2584,8 +2719,7 @@ class _EquilibriumGlobalQuantitiesCurrentCentreItem:
         """
 
 class _EquilibriumGlobalQuantitiesCurrentCentreMany:
-    """R, Z, and vertical velocity of current centre, dynamic within a type 3 array of structure (index on time)
-    """
+    """R, Z, and vertical velocity of current centre, dynamic within a type 3 array of structure (index on time)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -2607,8 +2741,7 @@ class _EquilibriumGlobalQuantitiesCurrentCentreMany:
         """
 
 class _EquilibriumGlobalQuantitiesMagneticAxisItem:
-    """R, Z, and Btor at magnetic axis, dynamic within a type 3 array of structure (index on time)
-    """
+    """R, Z, and Btor at magnetic axis, dynamic within a type 3 array of structure (index on time)"""
 
     @property
     def r(self) -> Path[float]:
@@ -2630,8 +2763,7 @@ class _EquilibriumGlobalQuantitiesMagneticAxisItem:
         """
 
 class _EquilibriumGlobalQuantitiesMagneticAxisMany:
-    """R, Z, and Btor at magnetic axis, dynamic within a type 3 array of structure (index on time)
-    """
+    """R, Z, and Btor at magnetic axis, dynamic within a type 3 array of structure (index on time)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -2653,8 +2785,7 @@ class _EquilibriumGlobalQuantitiesMagneticAxisMany:
         """
 
 class _EquilibriumGlobalQuantitiesQminItem:
-    """Position and value of q_min
-    """
+    """Position and value of q_min"""
 
     @property
     def value(self) -> Path[float]:
@@ -2682,8 +2813,7 @@ class _EquilibriumGlobalQuantitiesQminItem:
         """
 
 class _EquilibriumGlobalQuantitiesQminMany:
-    """Position and value of q_min
-    """
+    """Position and value of q_min"""
 
     @property
     def value(self) -> Path[npt.NDArray[np.float64]]:
@@ -2710,671 +2840,106 @@ class _EquilibriumGlobalQuantitiesQminMany:
         Units: Wb
         """
 
-class _EquilibriumGreensItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+class _EquilibriumLimiterItem:
+    """The limiter: the immobile surfaces which bound the plasma.
+
+    A copy of the `wall` IDS's `wall/description_2d(0)/limiter`, made by `Plasma.copy_from_wall_ids`, with the same layout, so that `unit(i)` here is `unit(i)` there.
+    The data dictionary has no place for the limiter in the Equilibrium IDS, but an equilibrium cannot be found without one.
+
+    It is geometry, so it is the same for every time-slice.
+    That is why it hangs off the IDS root rather than off `time_slice`.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
-    def pf_active(self) -> _EquilibriumGreensPfActiveArrayFromItem:
-        """Active poloidal field coils, one entry per coil
-        """
-    @property
-    def pf_passive(self) -> _EquilibriumGreensPfPassiveArrayFromItem:
-        """Passive conductors, one entry per conductor. Each carries its own degrees of freedom,
-because a passive is represented by a set of current distributions (e.g. eigenmodes)
-rather than by a single current
-        """
-    @property
-    def grid_grid(self) -> _EquilibriumGreensGridGridItem:
-        """The plasma grid onto itself: the flux at each grid point due to a unit current at each
-other grid point. Toroidal symmetry makes this a function of the vertical *offset* between
-the two points, not of their absolute heights, which is why only one vertical index is
-stored
+    def unit(self) -> _EquilibriumLimiterUnitArrayFromItem:
+        """Limiter units, in the same order as `wall/description_2d(0)/limiter/unit`.
+        The order is part of the contract: `unit(0)` is the vacuum vessel contour, the closed polygon bounding the region the plasma is allowed to occupy, and only `unit(0)` is used as the vessel.
+        `unit(1)`, `unit(2)`, ... are other plasma facing components, such as tiles which protrude inside the vessel contour.
+        The points of every unit are candidate limit points, so a plasma may be limited on the vessel or on any of the tiles
         """
 
-class _EquilibriumGreensMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+class _EquilibriumLimiterMany:
+    """The limiter: the immobile surfaces which bound the plasma.
+
+    A copy of the `wall` IDS's `wall/description_2d(0)/limiter`, made by `Plasma.copy_from_wall_ids`, with the same layout, so that `unit(i)` here is `unit(i)` there.
+    The data dictionary has no place for the limiter in the Equilibrium IDS, but an equilibrium cannot be found without one.
+
+    It is geometry, so it is the same for every time-slice.
+    That is why it hangs off the IDS root rather than off `time_slice`.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
-    def pf_active(self) -> _EquilibriumGreensPfActiveArrayFromMany:
-        """Active poloidal field coils, one entry per coil
-        """
-    @property
-    def pf_passive(self) -> _EquilibriumGreensPfPassiveArrayFromMany:
-        """Passive conductors, one entry per conductor. Each carries its own degrees of freedom,
-because a passive is represented by a set of current distributions (e.g. eigenmodes)
-rather than by a single current
-        """
-    @property
-    def grid_grid(self) -> _EquilibriumGreensGridGridMany:
-        """The plasma grid onto itself: the flux at each grid point due to a unit current at each
-other grid point. Toroidal symmetry makes this a function of the vertical *offset* between
-the two points, not of their absolute heights, which is why only one vertical index is
-stored
+    def unit(self) -> _EquilibriumLimiterUnitArrayFromMany:
+        """Limiter units, in the same order as `wall/description_2d(0)/limiter/unit`.
+        The order is part of the contract: `unit(0)` is the vacuum vessel contour, the closed polygon bounding the region the plasma is allowed to occupy, and only `unit(0)` is used as the vessel.
+        `unit(1)`, `unit(2)`, ... are other plasma facing components, such as tiles which protrude inside the vessel contour.
+        The points of every unit are candidate limit points, so a plasma may be limited on the vessel or on any of the tiles
         """
 
-class _EquilibriumGreensGridGridItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def psi(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1
-        """
-    @property
-    def br(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def bz(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def d_br_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_bz_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
-        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-
-class _EquilibriumGreensGridGridMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def psi(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1
-        """
-    @property
-    def br(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def bz(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def d_br_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_bz_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
-        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r, n_r)`, which unflattens to `(i_offset_z, i_r, i_current_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-
-class _EquilibriumGreensPfActiveItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+class _EquilibriumLimiterUnitItem:
+    """One limiter unit, a copy of `wall/description_2d(0)/limiter/unit(i)`
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def name(self) -> Path[str]:
-        """Name of the coil, e.g. `"BVL"`
-        """
+        """Short identifier for the unit, e.g. `"vacuum_vessel"`"""
     @property
-    def psi(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
+    def outline(self) -> _EquilibriumLimiterUnitOutlineItem:
+        """Outline of the limiting surface"""
 
-        Units: Wb.A^-1
-        """
-    @property
-    def br(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def bz(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def d_br_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_bz_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
-        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-
-class _EquilibriumGreensPfActiveMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+class _EquilibriumLimiterUnitMany:
+    """One limiter unit, a copy of `wall/description_2d(0)/limiter/unit(i)`
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the coil, e.g. `"BVL"`
-        """
+        """Short identifier for the unit, e.g. `"vacuum_vessel"`"""
     @property
-    def psi(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
+    def outline(self) -> _EquilibriumLimiterUnitOutlineMany:
+        """Outline of the limiting surface"""
 
-        Units: Wb.A^-1
-        """
-    @property
-    def br(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def bz(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def d_br_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_bz_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
-        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z, n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-
-class _EquilibriumGreensPfPassiveItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+class _EquilibriumLimiterUnitOutlineItem:
+    """Outline of one limiter unit, a copy of `wall/description_2d(0)/limiter/unit(i)/outline`
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
-    def name(self) -> Path[str]:
-        """Name of the passive conductor, e.g. `"IVC"`
+    def r(self) -> Path[npt.NDArray[np.float64]]:
+        """Major radius of each point along the outline
+
+        Units: m
         """
     @property
-    def dof(self) -> _EquilibriumGreensPfPassiveDofArrayFromItem:
-        """Degrees of freedom of this conductor, one entry per current distribution
+    def z(self) -> Path[npt.NDArray[np.float64]]:
+        """Height of each point along the outline
+
+        Units: m
         """
 
-class _EquilibriumGreensPfPassiveMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+class _EquilibriumLimiterUnitOutlineMany:
+    """Outline of one limiter unit, a copy of `wall/description_2d(0)/limiter/unit(i)/outline`
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
-    def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the passive conductor, e.g. `"IVC"`
+    def r(self) -> Path[npt.NDArray[np.float64]]:
+        """Major radius of each point along the outline
+
+        Units: m
         """
     @property
-    def dof(self) -> _EquilibriumGreensPfPassiveDofArrayFromMany:
-        """Degrees of freedom of this conductor, one entry per current distribution
-        """
+    def z(self) -> Path[npt.NDArray[np.float64]]:
+        """Height of each point along the outline
 
-class _EquilibriumGreensPfPassiveDofItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def name(self) -> Path[str]:
-        """Name of the degree of freedom, e.g. `"EIG_01"`
-        """
-    @property
-    def psi(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1
-        """
-    @property
-    def br(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def bz(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def d_br_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_bz_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
-        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-
-class _EquilibriumGreensPfPassiveDofMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
-    """
-
-    @property
-    def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the degree of freedom, e.g. `"EIG_01"`
-        """
-    @property
-    def psi(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1
-        """
-    @property
-    def br(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def bz(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1
-        """
-    @property
-    def d_br_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the radial magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_bz_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: T.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
-        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-1
-        """
-    @property
-    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-2
-        """
-    @property
-    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
-        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-3
-        """
-    @property
-    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
-        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
-Shape = `(n_z * n_r)`
-
-        Units: Wb.A^-1.m^-3
+        Units: m
         """
 
 class _EquilibriumProfiles1dItem:
-    """Equilibrium profiles (1D radial grid) as a function of the poloidal flux
-    """
+    """Equilibrium profiles (1D radial grid) as a function of the poloidal flux"""
 
     @property
     def psi(self) -> Path[npt.NDArray[np.float64]]:
@@ -3474,8 +3039,7 @@ class _EquilibriumProfiles1dItem:
         """
     @property
     def geometric_axis(self) -> _EquilibriumProfiles1dRz1dDynamicAosItem:
-        """RZ position of the geometric axis of the magnetic surfaces (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the surface)
-        """
+        """RZ position of the geometric axis of the magnetic surfaces (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the surface)"""
     @property
     def elongation(self) -> Path[npt.NDArray[np.float64]]:
         """Elongation
@@ -3663,35 +3227,41 @@ class _EquilibriumProfiles1dItem:
         Units: kg.m^-3
         """
     @property
+    def dvolume_dpsi_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the volume enclosed in the flux surface with respect to the normalised poloidal flux, `psi_norm`.
+        This is the data dictionary's `dvolume_dpsi` multiplied by `psi_boundary - psi_axis`, so unlike it, it does not depend on the poloidal flux sign convention
+
+        Units: m^3
+        """
+    @property
     def r_inboard_z_0(self) -> Path[npt.NDArray[np.float64]]:
         """Major radius of each flux surface where it crosses `z = 0`, on the inboard side.
-The data dictionary's `r_inboard` is measured at the height of the magnetic axis, which
-moves between time-slices. This one is measured on the machine's mid-plane instead, so that
-a series of time-slices is a series of radii at one fixed height.
-The two sides are split at the major radius of the magnetic axis, which is the point every
-flux surface encloses. A surface which does not reach `z = 0`, or which does not enclose
-that point, is NaN
+
+        The data dictionary's `r_inboard` is measured at the height of the magnetic axis, which moves between time-slices.
+        This one is measured on the machine's mid-plane instead, so that a series of time-slices is a series of radii at one fixed height.
+
+        The two sides are split at the major radius of the magnetic axis, which is the point every flux surface encloses.
+        A surface which does not reach `z = 0`, or which does not enclose that point, is NaN
 
         Units: m
         """
     @property
     def r_outboard_z_0(self) -> Path[npt.NDArray[np.float64]]:
-        """Major radius of each flux surface where it crosses `z = 0`, on the outboard side. The
-outboard counterpart of `r_inboard_z_0`
+        """Major radius of each flux surface where it crosses `z = 0`, on the outboard side.
+        The outboard counterpart of `r_inboard_z_0`
 
         Units: m
         """
     @property
     def rho_pol(self) -> Path[npt.NDArray[np.float64]]:
-        """Normalised poloidal flux radius, `sqrt(psi_norm)`. This is the poloidal counterpart of the
-data dictionary's `rho_tor_norm`, which the data dictionary itself does not define
+        """Normalised poloidal flux radius, `sqrt(psi_norm)`.
+        This is the poloidal counterpart of the data dictionary's `rho_tor_norm`, which the data dictionary itself does not define
 
-        Units: dimensionless
+        Units: 1
         """
 
 class _EquilibriumProfiles1dMany:
-    """Equilibrium profiles (1D radial grid) as a function of the poloidal flux
-    """
+    """Equilibrium profiles (1D radial grid) as a function of the poloidal flux"""
 
     @property
     def psi(self) -> Path[npt.NDArray[np.float64]]:
@@ -3791,8 +3361,7 @@ class _EquilibriumProfiles1dMany:
         """
     @property
     def geometric_axis(self) -> _EquilibriumProfiles1dRz1dDynamicAosMany:
-        """RZ position of the geometric axis of the magnetic surfaces (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the surface)
-        """
+        """RZ position of the geometric axis of the magnetic surfaces (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the surface)"""
     @property
     def elongation(self) -> Path[npt.NDArray[np.float64]]:
         """Elongation
@@ -3980,34 +3549,44 @@ class _EquilibriumProfiles1dMany:
         Units: kg.m^-3
         """
     @property
+    def dvolume_dpsi_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the volume enclosed in the flux surface with respect to the normalised poloidal flux, `psi_norm`.
+        This is the data dictionary's `dvolume_dpsi` multiplied by `psi_boundary - psi_axis`, so unlike it, it does not depend on the poloidal flux sign convention
+
+        Units: m^3
+        """
+    @property
     def r_inboard_z_0(self) -> Path[npt.NDArray[np.float64]]:
         """Major radius of each flux surface where it crosses `z = 0`, on the inboard side.
-The data dictionary's `r_inboard` is measured at the height of the magnetic axis, which
-moves between time-slices. This one is measured on the machine's mid-plane instead, so that
-a series of time-slices is a series of radii at one fixed height.
-The two sides are split at the major radius of the magnetic axis, which is the point every
-flux surface encloses. A surface which does not reach `z = 0`, or which does not enclose
-that point, is NaN
+
+        The data dictionary's `r_inboard` is measured at the height of the magnetic axis, which moves between time-slices.
+        This one is measured on the machine's mid-plane instead, so that a series of time-slices is a series of radii at one fixed height.
+
+        The two sides are split at the major radius of the magnetic axis, which is the point every flux surface encloses.
+        A surface which does not reach `z = 0`, or which does not enclose that point, is NaN
 
         Units: m
         """
     @property
     def r_outboard_z_0(self) -> Path[npt.NDArray[np.float64]]:
-        """Major radius of each flux surface where it crosses `z = 0`, on the outboard side. The
-outboard counterpart of `r_inboard_z_0`
+        """Major radius of each flux surface where it crosses `z = 0`, on the outboard side.
+        The outboard counterpart of `r_inboard_z_0`
 
         Units: m
         """
     @property
     def rho_pol(self) -> Path[npt.NDArray[np.float64]]:
-        """Normalised poloidal flux radius, `sqrt(psi_norm)`. This is the poloidal counterpart of the
-data dictionary's `rho_tor_norm`, which the data dictionary itself does not define
+        """Normalised poloidal flux radius, `sqrt(psi_norm)`.
+        This is the poloidal counterpart of the data dictionary's `rho_tor_norm`, which the data dictionary itself does not define
 
-        Units: dimensionless
+        Units: 1
         """
 
 class _EquilibriumProfiles1dRMidplaneItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Profiles along the horizontal line through the middle of the grid.
+
+    The row used is `floor(n_z / 2)`, which is the grid mid-row rather than the magnetic axis, so this is a cut through the grid rather than through the plasma.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -4018,49 +3597,66 @@ class _EquilibriumProfiles1dRMidplaneItem:
         """
     @property
     def dpressure_dpsi(self) -> Path[npt.NDArray[np.float64]]:
-        """Derivative of the pressure with respect to the poloidal flux, along the mid-plane. Zero
-outside the plasma boundary
+        """Derivative of the pressure with respect to the poloidal flux, along the mid-plane.
+        Zero outside the plasma boundary
 
         Units: Pa.Wb^-1
         """
     @property
     def f(self) -> Path[npt.NDArray[np.float64]]:
-        """Diamagnetic function `f = R * b_field_phi` along the mid-plane. The vacuum value outside the
-plasma boundary, where no poloidal current flows
+        """Diamagnetic function `f = R * b_field_phi` along the mid-plane.
+        The vacuum value outside the plasma boundary, where no poloidal current flows
 
         Units: T.m
         """
     @property
     def f_df_dpsi(self) -> Path[npt.NDArray[np.float64]]:
         """Derivative of `f` with respect to the poloidal flux, multiplied by `f`, along the mid-plane.
-Zero outside the plasma boundary
+        Zero outside the plasma boundary
 
         Units: T^2.m^2.Wb^-1
         """
     @property
     def j_phi(self) -> Path[npt.NDArray[np.float64]]:
-        """Toroidal plasma current density along the mid-plane. Zero outside the plasma boundary.
-Unlike `profiles_1d/j_phi`, which is a flux-surface average, this is a cut through the
-solved current density
+        """Toroidal plasma current density along the mid-plane.
+        Zero outside the plasma boundary.
+        Unlike `profiles_1d/j_phi`, which is a flux-surface average, this is a cut through the solved current density
 
         Units: A.m^-2
         """
     @property
     def pressure(self) -> Path[npt.NDArray[np.float64]]:
-        """Plasma pressure along the mid-plane. Zero outside the plasma boundary
+        """Plasma pressure along the mid-plane.
+        Zero outside the plasma boundary
 
         Units: Pa
         """
     @property
-    def q(self) -> Path[npt.NDArray[np.float64]]:
-        """Safety factor along the mid-plane. NaN outside the plasma boundary, where there is no closed
-flux surface to define it
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux along the mid-plane: the solved grid's own values along its middle row, `profiles_2d/psi`, inside and outside the plasma boundary
 
-        Units: dimensionless
+        Units: Wb
+        """
+    @property
+    def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalised poloidal flux along the mid-plane, `(psi - psi_axis) / (psi_boundary - psi_axis)`, which is 1 on the plasma boundary.
+        Unlike `profiles_2d/psi_norm` this is **not** masked to the plasma: it carries on past 1 outside the plasma boundary
+
+        Units: 1
+        """
+    @property
+    def q(self) -> Path[npt.NDArray[np.float64]]:
+        """Safety factor along the mid-plane.
+        NaN outside the plasma boundary, where there is no closed flux surface to define it
+
+        Units: 1
         """
 
 class _EquilibriumProfiles1dRMidplaneMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Profiles along the horizontal line through the middle of the grid.
+
+    The row used is `floor(n_z / 2)`, which is the grid mid-row rather than the magnetic axis, so this is a cut through the grid rather than through the plasma.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -4071,112 +3667,133 @@ class _EquilibriumProfiles1dRMidplaneMany:
         """
     @property
     def dpressure_dpsi(self) -> Path[npt.NDArray[np.float64]]:
-        """Derivative of the pressure with respect to the poloidal flux, along the mid-plane. Zero
-outside the plasma boundary
+        """Derivative of the pressure with respect to the poloidal flux, along the mid-plane.
+        Zero outside the plasma boundary
 
         Units: Pa.Wb^-1
         """
     @property
     def f(self) -> Path[npt.NDArray[np.float64]]:
-        """Diamagnetic function `f = R * b_field_phi` along the mid-plane. The vacuum value outside the
-plasma boundary, where no poloidal current flows
+        """Diamagnetic function `f = R * b_field_phi` along the mid-plane.
+        The vacuum value outside the plasma boundary, where no poloidal current flows
 
         Units: T.m
         """
     @property
     def f_df_dpsi(self) -> Path[npt.NDArray[np.float64]]:
         """Derivative of `f` with respect to the poloidal flux, multiplied by `f`, along the mid-plane.
-Zero outside the plasma boundary
+        Zero outside the plasma boundary
 
         Units: T^2.m^2.Wb^-1
         """
     @property
     def j_phi(self) -> Path[npt.NDArray[np.float64]]:
-        """Toroidal plasma current density along the mid-plane. Zero outside the plasma boundary.
-Unlike `profiles_1d/j_phi`, which is a flux-surface average, this is a cut through the
-solved current density
+        """Toroidal plasma current density along the mid-plane.
+        Zero outside the plasma boundary.
+        Unlike `profiles_1d/j_phi`, which is a flux-surface average, this is a cut through the solved current density
 
         Units: A.m^-2
         """
     @property
     def pressure(self) -> Path[npt.NDArray[np.float64]]:
-        """Plasma pressure along the mid-plane. Zero outside the plasma boundary
+        """Plasma pressure along the mid-plane.
+        Zero outside the plasma boundary
 
         Units: Pa
         """
     @property
-    def q(self) -> Path[npt.NDArray[np.float64]]:
-        """Safety factor along the mid-plane. NaN outside the plasma boundary, where there is no closed
-flux surface to define it
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux along the mid-plane: the solved grid's own values along its middle row, `profiles_2d/psi`, inside and outside the plasma boundary
 
-        Units: dimensionless
+        Units: Wb
+        """
+    @property
+    def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalised poloidal flux along the mid-plane, `(psi - psi_axis) / (psi_boundary - psi_axis)`, which is 1 on the plasma boundary.
+        Unlike `profiles_2d/psi_norm` this is **not** masked to the plasma: it carries on past 1 outside the plasma boundary
+
+        Units: 1
+        """
+    @property
+    def q(self) -> Path[npt.NDArray[np.float64]]:
+        """Safety factor along the mid-plane.
+        NaN outside the plasma boundary, where there is no closed flux surface to define it
+
+        Units: 1
         """
 
 class _EquilibriumProfiles1dRMidplaneHItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Profiles along the horizontal line through the magnetic axis, on a grid refined in `R`.
+
+    The purpose of this group is to map a normalised flux back to a major radius in the scrape-off layer, where a few millimetres matters.
+    The solved grid is far too coarse for that directly: with `d_r` of 12.5 mm, reading `R` off the solved grid is worth about 6 mm, so `R` here is refined by `N_R_SUBDIVISIONS_PER_CELL` and `psi` is filled by bicubic interpolation.
+
+    Unlike `profiles_1d_r_midplane`, which cuts the grid's own middle row, this cuts the row through the magnetic axis, the same height `global_quantities/delta_r_sep` and `global_quantities/f_x` use.
+    That height moves between time-slices, so only `r` is the same on every slice.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
-        """Major radius of each point along the refined mid-plane. The solved grid's radial axis
-subdivided by `N_R_SUBDIVISIONS_PER_CELL`, so every solved grid point is still one of
-these, and the same on every time-slice
+        """Major radius of each point along the refined mid-plane.
+        The solved grid's radial axis subdivided by `N_R_SUBDIVISIONS_PER_CELL`, so every solved grid point is still one of these, and the same on every time-slice
 
         Units: m
         """
     @property
     def psi(self) -> Path[npt.NDArray[np.float64]]:
         """Poloidal flux along the refined mid-plane, bicubically interpolated from the solved grid.
-NaN on a time-slice which did not converge
+        NaN on a time-slice which did not converge
 
         Units: Wb
         """
     @property
     def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
-        """Normalised poloidal flux along the refined mid-plane, `(psi - psi_axis) / (psi_boundary -
-psi_axis)`, so 0 at the magnetic axis and 1 at the plasma boundary.
-Unlike `profiles_2d/psi_norm` this is **not** masked to the plasma, which is the whole
-point of it: it carries on rising past 1 through the scrape-off layer. It is not monotonic
-across the full radial span, having a minimum at the magnetic axis, so inverting it for `R`
-means picking the inboard or outboard branch first
+        """Normalised poloidal flux along the refined mid-plane, `(psi - psi_axis) / (psi_boundary - psi_axis)`, so 0 at the magnetic axis and 1 at the plasma boundary.
 
-        Units: dimensionless
+        Unlike `profiles_2d/psi_norm` this is **not** masked to the plasma, which is the whole point of it: it carries on rising past 1 through the scrape-off layer.
+        It is not monotonic across the full radial span, having a minimum at the magnetic axis, so inverting it for `R` means picking the inboard or outboard branch first
+
+        Units: 1
         """
 
 class _EquilibriumProfiles1dRMidplaneHMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Profiles along the horizontal line through the magnetic axis, on a grid refined in `R`.
+
+    The purpose of this group is to map a normalised flux back to a major radius in the scrape-off layer, where a few millimetres matters.
+    The solved grid is far too coarse for that directly: with `d_r` of 12.5 mm, reading `R` off the solved grid is worth about 6 mm, so `R` here is refined by `N_R_SUBDIVISIONS_PER_CELL` and `psi` is filled by bicubic interpolation.
+
+    Unlike `profiles_1d_r_midplane`, which cuts the grid's own middle row, this cuts the row through the magnetic axis, the same height `global_quantities/delta_r_sep` and `global_quantities/f_x` use.
+    That height moves between time-slices, so only `r` is the same on every slice.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
-        """Major radius of each point along the refined mid-plane. The solved grid's radial axis
-subdivided by `N_R_SUBDIVISIONS_PER_CELL`, so every solved grid point is still one of
-these, and the same on every time-slice
+        """Major radius of each point along the refined mid-plane.
+        The solved grid's radial axis subdivided by `N_R_SUBDIVISIONS_PER_CELL`, so every solved grid point is still one of these, and the same on every time-slice
 
         Units: m
         """
     @property
     def psi(self) -> Path[npt.NDArray[np.float64]]:
         """Poloidal flux along the refined mid-plane, bicubically interpolated from the solved grid.
-NaN on a time-slice which did not converge
+        NaN on a time-slice which did not converge
 
         Units: Wb
         """
     @property
     def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
-        """Normalised poloidal flux along the refined mid-plane, `(psi - psi_axis) / (psi_boundary -
-psi_axis)`, so 0 at the magnetic axis and 1 at the plasma boundary.
-Unlike `profiles_2d/psi_norm` this is **not** masked to the plasma, which is the whole
-point of it: it carries on rising past 1 through the scrape-off layer. It is not monotonic
-across the full radial span, having a minimum at the magnetic axis, so inverting it for `R`
-means picking the inboard or outboard branch first
+        """Normalised poloidal flux along the refined mid-plane, `(psi - psi_axis) / (psi_boundary - psi_axis)`, so 0 at the magnetic axis and 1 at the plasma boundary.
 
-        Units: dimensionless
+        Unlike `profiles_2d/psi_norm` this is **not** masked to the plasma, which is the whole point of it: it carries on rising past 1 through the scrape-off layer.
+        It is not monotonic across the full radial span, having a minimum at the magnetic axis, so inverting it for `R` means picking the inboard or outboard branch first
+
+        Units: 1
         """
 
 class _EquilibriumProfiles1dRz1dDynamicAosItem:
-    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time)), with coordinates referring to profiles_1d/psi
-    """
+    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time)), with coordinates referring to profiles_1d/psi"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -4192,8 +3809,7 @@ class _EquilibriumProfiles1dRz1dDynamicAosItem:
         """
 
 class _EquilibriumProfiles1dRz1dDynamicAosMany:
-    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time)), with coordinates referring to profiles_1d/psi
-    """
+    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time)), with coordinates referring to profiles_1d/psi"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -4209,21 +3825,17 @@ class _EquilibriumProfiles1dRz1dDynamicAosMany:
         """
 
 class _EquilibriumProfiles2dItem:
-    """Equilibrium 2D profiles in the poloidal plane
-    """
+    """Equilibrium 2D profiles in the poloidal plane"""
 
     @property
     def type(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Type of profiles (distinguishes contribution from plasma, vaccum fields and total fields)
-        """
+        """Type of profiles (distinguishes contribution from plasma, vaccum fields and total fields)"""
     @property
     def grid_type(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Selection of one of a set of grid types
-        """
+        """Selection of one of a set of grid types"""
     @property
     def grid(self) -> _EquilibriumProfiles2dGridItem:
-        """Definition of the 2D grid (the content of dim1 and dim2 is defined by the selected grid_type)
-        """
+        """Definition of the 2D grid (the content of dim1 and dim2 is defined by the selected grid_type)"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Values of the major radius on the grid
@@ -4318,12 +3930,11 @@ class _EquilibriumProfiles2dItem:
     def mask(self) -> Path[npt.NDArray[np.float64]]:
         """Mask for the grid in the poloidal plane
 
-        Units: dimensionless
+        Units: 1
         """
     @property
     def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
-        """Normalised poloidal flux on the grid, 0 at the magnetic axis and 1 at the plasma boundary
-        """
+        """Normalised poloidal flux on the grid, 0 at the magnetic axis and 1 at the plasma boundary"""
     @property
     def psi_coils(self) -> Path[npt.NDArray[np.float64]]:
         """Contribution to the poloidal flux from the PF coils alone
@@ -4332,34 +3943,31 @@ class _EquilibriumProfiles2dItem:
         """
     @property
     def pressure(self) -> Path[npt.NDArray[np.float64]]:
-        """Plasma pressure on the grid in the poloidal plane. Zero outside the plasma boundary
+        """Plasma pressure on the grid in the poloidal plane.
+        Zero outside the plasma boundary
 
         Units: Pa
         """
     @property
     def d_b_field_z_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field on the grid in the poloidal plane. Used
-by the vertical stability control
+        """Vertical derivative of the vertical magnetic field on the grid in the poloidal plane.
+        Used by the vertical stability control
 
         Units: T.m^-1
         """
 
 class _EquilibriumProfiles2dMany:
-    """Equilibrium 2D profiles in the poloidal plane
-    """
+    """Equilibrium 2D profiles in the poloidal plane"""
 
     @property
     def type(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Type of profiles (distinguishes contribution from plasma, vaccum fields and total fields)
-        """
+        """Type of profiles (distinguishes contribution from plasma, vaccum fields and total fields)"""
     @property
     def grid_type(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Selection of one of a set of grid types
-        """
+        """Selection of one of a set of grid types"""
     @property
     def grid(self) -> _EquilibriumProfiles2dGridMany:
-        """Definition of the 2D grid (the content of dim1 and dim2 is defined by the selected grid_type)
-        """
+        """Definition of the 2D grid (the content of dim1 and dim2 is defined by the selected grid_type)"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Values of the major radius on the grid
@@ -4454,12 +4062,11 @@ class _EquilibriumProfiles2dMany:
     def mask(self) -> Path[npt.NDArray[np.float64]]:
         """Mask for the grid in the poloidal plane
 
-        Units: dimensionless
+        Units: 1
         """
     @property
     def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
-        """Normalised poloidal flux on the grid, 0 at the magnetic axis and 1 at the plasma boundary
-        """
+        """Normalised poloidal flux on the grid, 0 at the magnetic axis and 1 at the plasma boundary"""
     @property
     def psi_coils(self) -> Path[npt.NDArray[np.float64]]:
         """Contribution to the poloidal flux from the PF coils alone
@@ -4468,21 +4075,21 @@ class _EquilibriumProfiles2dMany:
         """
     @property
     def pressure(self) -> Path[npt.NDArray[np.float64]]:
-        """Plasma pressure on the grid in the poloidal plane. Zero outside the plasma boundary
+        """Plasma pressure on the grid in the poloidal plane.
+        Zero outside the plasma boundary
 
         Units: Pa
         """
     @property
     def d_b_field_z_d_z(self) -> Path[npt.NDArray[np.float64]]:
-        """Vertical derivative of the vertical magnetic field on the grid in the poloidal plane. Used
-by the vertical stability control
+        """Vertical derivative of the vertical magnetic field on the grid in the poloidal plane.
+        Used by the vertical stability control
 
         Units: T.m^-1
         """
 
 class _EquilibriumProfiles2dGridItem:
-    """Definition of the 2D grid
-    """
+    """Definition of the 2D grid"""
 
     @property
     def dim1(self) -> Path[npt.NDArray[np.float64]]:
@@ -4504,15 +4111,14 @@ class _EquilibriumProfiles2dGridItem:
         """
     @property
     def d_area(self) -> Path[float]:
-        """Area of one grid cell in the poloidal plane, `d_dim1 * d_dim2`. A single value, because
-the grid is rectangular and uniformly spaced in both directions
+        """Area of one grid cell in the poloidal plane, `d_dim1 * d_dim2`.
+        A single value, because the grid is rectangular and uniformly spaced in both directions
 
         Units: m^2
         """
 
 class _EquilibriumProfiles2dGridMany:
-    """Definition of the 2D grid
-    """
+    """Definition of the 2D grid"""
 
     @property
     def dim1(self) -> Path[npt.NDArray[np.float64]]:
@@ -4534,40 +4140,49 @@ class _EquilibriumProfiles2dGridMany:
         """
     @property
     def d_area(self) -> Path[npt.NDArray[np.float64]]:
-        """Area of one grid cell in the poloidal plane, `d_dim1 * d_dim2`. A single value, because
-the grid is rectangular and uniformly spaced in both directions
+        """Area of one grid cell in the poloidal plane, `d_dim1 * d_dim2`.
+        A single value, because the grid is rectangular and uniformly spaced in both directions
 
         Units: m^2
         """
 
 class _EquilibriumSolItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Scrape-off layer, for a diverted plasma.
+
+    Traced from the active X-point outwards along the separatrix, one leg on each side of the machine.
+    Both legs are empty when the plasma is limited rather than diverted.
+
+    Stored per time-slice, so each leg is its own length.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def hfs(self) -> _EquilibriumSolLegItem:
-        """High field side leg, on the inboard side of the machine
-        """
+        """High field side leg, on the inboard side of the machine"""
     @property
     def lfs(self) -> _EquilibriumSolLegItem:
-        """Low field side leg, on the outboard side of the machine
-        """
+        """Low field side leg, on the outboard side of the machine"""
 
 class _EquilibriumSolMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Scrape-off layer, for a diverted plasma.
+
+    Traced from the active X-point outwards along the separatrix, one leg on each side of the machine.
+    Both legs are empty when the plasma is limited rather than diverted.
+
+    Stored per time-slice, so each leg is its own length.
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def hfs(self) -> _EquilibriumSolLegMany:
-        """High field side leg, on the inboard side of the machine
-        """
+        """High field side leg, on the inboard side of the machine"""
     @property
     def lfs(self) -> _EquilibriumSolLegMany:
-        """Low field side leg, on the outboard side of the machine
-        """
+        """Low field side leg, on the outboard side of the machine"""
 
 class _EquilibriumSolContourItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """The path of one scrape-off layer leg through the poloidal plane
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -4584,7 +4199,8 @@ class _EquilibriumSolContourItem:
         """
 
 class _EquilibriumSolContourMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """The path of one scrape-off layer leg through the poloidal plane
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -4601,33 +4217,32 @@ class _EquilibriumSolContourMany:
         """
 
 class _EquilibriumSolLegItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """One leg of the scrape-off layer
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def contour(self) -> _EquilibriumSolContourItem:
-        """The field line itself, traced from the X-point to where it meets the wall
-        """
+        """The field line itself, traced from the X-point to where it meets the wall"""
     @property
     def strike_point(self) -> _EquilibriumSolStrikePointItem:
-        """Where the leg meets the wall, which is the last point of the contour
-        """
+        """Where the leg meets the wall, which is the last point of the contour"""
 
 class _EquilibriumSolLegMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """One leg of the scrape-off layer
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def contour(self) -> _EquilibriumSolContourMany:
-        """The field line itself, traced from the X-point to where it meets the wall
-        """
+        """The field line itself, traced from the X-point to where it meets the wall"""
     @property
     def strike_point(self) -> _EquilibriumSolStrikePointMany:
-        """Where the leg meets the wall, which is the last point of the contour
-        """
+        """Where the leg meets the wall, which is the last point of the contour"""
 
 class _EquilibriumSolStrikePointItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Where a scrape-off layer leg meets the wall
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -4644,7 +4259,8 @@ class _EquilibriumSolStrikePointItem:
         """
 
 class _EquilibriumSolStrikePointMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Where a scrape-off layer leg meets the wall
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
@@ -4661,107 +4277,91 @@ class _EquilibriumSolStrikePointMany:
         """
 
 class _EquilibriumSourceFunctionItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """A source function, as fitted by the equilibrium reconstruction
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def coefficients(self) -> Path[npt.NDArray[np.float64]]:
-        """Fitted degrees of freedom of the source function, in the basis the source function defines
-        """
+        """Fitted degrees of freedom of the source function, in the basis the source function defines"""
 
 class _EquilibriumSourceFunctionMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """A source function, as fitted by the equilibrium reconstruction
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def coefficients(self) -> Path[npt.NDArray[np.float64]]:
-        """Fitted degrees of freedom of the source function, in the basis the source function defines
-        """
+        """Fitted degrees of freedom of the source function, in the basis the source function defines"""
 
 class _EquilibriumSourceFunctionsItem:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Source functions which parameterise the plasma current profile
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def p_prime(self) -> _EquilibriumSourceFunctionItem:
-        """The p' source function, dp/dpsi
-        """
+        """The p' source function, dp/dpsi"""
     @property
     def ff_prime(self) -> _EquilibriumSourceFunctionItem:
-        """The FF' source function, F dF/dpsi
-        """
+        """The FF' source function, F dF/dpsi"""
     @property
     def pressure_edge(self) -> Path[float]:
-        """Fitted pressure at the plasma boundary, `p(psi_norm = 1)`. Integrating `p'` only fixes the
-pressure up to a constant of integration, exactly as integrating `FF'` only fixes `F^2 / 2`
-up to `f_vac^2 / 2`. That constant is this value: it is a free parameter of the fit when
-`code/numerics/pressure_edge/free` is set, and is zero otherwise
+        """The pressure on the plasma boundary, `p(psi_norm = 1)`: the constant of integration of p'. The Grad-Shafranov equation only involves p', so it leaves the pressure defined up to a constant, as integrating FF' leaves `f ** 2 / 2` defined up to `f_vac ** 2 / 2`.
+        It is fitted when the settings' `source_function_p_prime/pressure_edge/free` is true, and is 0 otherwise
 
         Units: Pa
         """
 
 class _EquilibriumSourceFunctionsMany:
-    """Custom (non-IMAS) structure, declared in custom_equilibrium_keys.rs
+    """Source functions which parameterise the plasma current profile
+    Custom (non-IMAS) structure, declared in custom_equilibrium_keys.xsd
     """
 
     @property
     def p_prime(self) -> _EquilibriumSourceFunctionMany:
-        """The p' source function, dp/dpsi
-        """
+        """The p' source function, dp/dpsi"""
     @property
     def ff_prime(self) -> _EquilibriumSourceFunctionMany:
-        """The FF' source function, F dF/dpsi
-        """
+        """The FF' source function, F dF/dpsi"""
     @property
     def pressure_edge(self) -> Path[npt.NDArray[np.float64]]:
-        """Fitted pressure at the plasma boundary, `p(psi_norm = 1)`. Integrating `p'` only fixes the
-pressure up to a constant of integration, exactly as integrating `FF'` only fixes `F^2 / 2`
-up to `f_vac^2 / 2`. That constant is this value: it is a free parameter of the fit when
-`code/numerics/pressure_edge/free` is set, and is zero otherwise
+        """The pressure on the plasma boundary, `p(psi_norm = 1)`: the constant of integration of p'. The Grad-Shafranov equation only involves p', so it leaves the pressure defined up to a constant, as integrating FF' leaves `f ** 2 / 2` defined up to `f_vac ** 2 / 2`.
+        It is fitted when the settings' `source_function_p_prime/pressure_edge/free` is true, and is 0 otherwise
 
         Units: Pa
         """
 
 class _EquilibriumTimeSliceItem:
-    """Equilibrium at a given time slice
-    """
+    """Equilibrium at a given time slice"""
 
     @property
     def boundary(self) -> _EquilibriumBoundaryItem:
-        """Description of the plasma boundary. The boundary can be either the real separatrix (provided by a free boundary equilibrium solver) or the 0.99x psi_norm flux surface provided by a fixed boundary equilibrium
-        """
+        """Description of the plasma boundary. The boundary can be either the real separatrix (provided by a free boundary equilibrium solver) or the 0.99x psi_norm flux surface provided by a fixed boundary equilibrium"""
     @property
     def contour_tree(self) -> _EquilibriumContourTreeItem:
-        """Contour tree (Reeb graph) of the poloidal flux, encoding the topological structure of the equilibrium through its critical points and limiter points. Nodes represent critical points of the poloidal flux (O-points, X-points) and limiter points where the plasma boundary touches the first wall. Edges connect nodes that are topologically adjacent in psi_norm space, meaning no other node lies between them. The tree captures the nesting structure of flux surfaces, the connectivity between plasma regions, the separatrix topology, and the locations of limiter contacts. Normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), defines all ordering conventions.
-        """
+        """Contour tree (Reeb graph) of the poloidal flux, encoding the topological structure of the equilibrium through its critical points and limiter points. Nodes represent critical points of the poloidal flux (O-points, X-points) and limiter points where the plasma boundary touches the first wall. Edges connect nodes that are topologically adjacent in psi_norm space, meaning no other node lies between them. The tree captures the nesting structure of flux surfaces, the connectivity between plasma regions, the separatrix topology, and the locations of limiter contacts. Normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), defines all ordering conventions."""
     @property
     def constraints(self) -> _EquilibriumConstraintsItem:
-        """In case of equilibrium reconstruction under constraints, measurements used to constrain the equilibrium, reconstructed values and accuracy of the fit. The names of the child nodes correspond to the following definition: the solver aims at minimizing a cost function defined as : J=1/2*sum_i [ weight_i^2 (reconstructed_i - measured_i)^2 / sigma_i^2 ]. in which sigma_i is the standard deviation of the measurement error (to be found in the IDS of the measurement)
-        """
+        """In case of equilibrium reconstruction under constraints, measurements used to constrain the equilibrium, reconstructed values and accuracy of the fit. The names of the child nodes correspond to the following definition: the solver aims at minimizing a cost function defined as : J=1/2*sum_i [ weight_i^2 (reconstructed_i - measured_i)^2 / sigma_i^2 ]. in which sigma_i is the standard deviation of the measurement error (to be found in the IDS of the measurement)"""
     @property
     def global_quantities(self) -> _EquilibriumGlobalQuantitiesItem:
-        """0D parameters of the equilibrium
-        """
+        """0D parameters of the equilibrium"""
     @property
     def profiles_1d(self) -> _EquilibriumProfiles1dItem:
-        """Equilibrium profiles (1D radial grid) as a function of the poloidal flux
-        """
+        """Equilibrium profiles (1D radial grid) as a function of the poloidal flux"""
     @property
     def profiles_2d(self) -> _EquilibriumProfiles2dArrayFromItem:
-        """Equilibrium 2D profiles in the poloidal plane. Multiple 2D representations of the equilibrium can be stored here.
-        """
+        """Equilibrium 2D profiles in the poloidal plane. Multiple 2D representations of the equilibrium can be stored here."""
     @property
     def ggd(self) -> _EquilibriumGgdArrayFromItem:
-        """Set of equilibrium representations using the generic grid description
-        """
+        """Set of equilibrium representations using the generic grid description"""
     @property
     def coordinate_system(self) -> _EquilibriumCoordinateSystemItem:
-        """Flux surface coordinate system on a square grid of flux and poloidal angle
-        """
+        """Flux surface coordinate system on a square grid of flux and poloidal angle"""
     @property
     def convergence(self) -> _EquilibriumConvergenceItem:
-        """Convergence details
-        """
+        """Convergence details"""
     @property
     def time(self) -> Path[float]:
         """Time
@@ -4770,67 +4370,55 @@ class _EquilibriumTimeSliceItem:
         """
     @property
     def source_functions(self) -> _EquilibriumSourceFunctionsItem:
-        """Source functions which parameterise the plasma current profile
-        """
+        """Source functions which parameterise the plasma current profile"""
     @property
     def profiles_1d_r_midplane(self) -> _EquilibriumProfiles1dRMidplaneItem:
-        """Profiles along the horizontal line through the middle of the grid
-        """
+        """Profiles along the horizontal line through the middle of the grid"""
     @property
     def profiles_1d_r_midplane_h(self) -> _EquilibriumProfiles1dRMidplaneHItem:
-        """Profiles along the horizontal line through the magnetic axis, on a grid refined in `R`
-        """
+        """Profiles along the horizontal line through the magnetic axis, on a grid refined in `R`"""
     @property
     def sol(self) -> _EquilibriumSolItem:
-        """Scrape-off layer: the open field lines outside the last closed flux surface
-        """
+        """Scrape-off layer: the open field lines outside the last closed flux surface"""
     @property
     def passive_dof_values(self) -> Path[npt.NDArray[np.float64]]:
-        """Fitted degrees of freedom of the passive structure currents
+        """The fitted amplitude of each passive degree of freedom, in the order of `constraints/pf_passive_current`, and then of each one's `dof`, which is the order of the Greens tables, `gsfit_rs::Equilibrium`'s `greens_tables/grid/pf_passive(:)/dof(:)`.
+        An element's current is the sum, over its passive loop's degrees of freedom, of the amplitude times the degree of freedom's `current_distribution`.
+        Its units are those of a current divided by the `current_distribution`'s: A.m^-2, a current density, for `constant_current_density`, and A for an eigenmode
 
-        Units: A
+        Units: mixed
         """
 
 class _EquilibriumTimeSliceMany:
-    """Equilibrium at a given time slice
-    """
+    """Equilibrium at a given time slice"""
 
     @property
     def boundary(self) -> _EquilibriumBoundaryMany:
-        """Description of the plasma boundary. The boundary can be either the real separatrix (provided by a free boundary equilibrium solver) or the 0.99x psi_norm flux surface provided by a fixed boundary equilibrium
-        """
+        """Description of the plasma boundary. The boundary can be either the real separatrix (provided by a free boundary equilibrium solver) or the 0.99x psi_norm flux surface provided by a fixed boundary equilibrium"""
     @property
     def contour_tree(self) -> _EquilibriumContourTreeMany:
-        """Contour tree (Reeb graph) of the poloidal flux, encoding the topological structure of the equilibrium through its critical points and limiter points. Nodes represent critical points of the poloidal flux (O-points, X-points) and limiter points where the plasma boundary touches the first wall. Edges connect nodes that are topologically adjacent in psi_norm space, meaning no other node lies between them. The tree captures the nesting structure of flux surfaces, the connectivity between plasma regions, the separatrix topology, and the locations of limiter contacts. Normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), defines all ordering conventions.
-        """
+        """Contour tree (Reeb graph) of the poloidal flux, encoding the topological structure of the equilibrium through its critical points and limiter points. Nodes represent critical points of the poloidal flux (O-points, X-points) and limiter points where the plasma boundary touches the first wall. Edges connect nodes that are topologically adjacent in psi_norm space, meaning no other node lies between them. The tree captures the nesting structure of flux surfaces, the connectivity between plasma regions, the separatrix topology, and the locations of limiter contacts. Normalised poloidal flux, psi_norm = (psi - psi_axis) / (psi_boundary - psi_axis), defines all ordering conventions."""
     @property
     def constraints(self) -> _EquilibriumConstraintsMany:
-        """In case of equilibrium reconstruction under constraints, measurements used to constrain the equilibrium, reconstructed values and accuracy of the fit. The names of the child nodes correspond to the following definition: the solver aims at minimizing a cost function defined as : J=1/2*sum_i [ weight_i^2 (reconstructed_i - measured_i)^2 / sigma_i^2 ]. in which sigma_i is the standard deviation of the measurement error (to be found in the IDS of the measurement)
-        """
+        """In case of equilibrium reconstruction under constraints, measurements used to constrain the equilibrium, reconstructed values and accuracy of the fit. The names of the child nodes correspond to the following definition: the solver aims at minimizing a cost function defined as : J=1/2*sum_i [ weight_i^2 (reconstructed_i - measured_i)^2 / sigma_i^2 ]. in which sigma_i is the standard deviation of the measurement error (to be found in the IDS of the measurement)"""
     @property
     def global_quantities(self) -> _EquilibriumGlobalQuantitiesMany:
-        """0D parameters of the equilibrium
-        """
+        """0D parameters of the equilibrium"""
     @property
     def profiles_1d(self) -> _EquilibriumProfiles1dMany:
-        """Equilibrium profiles (1D radial grid) as a function of the poloidal flux
-        """
+        """Equilibrium profiles (1D radial grid) as a function of the poloidal flux"""
     @property
     def profiles_2d(self) -> _EquilibriumProfiles2dArrayFromMany:
-        """Equilibrium 2D profiles in the poloidal plane. Multiple 2D representations of the equilibrium can be stored here.
-        """
+        """Equilibrium 2D profiles in the poloidal plane. Multiple 2D representations of the equilibrium can be stored here."""
     @property
     def ggd(self) -> _EquilibriumGgdArrayFromMany:
-        """Set of equilibrium representations using the generic grid description
-        """
+        """Set of equilibrium representations using the generic grid description"""
     @property
     def coordinate_system(self) -> _EquilibriumCoordinateSystemMany:
-        """Flux surface coordinate system on a square grid of flux and poloidal angle
-        """
+        """Flux surface coordinate system on a square grid of flux and poloidal angle"""
     @property
     def convergence(self) -> _EquilibriumConvergenceMany:
-        """Convergence details
-        """
+        """Convergence details"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -4839,174 +4427,137 @@ class _EquilibriumTimeSliceMany:
         """
     @property
     def source_functions(self) -> _EquilibriumSourceFunctionsMany:
-        """Source functions which parameterise the plasma current profile
-        """
+        """Source functions which parameterise the plasma current profile"""
     @property
     def profiles_1d_r_midplane(self) -> _EquilibriumProfiles1dRMidplaneMany:
-        """Profiles along the horizontal line through the middle of the grid
-        """
+        """Profiles along the horizontal line through the middle of the grid"""
     @property
     def profiles_1d_r_midplane_h(self) -> _EquilibriumProfiles1dRMidplaneHMany:
-        """Profiles along the horizontal line through the magnetic axis, on a grid refined in `R`
-        """
+        """Profiles along the horizontal line through the magnetic axis, on a grid refined in `R`"""
     @property
     def sol(self) -> _EquilibriumSolMany:
-        """Scrape-off layer: the open field lines outside the last closed flux surface
-        """
+        """Scrape-off layer: the open field lines outside the last closed flux surface"""
     @property
     def passive_dof_values(self) -> Path[npt.NDArray[np.float64]]:
-        """Fitted degrees of freedom of the passive structure currents
+        """The fitted amplitude of each passive degree of freedom, in the order of `constraints/pf_passive_current`, and then of each one's `dof`, which is the order of the Greens tables, `gsfit_rs::Equilibrium`'s `greens_tables/grid/pf_passive(:)/dof(:)`.
+        An element's current is the sum, over its passive loop's degrees of freedom, of the amplitude times the degree of freedom's `current_distribution`.
+        Its units are those of a current divided by the `current_distribution`'s: A.m^-2, a current density, for `constant_current_density`, and A for an eigenmode
 
-        Units: A
+        Units: mixed
         """
 
 class _EquilibriumGenericGridDynamicItem:
-    """Generic grid (dynamic within a type 3 AoS)
-    """
+    """Generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Grid identifier
-        """
+        """Grid identifier"""
     @property
     def path(self) -> Path[str]:
-        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)
-        """
+        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)"""
     @property
     def space(self) -> _EquilibriumGenericGridDynamicSpaceArrayFromItem:
-        """Set of grid spaces
-        """
+        """Set of grid spaces"""
     @property
     def grid_subset(self) -> _EquilibriumGenericGridDynamicGridSubsetArrayFromItem:
-        """Grid subsets
-        """
+        """Grid subsets"""
 
 class _EquilibriumGenericGridDynamicMany:
-    """Generic grid (dynamic within a type 3 AoS)
-    """
+    """Generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Grid identifier
-        """
+        """Grid identifier"""
     @property
     def path(self) -> Path[npt.NDArray[np.str_]]:
-        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)
-        """
+        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)"""
     @property
     def space(self) -> _EquilibriumGenericGridDynamicSpaceArrayFromMany:
-        """Set of grid spaces
-        """
+        """Set of grid spaces"""
     @property
     def grid_subset(self) -> _EquilibriumGenericGridDynamicGridSubsetArrayFromMany:
-        """Grid subsets
-        """
+        """Grid subsets"""
 
 class _EquilibriumGenericGridDynamicGridSubsetItem:
-    """Generic grid grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Grid subset identifier
-        """
+        """Grid subset identifier"""
     @property
     def dimension(self) -> Path[int]:
-        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def element(self) -> _EquilibriumGenericGridDynamicGridSubsetElementArrayFromItem:
-        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces
-        """
+        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces"""
     @property
     def base(self) -> _EquilibriumGenericGridDynamicGridSubsetMetricArrayFromItem:
-        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid.
-        """
+        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid."""
     @property
     def metric(self) -> _EquilibriumGenericGridDynamicGridSubsetMetricItem:
-        """Metric of the canonical frame onto Cartesian coordinates
-        """
+        """Metric of the canonical frame onto Cartesian coordinates"""
 
 class _EquilibriumGenericGridDynamicGridSubsetMany:
-    """Generic grid grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Grid subset identifier
-        """
+        """Grid subset identifier"""
     @property
     def dimension(self) -> Path[npt.NDArray[np.int32]]:
-        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def element(self) -> _EquilibriumGenericGridDynamicGridSubsetElementArrayFromMany:
-        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces
-        """
+        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces"""
     @property
     def base(self) -> _EquilibriumGenericGridDynamicGridSubsetMetricArrayFromMany:
-        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid.
-        """
+        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid."""
     @property
     def metric(self) -> _EquilibriumGenericGridDynamicGridSubsetMetricMany:
-        """Metric of the canonical frame onto Cartesian coordinates
-        """
+        """Metric of the canonical frame onto Cartesian coordinates"""
 
 class _EquilibriumGenericGridDynamicGridSubsetElementItem:
-    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _EquilibriumGenericGridDynamicGridSubsetElementObjectArrayFromItem:
-        """Set of objects defining the element
-        """
+        """Set of objects defining the element"""
 
 class _EquilibriumGenericGridDynamicGridSubsetElementMany:
-    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _EquilibriumGenericGridDynamicGridSubsetElementObjectArrayFromMany:
-        """Set of objects defining the element
-        """
+        """Set of objects defining the element"""
 
 class _EquilibriumGenericGridDynamicGridSubsetElementObjectItem:
-    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def space(self) -> Path[int]:
-        """Index of the space from which that object is taken
-        """
+        """Index of the space from which that object is taken"""
     @property
     def dimension(self) -> Path[int]:
-        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def index(self) -> Path[int]:
-        """Object index
-        """
+        """Object index"""
 
 class _EquilibriumGenericGridDynamicGridSubsetElementObjectMany:
-    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def space(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the space from which that object is taken
-        """
+        """Index of the space from which that object is taken"""
     @property
     def dimension(self) -> Path[npt.NDArray[np.int32]]:
-        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Object index
-        """
+        """Object index"""
 
 class _EquilibriumGenericGridDynamicGridSubsetMetricItem:
-    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)
-    """
+    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)"""
 
     @property
     def jacobian(self) -> Path[npt.NDArray[np.float64]]:
@@ -5028,8 +4579,7 @@ class _EquilibriumGenericGridDynamicGridSubsetMetricItem:
         """
 
 class _EquilibriumGenericGridDynamicGridSubsetMetricMany:
-    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)
-    """
+    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)"""
 
     @property
     def jacobian(self) -> Path[npt.NDArray[np.float64]]:
@@ -5051,81 +4601,63 @@ class _EquilibriumGenericGridDynamicGridSubsetMetricMany:
         """
 
 class _EquilibriumGenericGridDynamicSpaceItem:
-    """Generic grid space (dynamic within a type 3 AoS)
-    """
+    """Generic grid space (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Space identifier
-        """
+        """Space identifier"""
     @property
     def geometry_type(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)
-        """
+        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)"""
     @property
     def coordinates_type(self) -> _EquilibriumIdentifierDynamicAos3ArrayFromItem:
-        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space.
-        """
+        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space."""
     @property
     def objects_per_dimension(self) -> _EquilibriumGenericGridDynamicSpaceDimensionArrayFromItem:
-        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described.
-        """
+        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described."""
 
 class _EquilibriumGenericGridDynamicSpaceMany:
-    """Generic grid space (dynamic within a type 3 AoS)
-    """
+    """Generic grid space (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Space identifier
-        """
+        """Space identifier"""
     @property
     def geometry_type(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)
-        """
+        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)"""
     @property
     def coordinates_type(self) -> _EquilibriumIdentifierDynamicAos3ArrayFromMany:
-        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space.
-        """
+        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space."""
     @property
     def objects_per_dimension(self) -> _EquilibriumGenericGridDynamicSpaceDimensionArrayFromMany:
-        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described.
-        """
+        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described."""
 
 class _EquilibriumGenericGridDynamicSpaceDimensionItem:
-    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _EquilibriumGenericGridDynamicSpaceDimensionObjectArrayFromItem:
-        """Set of objects for a given dimension
-        """
+        """Set of objects for a given dimension"""
     @property
     def geometry_content(self) -> _EquilibriumIdentifierDynamicAos3Item:
-        """Content of the ../object/geometry node for this dimension
-        """
+        """Content of the ../object/geometry node for this dimension"""
 
 class _EquilibriumGenericGridDynamicSpaceDimensionMany:
-    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _EquilibriumGenericGridDynamicSpaceDimensionObjectArrayFromMany:
-        """Set of objects for a given dimension
-        """
+        """Set of objects for a given dimension"""
     @property
     def geometry_content(self) -> _EquilibriumIdentifierDynamicAos3Many:
-        """Content of the ../object/geometry node for this dimension
-        """
+        """Content of the ../object/geometry node for this dimension"""
 
 class _EquilibriumGenericGridDynamicSpaceDimensionObjectItem:
-    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)"""
 
     @property
     def boundary(self) -> _EquilibriumGenericGridDynamicSpaceDimensionObjectBoundaryArrayFromItem:
-        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object
-        """
+        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object"""
     @property
     def geometry(self) -> Path[npt.NDArray[np.float64]]:
         """Geometry data associated with the object, its detailed content is defined by ../../geometry_content. Its dimension depends on the type of object, geometry and coordinate considered.
@@ -5134,8 +4666,7 @@ class _EquilibriumGenericGridDynamicSpaceDimensionObjectItem:
         """
     @property
     def nodes(self) -> Path[npt.NDArray[np.int32]]:
-        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)
-        """
+        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)"""
     @property
     def measure(self) -> Path[float]:
         """Measure of the space object, i.e. physical size (length for 1d, area for 2d, volume for 3d objects,...)
@@ -5150,13 +4681,11 @@ class _EquilibriumGenericGridDynamicSpaceDimensionObjectItem:
         """
 
 class _EquilibriumGenericGridDynamicSpaceDimensionObjectMany:
-    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)"""
 
     @property
     def boundary(self) -> _EquilibriumGenericGridDynamicSpaceDimensionObjectBoundaryArrayFromMany:
-        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object
-        """
+        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object"""
     @property
     def geometry(self) -> Path[npt.NDArray[np.float64]]:
         """Geometry data associated with the object, its detailed content is defined by ../../geometry_content. Its dimension depends on the type of object, geometry and coordinate considered.
@@ -5165,8 +4694,7 @@ class _EquilibriumGenericGridDynamicSpaceDimensionObjectMany:
         """
     @property
     def nodes(self) -> Path[npt.NDArray[np.int32]]:
-        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)
-        """
+        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)"""
     @property
     def measure(self) -> Path[npt.NDArray[np.float64]]:
         """Measure of the space object, i.e. physical size (length for 1d, area for 2d, volume for 3d objects,...)
@@ -5181,43 +4709,34 @@ class _EquilibriumGenericGridDynamicSpaceDimensionObjectMany:
         """
 
 class _EquilibriumGenericGridDynamicSpaceDimensionObjectBoundaryItem:
-    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)
-    """
+    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)"""
 
     @property
     def index(self) -> Path[int]:
-        """Index of this (n-1)-dimensional boundary object
-        """
+        """Index of this (n-1)-dimensional boundary object"""
     @property
     def neighbours(self) -> Path[npt.NDArray[np.int32]]:
-        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary
-        """
+        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary"""
 
 class _EquilibriumGenericGridDynamicSpaceDimensionObjectBoundaryMany:
-    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)
-    """
+    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)"""
 
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of this (n-1)-dimensional boundary object
-        """
+        """Index of this (n-1)-dimensional boundary object"""
     @property
     def neighbours(self) -> Path[npt.NDArray[np.int32]]:
-        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary
-        """
+        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary"""
 
 class _EquilibriumGenericGridScalarItem:
-    """Scalar real values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Scalar real values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """One scalar value is provided per element in the grid subset.
@@ -5232,17 +4751,14 @@ class _EquilibriumGenericGridScalarItem:
         """
 
 class _EquilibriumGenericGridScalarMany:
-    """Scalar real values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Scalar real values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """One scalar value is provided per element in the grid subset.
@@ -5257,100 +4773,77 @@ class _EquilibriumGenericGridScalarMany:
         """
 
 class _EquilibriumIdentifierDynamicAos3Item:
-    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _EquilibriumIdentifierDynamicAos3Many:
-    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _EquilibriumLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _EquilibriumLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _EquilibriumRphizpsirho0dDynamicAos3Item:
-    """Structure for R, Z, Phi, psi, rho_tor positions (0D, dynamic within a type 3 array of structures (index on time))
-    """
+    """Structure for R, Z, Phi, psi, rho_tor positions (0D, dynamic within a type 3 array of structures (index on time))"""
 
     @property
     def r(self) -> Path[float]:
@@ -5382,10 +4875,17 @@ class _EquilibriumRphizpsirho0dDynamicAos3Item:
 
         Units: Wb
         """
+    @property
+    def psi_norm(self) -> Path[float]:
+        """Normalised poloidal flux, `(psi - psi_magnetic_axis) / (psi_boundary - psi_magnetic_axis)`: 0 on the magnetic
+        axis and 1 on the boundary. For `constraints/j_parallel(i1)` it is where the constraint is, as it is a flux
+        function: the fit applies it on the surface with this `psi_norm` of each iteration's flux
+
+        Units: 1
+        """
 
 class _EquilibriumRphizpsirho0dDynamicAos3Many:
-    """Structure for R, Z, Phi, psi, rho_tor positions (0D, dynamic within a type 3 array of structures (index on time))
-    """
+    """Structure for R, Z, Phi, psi, rho_tor positions (0D, dynamic within a type 3 array of structures (index on time))"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5417,10 +4917,17 @@ class _EquilibriumRphizpsirho0dDynamicAos3Many:
 
         Units: Wb
         """
+    @property
+    def psi_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalised poloidal flux, `(psi - psi_magnetic_axis) / (psi_boundary - psi_magnetic_axis)`: 0 on the magnetic
+        axis and 1 on the boundary. For `constraints/j_parallel(i1)` it is where the constraint is, as it is a flux
+        function: the fit applies it on the surface with this `psi_norm` of each iteration's flux
+
+        Units: 1
+        """
 
 class _EquilibriumRz0dDynamicAosItem:
-    """Structure for scalar R, Z positions, dynamic within a type 3 array of structures (index on time)
-    """
+    """Structure for scalar R, Z positions, dynamic within a type 3 array of structures (index on time)"""
 
     @property
     def r(self) -> Path[float]:
@@ -5436,8 +4943,7 @@ class _EquilibriumRz0dDynamicAosItem:
         """
 
 class _EquilibriumRz0dDynamicAosMany:
-    """Structure for scalar R, Z positions, dynamic within a type 3 array of structures (index on time)
-    """
+    """Structure for scalar R, Z positions, dynamic within a type 3 array of structures (index on time)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5453,8 +4959,7 @@ class _EquilibriumRz0dDynamicAosMany:
         """
 
 class _EquilibriumRz1dDynamicAosItem:
-    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time))
-    """
+    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time))"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5470,8 +4975,7 @@ class _EquilibriumRz1dDynamicAosItem:
         """
 
 class _EquilibriumRz1dDynamicAosMany:
-    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time))
-    """
+    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time))"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5492,47 +4996,80 @@ class _EquilibriumRz1dDynamicAosMany:
 
 class _EquilibriumConstraints0dArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumConstraints0dItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraints0dItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraints0dMany: ...
 
 class _EquilibriumConstraints0dArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumConstraints0dMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraints0dMany: ...
+
+class _EquilibriumConstraints0dDofArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraints0dDofItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraints0dDofMany: ...
+
+class _EquilibriumConstraints0dDofArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraints0dDofMany: ...
 
 class _EquilibriumConstraints0dIpLikeArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumConstraints0dIpLikeItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraints0dIpLikeItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraints0dIpLikeMany: ...
 
 class _EquilibriumConstraints0dIpLikeArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumConstraints0dIpLikeMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraints0dIpLikeMany: ...
 
 class _EquilibriumConstraints0dOneLikeArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumConstraints0dOneLikeItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraints0dOneLikeItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraints0dOneLikeMany: ...
 
 class _EquilibriumConstraints0dOneLikeArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumConstraints0dOneLikeMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraints0dOneLikeMany: ...
 
 class _EquilibriumConstraints0dPositionArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumConstraints0dPositionItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraints0dPositionItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraints0dPositionMany: ...
 
 class _EquilibriumConstraints0dPositionArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumConstraints0dPositionMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraints0dPositionMany: ...
+
+class _EquilibriumConstraintsIsofluxArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraintsIsofluxItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraintsIsofluxMany: ...
+
+class _EquilibriumConstraintsIsofluxArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraintsIsofluxMany: ...
+
+class _EquilibriumConstraintsIsofluxBoundaryArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraintsIsofluxBoundaryItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraintsIsofluxBoundaryMany: ...
+
+class _EquilibriumConstraintsIsofluxBoundaryArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraintsIsofluxBoundaryMany: ...
 
 class _EquilibriumConstraintsMagnetizationArrayFromItem:
     @overload
@@ -5556,6 +5093,17 @@ class _EquilibriumConstraintsPurePositionArrayFromMany:
     # the values are still gathered.
     def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumConstraintsPurePositionMany: ...
 
+class _EquilibriumConstraintsStationaryPointArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _EquilibriumConstraintsStationaryPointItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _EquilibriumConstraintsStationaryPointMany: ...
+
+class _EquilibriumConstraintsStationaryPointArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumConstraintsStationaryPointMany: ...
+
 class _EquilibriumContourTreeNodeArrayFromItem:
     @overload
     def __getitem__(self, index: int) -> _EquilibriumContourTreeNodeItem: ...
@@ -5569,14 +5117,14 @@ class _EquilibriumContourTreeNodeArrayFromMany:
 
 class _EquilibriumGapArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumGapItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumGapItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumGapMany: ...
 
 class _EquilibriumGapArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumGapMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumGapMany: ...
 
 class _EquilibriumGgdArrayFromItem:
     @overload
@@ -5600,38 +5148,16 @@ class _EquilibriumGgdArrayArrayFromMany:
     # the values are still gathered.
     def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumGgdArrayMany: ...
 
-class _EquilibriumGreensPfActiveArrayFromItem:
+class _EquilibriumLimiterUnitArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumGreensPfActiveItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumLimiterUnitItem: ...
     @overload
-    def __getitem__(self, index: slice | list[int]) -> _EquilibriumGreensPfActiveMany: ...
+    def __getitem__(self, index: slice | list[int]) -> _EquilibriumLimiterUnitMany: ...
 
-class _EquilibriumGreensPfActiveArrayFromMany:
+class _EquilibriumLimiterUnitArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumGreensPfActiveMany: ...
-
-class _EquilibriumGreensPfPassiveArrayFromItem:
-    @overload
-    def __getitem__(self, index: int) -> _EquilibriumGreensPfPassiveItem: ...
-    @overload
-    def __getitem__(self, index: slice | list[int]) -> _EquilibriumGreensPfPassiveMany: ...
-
-class _EquilibriumGreensPfPassiveArrayFromMany:
-    # A level above has already been sliced, so whatever this one is indexed with,
-    # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumGreensPfPassiveMany: ...
-
-class _EquilibriumGreensPfPassiveDofArrayFromItem:
-    @overload
-    def __getitem__(self, index: int) -> _EquilibriumGreensPfPassiveDofItem: ...
-    @overload
-    def __getitem__(self, index: slice | list[int]) -> _EquilibriumGreensPfPassiveDofMany: ...
-
-class _EquilibriumGreensPfPassiveDofArrayFromMany:
-    # A level above has already been sliced, so whatever this one is indexed with,
-    # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumGreensPfPassiveDofMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumLimiterUnitMany: ...
 
 class _EquilibriumProfiles2dArrayFromItem:
     @overload
@@ -5767,25 +5293,25 @@ class _EquilibriumGenericGridScalarArrayFromMany:
 
 class _EquilibriumIdentifierDynamicAos3ArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumIdentifierDynamicAos3Item: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumIdentifierDynamicAos3Item: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumIdentifierDynamicAos3Many: ...
 
 class _EquilibriumIdentifierDynamicAos3ArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumIdentifierDynamicAos3Many: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumIdentifierDynamicAos3Many: ...
 
 class _EquilibriumLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _EquilibriumLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _EquilibriumLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _EquilibriumLibraryMany: ...
 
 class _EquilibriumLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _EquilibriumLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _EquilibriumLibraryMany: ...
 
 class _EquilibriumRz1dDynamicAosArrayFromItem:
     @overload
@@ -5803,26 +5329,23 @@ class _EquilibriumRz1dDynamicAosArrayFromMany:
 # --------------------------------------------------------------------------
 
 class _EquilibriumPaths:
-    """Description of a 2D, axi-symmetric, tokamak equilibrium; result of an equilibrium code.
-    """
+    """Description of a 2D, axi-symmetric, tokamak equilibrium; result of an equilibrium code."""
 
     @property
     def vacuum_toroidal_field(self) -> _EquilibriumBTorVacuum1Item:
-        """Characteristics of the vacuum toroidal field (used in rho_tor definition and in the normalization of current densities)
-        """
+        """Characteristics of the vacuum toroidal field (used in rho_tor definition and in the normalization of current densities)"""
     @property
     def grids_ggd(self) -> _EquilibriumGgdArrayArrayFromItem:
-        """Grids (using the Generic Grid Description), for various time slices. The timebase of this array of structure must be a subset of the time_slice timebase
-        """
+        """Grids (using the Generic Grid Description), for various time slices. The timebase of this array of structure must be a subset of the time_slice timebase"""
     @property
     def time_slice(self) -> _EquilibriumTimeSliceArrayFromItem:
-        """Set of equilibria at various time slices
-        """
+        """Set of equilibria at various time slices"""
     @property
     def code(self) -> _EquilibriumCodeItem: ...
     @property
-    def greens(self) -> _EquilibriumGreensItem:
-        """Greens tables: the poloidal flux and its derivatives per ampere in each current source
+    def limiter(self) -> _EquilibriumLimiterItem:
+        """The limiter: the immobile surfaces which bound the plasma.
+        A copy of the `wall` IDS's `wall/description_2d(0)/limiter`, made by `Plasma.copy_from_wall_ids`, so that the solver and the post-processor read it from the Equilibrium IDS rather than from the `wall` IDS
         """
 
 equilibrium_paths: _EquilibriumPaths
@@ -5833,11 +5356,11 @@ class PfActive:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -5851,8 +5374,7 @@ class PfActive:
 # ==========================================================================
 
 class _PfActiveAnnulusStaticItem:
-    """Annulus description (2D object)
-    """
+    """Annulus description (2D object)"""
 
     @property
     def r(self) -> Path[float]:
@@ -5880,8 +5402,7 @@ class _PfActiveAnnulusStaticItem:
         """
 
 class _PfActiveAnnulusStaticMany:
-    """Annulus description (2D object)
-    """
+    """Annulus description (2D object)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5909,8 +5430,7 @@ class _PfActiveAnnulusStaticMany:
         """
 
 class _PfActiveArcsOfCircleStaticItem:
-    """Arcs of circle description of a 2D contour
-    """
+    """Arcs of circle description of a 2D contour"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5932,8 +5452,7 @@ class _PfActiveArcsOfCircleStaticItem:
         """
 
 class _PfActiveArcsOfCircleStaticMany:
-    """Arcs of circle description of a 2D contour
-    """
+    """Arcs of circle description of a 2D contour"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -5955,174 +5474,133 @@ class _PfActiveArcsOfCircleStaticMany:
         """
 
 class _PfActiveCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _PfActiveLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _PfActiveCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _PfActiveLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _PfActiveIdentifierStaticItem:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _PfActiveIdentifierStaticMany:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _PfActiveLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _PfActiveLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _PfActiveObliqueStaticItem:
-    """Description of a 2D parallelogram
-    """
+    """Description of a 2D parallelogram"""
 
     @property
     def r(self) -> Path[float]:
@@ -6162,8 +5640,7 @@ class _PfActiveObliqueStaticItem:
         """
 
 class _PfActiveObliqueStaticMany:
-    """Description of a 2D parallelogram
-    """
+    """Description of a 2D parallelogram"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -6203,91 +5680,70 @@ class _PfActiveObliqueStaticMany:
         """
 
 class _PfActiveOutline2dGeometryStaticItem:
-    """Description of 2D geometry
-    """
+    """Description of 2D geometry"""
 
     @property
     def geometry_type(self) -> Path[int]:
-        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')
-        """
+        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')"""
     @property
     def outline(self) -> _PfActiveRz1dStaticItem:
-        """Irregular outline of the element. Repeat the first point since this is a closed contour
-        """
+        """Irregular outline of the element. Repeat the first point since this is a closed contour"""
     @property
     def rectangle(self) -> _PfActiveRectangleStaticItem:
-        """Rectangular description of the element
-        """
+        """Rectangular description of the element"""
     @property
     def oblique(self) -> _PfActiveObliqueStaticItem:
-        """Parallelogram description of the element
-        """
+        """Parallelogram description of the element"""
     @property
     def arcs_of_circle(self) -> _PfActiveArcsOfCircleStaticItem:
-        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle.
-        """
+        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle."""
     @property
     def annulus(self) -> _PfActiveAnnulusStaticItem:
-        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer
-        """
+        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer"""
     @property
     def thick_line(self) -> _PfActiveThickLineStaticItem:
-        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment
-        """
+        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment"""
 
 class _PfActiveOutline2dGeometryStaticMany:
-    """Description of 2D geometry
-    """
+    """Description of 2D geometry"""
 
     @property
     def geometry_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')
-        """
+        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')"""
     @property
     def outline(self) -> _PfActiveRz1dStaticMany:
-        """Irregular outline of the element. Repeat the first point since this is a closed contour
-        """
+        """Irregular outline of the element. Repeat the first point since this is a closed contour"""
     @property
     def rectangle(self) -> _PfActiveRectangleStaticMany:
-        """Rectangular description of the element
-        """
+        """Rectangular description of the element"""
     @property
     def oblique(self) -> _PfActiveObliqueStaticMany:
-        """Parallelogram description of the element
-        """
+        """Parallelogram description of the element"""
     @property
     def arcs_of_circle(self) -> _PfActiveArcsOfCircleStaticMany:
-        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle.
-        """
+        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle."""
     @property
     def annulus(self) -> _PfActiveAnnulusStaticMany:
-        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer
-        """
+        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer"""
     @property
     def thick_line(self) -> _PfActiveThickLineStaticMany:
-        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment
-        """
+        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment"""
 
 class _PfActivePfCircuitsItem:
-    """Circuits, connecting multiple PF coils to multiple supplies, defining the current and voltage relationships in the system
-    """
+    """Circuits, connecting multiple PF coils to multiple supplies, defining the current and voltage relationships in the system"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> Path[str]:
-        """Type of the circuit
-        """
+        """Type of the circuit"""
     @property
     def connections(self) -> Path[npt.NDArray[np.int32]]:
-        """Description of the supplies and coils connections (nodes) across the circuit. Nodes of the circuit are listed as the first dimension of the matrix. Supplies (listed first) and coils (listed second) are listed as the second dimension. Thus the second dimension has a size equal to (N_supplies+N_coils). N_supplies (resp. N_coils) is the total number of supplies (resp. coils) listed in the supply (resp.coil) array of structure, i.e. including also supplies/coils that are not part of the actual circuit. The (i,j) matrix elements are 1 if the j-th supply or coil side is connected to the i-th node by its positive side, -1 if connected by its negative side, or 0 if not connected.
-        """
+        """Description of the supplies and coils connections (nodes) across the circuit. Nodes of the circuit are listed as the first dimension of the matrix. Supplies (listed first) and coils (listed second) are listed as the second dimension. Thus the second dimension has a size equal to (N_supplies+N_coils). N_supplies (resp. N_coils) is the total number of supplies (resp. coils) listed in the supply (resp.coil) array of structure, i.e. including also supplies/coils that are not part of the actual circuit. The (i,j) matrix elements are 1 if the j-th supply or coil side is connected to the i-th node by its positive side, -1 if connected by its negative side, or 0 if not connected."""
     @property
     def voltage(self) -> _PfActiveSignalFlt1dItem:
         """Voltage on the circuit between the sides of the group of supplies (only for circuits with a single supply or in which supplies are grouped)
@@ -6302,25 +5758,20 @@ class _PfActivePfCircuitsItem:
         """
 
 class _PfActivePfCircuitsMany:
-    """Circuits, connecting multiple PF coils to multiple supplies, defining the current and voltage relationships in the system
-    """
+    """Circuits, connecting multiple PF coils to multiple supplies, defining the current and voltage relationships in the system"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> Path[npt.NDArray[np.str_]]:
-        """Type of the circuit
-        """
+        """Type of the circuit"""
     @property
     def connections(self) -> Path[npt.NDArray[np.int32]]:
-        """Description of the supplies and coils connections (nodes) across the circuit. Nodes of the circuit are listed as the first dimension of the matrix. Supplies (listed first) and coils (listed second) are listed as the second dimension. Thus the second dimension has a size equal to (N_supplies+N_coils). N_supplies (resp. N_coils) is the total number of supplies (resp. coils) listed in the supply (resp.coil) array of structure, i.e. including also supplies/coils that are not part of the actual circuit. The (i,j) matrix elements are 1 if the j-th supply or coil side is connected to the i-th node by its positive side, -1 if connected by its negative side, or 0 if not connected.
-        """
+        """Description of the supplies and coils connections (nodes) across the circuit. Nodes of the circuit are listed as the first dimension of the matrix. Supplies (listed first) and coils (listed second) are listed as the second dimension. Thus the second dimension has a size equal to (N_supplies+N_coils). N_supplies (resp. N_coils) is the total number of supplies (resp. coils) listed in the supply (resp.coil) array of structure, i.e. including also supplies/coils that are not part of the actual circuit. The (i,j) matrix elements are 1 if the j-th supply or coil side is connected to the i-th node by its positive side, -1 if connected by its negative side, or 0 if not connected."""
     @property
     def voltage(self) -> _PfActiveSignalFlt1dMany:
         """Voltage on the circuit between the sides of the group of supplies (only for circuits with a single supply or in which supplies are grouped)
@@ -6335,21 +5786,17 @@ class _PfActivePfCircuitsMany:
         """
 
 class _PfActivePfCoilsItem:
-    """Active PF coils
-    """
+    """Active PF coils"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def function(self) -> _PfActiveIdentifierStaticArrayFromItem:
-        """Set of functions for which this coil may be used
-        """
+        """Set of functions for which this coil may be used"""
     @property
     def resistance(self) -> Path[float]:
         """Coil resistance at the temperature_reference indicated at the top of the IDS
@@ -6412,12 +5859,10 @@ class _PfActivePfCoilsItem:
         """
     @property
     def element(self) -> _PfActivePfCoilsElementsArrayFromItem:
-        """Each PF coil is comprised of a number of cross-section elements described  individually and connected serially
-        """
+        """Each PF coil is comprised of a number of cross-section elements described  individually and connected serially"""
     @property
     def geometry(self) -> _PfActiveOutline2dGeometryStaticItem:
-        """Cross-sectional shape of the coil
-        """
+        """Cross-sectional shape of the coil"""
     @property
     def current(self) -> _PfActiveSignalFlt1dItem:
         """Current fed into the coil (for 1 turn, to be multiplied by the number of turns to obtain the generated magnetic field).  Positive when the current flows counter-clockwise in the coil when viewed from above.
@@ -6456,21 +5901,17 @@ class _PfActivePfCoilsItem:
         """
 
 class _PfActivePfCoilsMany:
-    """Active PF coils
-    """
+    """Active PF coils"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def function(self) -> _PfActiveIdentifierStaticArrayFromMany:
-        """Set of functions for which this coil may be used
-        """
+        """Set of functions for which this coil may be used"""
     @property
     def resistance(self) -> Path[npt.NDArray[np.float64]]:
         """Coil resistance at the temperature_reference indicated at the top of the IDS
@@ -6533,12 +5974,10 @@ class _PfActivePfCoilsMany:
         """
     @property
     def element(self) -> _PfActivePfCoilsElementsArrayFromMany:
-        """Each PF coil is comprised of a number of cross-section elements described  individually and connected serially
-        """
+        """Each PF coil is comprised of a number of cross-section elements described  individually and connected serially"""
     @property
     def geometry(self) -> _PfActiveOutline2dGeometryStaticMany:
-        """Cross-sectional shape of the coil
-        """
+        """Cross-sectional shape of the coil"""
     @property
     def current(self) -> _PfActiveSignalFlt1dMany:
         """Current fed into the coil (for 1 turn, to be multiplied by the number of turns to obtain the generated magnetic field).  Positive when the current flows counter-clockwise in the coil when viewed from above.
@@ -6577,17 +6016,14 @@ class _PfActivePfCoilsMany:
         """
 
 class _PfActivePfCoilsElementsItem:
-    """Each PF coil is comprised of a number of cross-section elements described  individually
-    """
+    """Each PF coil is comprised of a number of cross-section elements described  individually"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def turns_with_sign(self) -> Path[float]:
         """Number of effective turns in the element for calculating the magnetic field from the coil/loop. Should be positive, unless the coil has elements going in opposite directions.
@@ -6602,21 +6038,17 @@ class _PfActivePfCoilsElementsItem:
         """
     @property
     def geometry(self) -> _PfActiveOutline2dGeometryStaticItem:
-        """Cross-sectional shape of the element
-        """
+        """Cross-sectional shape of the element"""
 
 class _PfActivePfCoilsElementsMany:
-    """Each PF coil is comprised of a number of cross-section elements described  individually
-    """
+    """Each PF coil is comprised of a number of cross-section elements described  individually"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def turns_with_sign(self) -> Path[npt.NDArray[np.float64]]:
         """Number of effective turns in the element for calculating the magnetic field from the coil/loop. Should be positive, unless the coil has elements going in opposite directions.
@@ -6631,12 +6063,10 @@ class _PfActivePfCoilsElementsMany:
         """
     @property
     def geometry(self) -> _PfActiveOutline2dGeometryStaticMany:
-        """Cross-sectional shape of the element
-        """
+        """Cross-sectional shape of the element"""
 
 class _PfActivePfForceLimitsItem:
-    """Description of force limits
-    """
+    """Description of force limits"""
 
     @property
     def combination_matrix(self) -> Path[npt.NDArray[np.float64]]:
@@ -6664,8 +6094,7 @@ class _PfActivePfForceLimitsItem:
         """
 
 class _PfActivePfForceLimitsMany:
-    """Description of force limits
-    """
+    """Description of force limits"""
 
     @property
     def combination_matrix(self) -> Path[npt.NDArray[np.float64]]:
@@ -6693,21 +6122,17 @@ class _PfActivePfForceLimitsMany:
         """
 
 class _PfActivePfSuppliesItem:
-    """PF power supplies
-    """
+    """PF power supplies"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> Path[int]:
-        """Type of the supply; TBD add free description of non-linear power supplies
-        """
+        """Type of the supply; TBD add free description of non-linear power supplies"""
     @property
     def resistance(self) -> Path[float]:
         """Power supply internal resistance
@@ -6770,8 +6195,7 @@ class _PfActivePfSuppliesItem:
         """
     @property
     def nonlinear_model(self) -> Path[str]:
-        """Description of the nonlinear transfer function of the supply
-        """
+        """Description of the nonlinear transfer function of the supply"""
     @property
     def voltage(self) -> _PfActiveSignalFlt1dItem:
         """Voltage at the supply output (Vside1-Vside2)
@@ -6786,21 +6210,17 @@ class _PfActivePfSuppliesItem:
         """
 
 class _PfActivePfSuppliesMany:
-    """PF power supplies
-    """
+    """PF power supplies"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> Path[npt.NDArray[np.int32]]:
-        """Type of the supply; TBD add free description of non-linear power supplies
-        """
+        """Type of the supply; TBD add free description of non-linear power supplies"""
     @property
     def resistance(self) -> Path[npt.NDArray[np.float64]]:
         """Power supply internal resistance
@@ -6863,8 +6283,7 @@ class _PfActivePfSuppliesMany:
         """
     @property
     def nonlinear_model(self) -> Path[npt.NDArray[np.str_]]:
-        """Description of the nonlinear transfer function of the supply
-        """
+        """Description of the nonlinear transfer function of the supply"""
     @property
     def voltage(self) -> _PfActiveSignalFlt1dMany:
         """Voltage at the supply output (Vside1-Vside2)
@@ -6879,8 +6298,7 @@ class _PfActivePfSuppliesMany:
         """
 
 class _PfActiveRectangleStaticItem:
-    """Rectangular description of a 2D object
-    """
+    """Rectangular description of a 2D object"""
 
     @property
     def r(self) -> Path[float]:
@@ -6908,8 +6326,7 @@ class _PfActiveRectangleStaticItem:
         """
 
 class _PfActiveRectangleStaticMany:
-    """Rectangular description of a 2D object
-    """
+    """Rectangular description of a 2D object"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -6937,8 +6354,7 @@ class _PfActiveRectangleStaticMany:
         """
 
 class _PfActiveRz0dStaticItem:
-    """Structure for a single R, Z position (0D, static)
-    """
+    """Structure for a single R, Z position (0D, static)"""
 
     @property
     def r(self) -> Path[float]:
@@ -6954,8 +6370,7 @@ class _PfActiveRz0dStaticItem:
         """
 
 class _PfActiveRz0dStaticMany:
-    """Structure for a single R, Z position (0D, static)
-    """
+    """Structure for a single R, Z position (0D, static)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -6971,8 +6386,7 @@ class _PfActiveRz0dStaticMany:
         """
 
 class _PfActiveRz1dStaticItem:
-    """Structure for list of R, Z positions (1D, constant)
-    """
+    """Structure for list of R, Z positions (1D, constant)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -6988,8 +6402,7 @@ class _PfActiveRz1dStaticItem:
         """
 
 class _PfActiveRz1dStaticMany:
-    """Structure for list of R, Z positions (1D, constant)
-    """
+    """Structure for list of R, Z positions (1D, constant)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7005,8 +6418,7 @@ class _PfActiveRz1dStaticMany:
         """
 
 class _PfActiveSignalFlt1dItem:
-    """Signal (FLT_1D) with its time base
-    """
+    """Signal (FLT_1D) with its time base"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -7022,8 +6434,7 @@ class _PfActiveSignalFlt1dItem:
         """
 
 class _PfActiveSignalFlt1dMany:
-    """Signal (FLT_1D) with its time base
-    """
+    """Signal (FLT_1D) with its time base"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -7039,13 +6450,11 @@ class _PfActiveSignalFlt1dMany:
         """
 
 class _PfActiveTemperatureReferenceItem:
-    """Structure describing the reference temperature for which static data are given
-    """
+    """Structure describing the reference temperature for which static data are given"""
 
     @property
     def description(self) -> Path[str]:
-        """Description of how the reference temperature is defined : for which object, at which location, ...
-        """
+        """Description of how the reference temperature is defined : for which object, at which location, ..."""
     @property
     def data(self) -> Path[float]:
         """Reference temperature
@@ -7054,13 +6463,11 @@ class _PfActiveTemperatureReferenceItem:
         """
 
 class _PfActiveTemperatureReferenceMany:
-    """Structure describing the reference temperature for which static data are given
-    """
+    """Structure describing the reference temperature for which static data are given"""
 
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description of how the reference temperature is defined : for which object, at which location, ...
-        """
+        """Description of how the reference temperature is defined : for which object, at which location, ..."""
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
         """Reference temperature
@@ -7069,17 +6476,14 @@ class _PfActiveTemperatureReferenceMany:
         """
 
 class _PfActiveThickLineStaticItem:
-    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section
-    """
+    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section"""
 
     @property
     def first_point(self) -> _PfActiveRz0dStaticItem:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _PfActiveRz0dStaticItem:
-        """Position of the second point
-        """
+        """Position of the second point"""
     @property
     def thickness(self) -> Path[float]:
         """Thickness
@@ -7088,17 +6492,14 @@ class _PfActiveThickLineStaticItem:
         """
 
 class _PfActiveThickLineStaticMany:
-    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section
-    """
+    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section"""
 
     @property
     def first_point(self) -> _PfActiveRz0dStaticMany:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _PfActiveRz0dStaticMany:
-        """Position of the second point
-        """
+        """Position of the second point"""
     @property
     def thickness(self) -> Path[npt.NDArray[np.float64]]:
         """Thickness
@@ -7112,98 +6513,92 @@ class _PfActiveThickLineStaticMany:
 
 class _PfActiveIdentifierStaticArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfActiveIdentifierStaticItem: ...
+    def __getitem__(self, index: int | str) -> _PfActiveIdentifierStaticItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfActiveIdentifierStaticMany: ...
 
 class _PfActiveIdentifierStaticArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfActiveIdentifierStaticMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfActiveIdentifierStaticMany: ...
 
 class _PfActiveLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfActiveLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _PfActiveLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfActiveLibraryMany: ...
 
 class _PfActiveLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfActiveLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfActiveLibraryMany: ...
 
 class _PfActivePfCircuitsArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfActivePfCircuitsItem: ...
+    def __getitem__(self, index: int | str) -> _PfActivePfCircuitsItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfActivePfCircuitsMany: ...
 
 class _PfActivePfCircuitsArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfActivePfCircuitsMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfActivePfCircuitsMany: ...
 
 class _PfActivePfCoilsArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfActivePfCoilsItem: ...
+    def __getitem__(self, index: int | str) -> _PfActivePfCoilsItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfActivePfCoilsMany: ...
 
 class _PfActivePfCoilsArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfActivePfCoilsMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfActivePfCoilsMany: ...
 
 class _PfActivePfCoilsElementsArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfActivePfCoilsElementsItem: ...
+    def __getitem__(self, index: int | str) -> _PfActivePfCoilsElementsItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfActivePfCoilsElementsMany: ...
 
 class _PfActivePfCoilsElementsArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfActivePfCoilsElementsMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfActivePfCoilsElementsMany: ...
 
 class _PfActivePfSuppliesArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfActivePfSuppliesItem: ...
+    def __getitem__(self, index: int | str) -> _PfActivePfSuppliesItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfActivePfSuppliesMany: ...
 
 class _PfActivePfSuppliesArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfActivePfSuppliesMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfActivePfSuppliesMany: ...
 
 # --------------------------------------------------------------------------
 # pf_active root
 # --------------------------------------------------------------------------
 
 class _PfActivePaths:
-    """Description of the axisymmetric active poloidal field (PF) coils and supplies; includes the limits of these systems; includes the forces on them; does not include non-axisymmetric coil systems
-    """
+    """Description of the axisymmetric active poloidal field (PF) coils and supplies; includes the limits of these systems; includes the forces on them; does not include non-axisymmetric coil systems"""
 
     @property
     def temperature_reference(self) -> _PfActiveTemperatureReferenceItem:
-        """Reference temperature for which the machine description data is given in this IDS
-        """
+        """Reference temperature for which the machine description data is given in this IDS"""
     @property
     def coil(self) -> _PfActivePfCoilsArrayFromItem:
-        """Active PF coils
-        """
+        """Active PF coils"""
     @property
     def force_limits(self) -> _PfActivePfForceLimitsItem:
-        """Description of force limits on the axisymmetric PF coil system
-        """
+        """Description of force limits on the axisymmetric PF coil system"""
     @property
     def circuit(self) -> _PfActivePfCircuitsArrayFromItem:
-        """Circuits, connecting multiple PF coils to multiple supplies, defining the current and voltage relationships in the system
-        """
+        """Circuits, connecting multiple PF coils to multiple supplies, defining the current and voltage relationships in the system"""
     @property
     def supply(self) -> _PfActivePfSuppliesArrayFromItem:
-        """PF power supplies
-        """
+        """PF power supplies"""
     @property
     def latency(self) -> Path[float]:
         """Upper bound of the delay between input command received from the RT network and actuator starting to react. Applies globally to the system described by this IDS unless specific latencies (e.g. channel-specific or antenna-specific) are provided at a deeper level in the IDS structure.
@@ -7221,11 +6616,11 @@ class PfPassive:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -7239,8 +6634,7 @@ class PfPassive:
 # ==========================================================================
 
 class _PfPassiveAnnulusStaticItem:
-    """Annulus description (2D object)
-    """
+    """Annulus description (2D object)"""
 
     @property
     def r(self) -> Path[float]:
@@ -7268,8 +6662,7 @@ class _PfPassiveAnnulusStaticItem:
         """
 
 class _PfPassiveAnnulusStaticMany:
-    """Annulus description (2D object)
-    """
+    """Annulus description (2D object)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7297,8 +6690,7 @@ class _PfPassiveAnnulusStaticMany:
         """
 
 class _PfPassiveArcsOfCircleStaticItem:
-    """Arcs of circle description of a 2D contour
-    """
+    """Arcs of circle description of a 2D contour"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7320,8 +6712,7 @@ class _PfPassiveArcsOfCircleStaticItem:
         """
 
 class _PfPassiveArcsOfCircleStaticMany:
-    """Arcs of circle description of a 2D contour
-    """
+    """Arcs of circle description of a 2D contour"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7343,140 +6734,107 @@ class _PfPassiveArcsOfCircleStaticMany:
         """
 
 class _PfPassiveCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _PfPassiveLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _PfPassiveCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _PfPassiveLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _PfPassiveLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _PfPassiveLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _PfPassiveObliqueStaticItem:
-    """Description of a 2D parallelogram
-    """
+    """Description of a 2D parallelogram"""
 
     @property
     def r(self) -> Path[float]:
@@ -7516,8 +6874,7 @@ class _PfPassiveObliqueStaticItem:
         """
 
 class _PfPassiveObliqueStaticMany:
-    """Description of a 2D parallelogram
-    """
+    """Description of a 2D parallelogram"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7557,83 +6914,64 @@ class _PfPassiveObliqueStaticMany:
         """
 
 class _PfPassiveOutline2dGeometryStaticItem:
-    """Description of 2D geometry
-    """
+    """Description of 2D geometry"""
 
     @property
     def geometry_type(self) -> Path[int]:
-        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')
-        """
+        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')"""
     @property
     def outline(self) -> _PfPassiveRz1dStaticItem:
-        """Irregular outline of the element. Repeat the first point since this is a closed contour
-        """
+        """Irregular outline of the element. Repeat the first point since this is a closed contour"""
     @property
     def rectangle(self) -> _PfPassiveRectangleStaticItem:
-        """Rectangular description of the element
-        """
+        """Rectangular description of the element"""
     @property
     def oblique(self) -> _PfPassiveObliqueStaticItem:
-        """Parallelogram description of the element
-        """
+        """Parallelogram description of the element"""
     @property
     def arcs_of_circle(self) -> _PfPassiveArcsOfCircleStaticItem:
-        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle.
-        """
+        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle."""
     @property
     def annulus(self) -> _PfPassiveAnnulusStaticItem:
-        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer
-        """
+        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer"""
     @property
     def thick_line(self) -> _PfPassiveThickLineStaticItem:
-        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment
-        """
+        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment"""
 
 class _PfPassiveOutline2dGeometryStaticMany:
-    """Description of 2D geometry
-    """
+    """Description of 2D geometry"""
 
     @property
     def geometry_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')
-        """
+        """Type used to describe the element shape (1:'outline', 2:'rectangle', 3:'oblique', 4:'arcs of circle, 5: 'annulus', 6 : 'thick line')"""
     @property
     def outline(self) -> _PfPassiveRz1dStaticMany:
-        """Irregular outline of the element. Repeat the first point since this is a closed contour
-        """
+        """Irregular outline of the element. Repeat the first point since this is a closed contour"""
     @property
     def rectangle(self) -> _PfPassiveRectangleStaticMany:
-        """Rectangular description of the element
-        """
+        """Rectangular description of the element"""
     @property
     def oblique(self) -> _PfPassiveObliqueStaticMany:
-        """Parallelogram description of the element
-        """
+        """Parallelogram description of the element"""
     @property
     def arcs_of_circle(self) -> _PfPassiveArcsOfCircleStaticMany:
-        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle.
-        """
+        """Description of the element contour by a set of arcs of circle. For each of these, the position of the start point is given together with the curvature radius. The end point is given by the start point of the next arc of circle."""
     @property
     def annulus(self) -> _PfPassiveAnnulusStaticMany:
-        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer
-        """
+        """The element is an annulus of centre R, Z, with inner radius radius_inner and outer radius radius_outer"""
     @property
     def thick_line(self) -> _PfPassiveThickLineStaticMany:
-        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment
-        """
+        """The element is approximated by a rectangle defined by a central segment and a thickness in the direction perpendicular to the segment"""
 
 class _PfPassivePfCoilsElementsItem:
-    """Each PF coil is comprised of a number of cross-section elements described  individually
-    """
+    """Each PF coil is comprised of a number of cross-section elements described  individually"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def turns_with_sign(self) -> Path[float]:
         """Number of effective turns in the element for calculating the magnetic field from the coil/loop. Should be positive, unless the coil has elements going in opposite directions.
@@ -7648,21 +6986,17 @@ class _PfPassivePfCoilsElementsItem:
         """
     @property
     def geometry(self) -> _PfPassiveOutline2dGeometryStaticItem:
-        """Cross-sectional shape of the element
-        """
+        """Cross-sectional shape of the element"""
 
 class _PfPassivePfCoilsElementsMany:
-    """Each PF coil is comprised of a number of cross-section elements described  individually
-    """
+    """Each PF coil is comprised of a number of cross-section elements described  individually"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def turns_with_sign(self) -> Path[npt.NDArray[np.float64]]:
         """Number of effective turns in the element for calculating the magnetic field from the coil/loop. Should be positive, unless the coil has elements going in opposite directions.
@@ -7677,21 +7011,17 @@ class _PfPassivePfCoilsElementsMany:
         """
     @property
     def geometry(self) -> _PfPassiveOutline2dGeometryStaticMany:
-        """Cross-sectional shape of the element
-        """
+        """Cross-sectional shape of the element"""
 
 class _PfPassiveLoopsItem:
-    """Passive axisymmetric conductor description in the form of non-connected loops; any connected loops are expressed as active coil circuits with no power supply attached.
-    """
+    """Passive axisymmetric conductor description in the form of non-connected loops; any connected loops are expressed as active coil circuits with no power supply attached."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def resistance(self) -> Path[float]:
         """Passive loop resistance
@@ -7706,12 +7036,10 @@ class _PfPassiveLoopsItem:
         """
     @property
     def element(self) -> _PfPassivePfCoilsElementsArrayFromItem:
-        """Each loop is comprised of a number of cross-section elements described  individually
-        """
+        """Each loop is comprised of a number of cross-section elements described  individually"""
     @property
     def current(self) -> Path[npt.NDArray[np.float64]]:
-        """Passive loop current
-        """
+        """Passive loop current"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes of this loop located at this level of the IDS structure
@@ -7720,17 +7048,14 @@ class _PfPassiveLoopsItem:
         """
 
 class _PfPassiveLoopsMany:
-    """Passive axisymmetric conductor description in the form of non-connected loops; any connected loops are expressed as active coil circuits with no power supply attached.
-    """
+    """Passive axisymmetric conductor description in the form of non-connected loops; any connected loops are expressed as active coil circuits with no power supply attached."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def resistance(self) -> Path[npt.NDArray[np.float64]]:
         """Passive loop resistance
@@ -7745,12 +7070,10 @@ class _PfPassiveLoopsMany:
         """
     @property
     def element(self) -> _PfPassivePfCoilsElementsArrayFromMany:
-        """Each loop is comprised of a number of cross-section elements described  individually
-        """
+        """Each loop is comprised of a number of cross-section elements described  individually"""
     @property
     def current(self) -> Path[npt.NDArray[np.float64]]:
-        """Passive loop current
-        """
+        """Passive loop current"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes of this loop located at this level of the IDS structure
@@ -7759,8 +7082,7 @@ class _PfPassiveLoopsMany:
         """
 
 class _PfPassiveRectangleStaticItem:
-    """Rectangular description of a 2D object
-    """
+    """Rectangular description of a 2D object"""
 
     @property
     def r(self) -> Path[float]:
@@ -7788,8 +7110,7 @@ class _PfPassiveRectangleStaticItem:
         """
 
 class _PfPassiveRectangleStaticMany:
-    """Rectangular description of a 2D object
-    """
+    """Rectangular description of a 2D object"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7817,8 +7138,7 @@ class _PfPassiveRectangleStaticMany:
         """
 
 class _PfPassiveRz0dStaticItem:
-    """Structure for a single R, Z position (0D, static)
-    """
+    """Structure for a single R, Z position (0D, static)"""
 
     @property
     def r(self) -> Path[float]:
@@ -7834,8 +7154,7 @@ class _PfPassiveRz0dStaticItem:
         """
 
 class _PfPassiveRz0dStaticMany:
-    """Structure for a single R, Z position (0D, static)
-    """
+    """Structure for a single R, Z position (0D, static)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7851,8 +7170,7 @@ class _PfPassiveRz0dStaticMany:
         """
 
 class _PfPassiveRz1dStaticItem:
-    """Structure for list of R, Z positions (1D, constant)
-    """
+    """Structure for list of R, Z positions (1D, constant)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7868,8 +7186,7 @@ class _PfPassiveRz1dStaticItem:
         """
 
 class _PfPassiveRz1dStaticMany:
-    """Structure for list of R, Z positions (1D, constant)
-    """
+    """Structure for list of R, Z positions (1D, constant)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -7885,17 +7202,14 @@ class _PfPassiveRz1dStaticMany:
         """
 
 class _PfPassiveThickLineStaticItem:
-    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section
-    """
+    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section"""
 
     @property
     def first_point(self) -> _PfPassiveRz0dStaticItem:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _PfPassiveRz0dStaticItem:
-        """Position of the second point
-        """
+        """Position of the second point"""
     @property
     def thickness(self) -> Path[float]:
         """Thickness
@@ -7904,17 +7218,14 @@ class _PfPassiveThickLineStaticItem:
         """
 
 class _PfPassiveThickLineStaticMany:
-    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section
-    """
+    """2D contour approximated by two points and a thickness (in the direction perpendicular to the segment) in the poloidal cross-section"""
 
     @property
     def first_point(self) -> _PfPassiveRz0dStaticMany:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _PfPassiveRz0dStaticMany:
-        """Position of the second point
-        """
+        """Position of the second point"""
     @property
     def thickness(self) -> Path[npt.NDArray[np.float64]]:
         """Thickness
@@ -7928,49 +7239,47 @@ class _PfPassiveThickLineStaticMany:
 
 class _PfPassiveLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfPassiveLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _PfPassiveLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfPassiveLibraryMany: ...
 
 class _PfPassiveLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfPassiveLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfPassiveLibraryMany: ...
 
 class _PfPassivePfCoilsElementsArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfPassivePfCoilsElementsItem: ...
+    def __getitem__(self, index: int | str) -> _PfPassivePfCoilsElementsItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfPassivePfCoilsElementsMany: ...
 
 class _PfPassivePfCoilsElementsArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfPassivePfCoilsElementsMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfPassivePfCoilsElementsMany: ...
 
 class _PfPassiveLoopsArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PfPassiveLoopsItem: ...
+    def __getitem__(self, index: int | str) -> _PfPassiveLoopsItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PfPassiveLoopsMany: ...
 
 class _PfPassiveLoopsArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PfPassiveLoopsMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PfPassiveLoopsMany: ...
 
 # --------------------------------------------------------------------------
 # pf_passive root
 # --------------------------------------------------------------------------
 
 class _PfPassivePaths:
-    """Description of the axisymmetric passive conductors, currents flowing in them. Electromagnetic simulations are expected to use only this IDS to describe passive conductors and their specific discretization, not the component-related IDS (e.g. wall) which are used to store e.g. the component machine description
-    """
+    """Description of the axisymmetric passive conductors, currents flowing in them. Electromagnetic simulations are expected to use only this IDS to describe passive conductors and their specific discretization, not the component-related IDS (e.g. wall) which are used to store e.g. the component machine description"""
 
     @property
     def loop(self) -> _PfPassiveLoopsArrayFromItem:
-        """Passive axisymmetric conductor description in the form of non-connected loops; any connected loops are expressed as active coil circuits with no power supply attached.
-        """
+        """Passive axisymmetric conductor description in the form of non-connected loops; any connected loops are expressed as active coil circuits with no power supply attached."""
     @property
     def code(self) -> _PfPassiveCodeItem: ...
 
@@ -7982,11 +7291,11 @@ class PulseSchedule:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -8000,91 +7309,70 @@ class PulseSchedule:
 # ==========================================================================
 
 class _PulseScheduleCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _PulseScheduleLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _PulseScheduleCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _PulseScheduleLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _PulseScheduleGasMixtureConstantItem:
-    """Description of a neutral species within a gas mixture (constant)
-    """
+    """Description of a neutral species within a gas mixture (constant)"""
 
     @property
     def element(self) -> _PulseSchedulePlasmaCompositionNeutralElementConstantArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[str]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def fraction(self) -> Path[float]:
         """Relative fraction of this species (in molecules) in the gas mixture
@@ -8093,17 +7381,14 @@ class _PulseScheduleGasMixtureConstantItem:
         """
 
 class _PulseScheduleGasMixtureConstantMany:
-    """Description of a neutral species within a gas mixture (constant)
-    """
+    """Description of a neutral species within a gas mixture (constant)"""
 
     @property
     def element(self) -> _PulseSchedulePlasmaCompositionNeutralElementConstantArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def fraction(self) -> Path[npt.NDArray[np.float64]]:
         """Relative fraction of this species (in molecules) in the gas mixture
@@ -8112,168 +7397,129 @@ class _PulseScheduleGasMixtureConstantMany:
         """
 
 class _PulseScheduleIdentifierItem:
-    """Standard type for identifiers (constant). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (constant). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _PulseScheduleIdentifierMany:
-    """Standard type for identifiers (constant). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (constant). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _PulseScheduleIdentifierStaticItem:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _PulseScheduleIdentifierStaticMany:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _PulseScheduleLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _PulseScheduleLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _PulseScheduleLineOfSight3pointsItem:
-    """Generic description of a line of sight, defined by two points (one way) and an optional third point to indicate the direction of reflection if the second point is e.g. the position of a mirror reflecting the line-of-sight
-    """
+    """Generic description of a line of sight, defined by two points (one way) and an optional third point to indicate the direction of reflection if the second point is e.g. the position of a mirror reflecting the line-of-sight"""
 
     @property
     def first_point(self) -> _PulseScheduleRphiz0dStaticItem:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _PulseScheduleRphiz0dStaticItem:
-        """Position of the second point
-        """
+        """Position of the second point"""
     @property
     def third_point(self) -> _PulseScheduleRphiz0dStaticItem:
-        """Position of the third point
-        """
+        """Position of the third point"""
 
 class _PulseScheduleLineOfSight3pointsMany:
-    """Generic description of a line of sight, defined by two points (one way) and an optional third point to indicate the direction of reflection if the second point is e.g. the position of a mirror reflecting the line-of-sight
-    """
+    """Generic description of a line of sight, defined by two points (one way) and an optional third point to indicate the direction of reflection if the second point is e.g. the position of a mirror reflecting the line-of-sight"""
 
     @property
     def first_point(self) -> _PulseScheduleRphiz0dStaticMany:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _PulseScheduleRphiz0dStaticMany:
-        """Position of the second point
-        """
+        """Position of the second point"""
     @property
     def third_point(self) -> _PulseScheduleRphiz0dStaticMany:
-        """Position of the third point
-        """
+        """Position of the third point"""
 
 class _PulseSchedulePlasmaCompositionNeutralElementConstantItem:
-    """Element entering in the composition of the neutral atom or molecule (constant)
-    """
+    """Element entering in the composition of the neutral atom or molecule (constant)"""
 
     @property
     def a(self) -> Path[float]:
@@ -8289,12 +7535,10 @@ class _PulseSchedulePlasmaCompositionNeutralElementConstantItem:
         """
     @property
     def atoms_n(self) -> Path[int]:
-        """Number of atoms of this element in the molecule
-        """
+        """Number of atoms of this element in the molecule"""
 
 class _PulseSchedulePlasmaCompositionNeutralElementConstantMany:
-    """Element entering in the composition of the neutral atom or molecule (constant)
-    """
+    """Element entering in the composition of the neutral atom or molecule (constant)"""
 
     @property
     def a(self) -> Path[npt.NDArray[np.float64]]:
@@ -8310,17 +7554,14 @@ class _PulseSchedulePlasmaCompositionNeutralElementConstantMany:
         """
     @property
     def atoms_n(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of atoms of this element in the molecule
-        """
+        """Number of atoms of this element in the molecule"""
 
 class _PulseScheduleDensityControlItem:
-    """Gas injection system
-    """
+    """Gas injection system"""
 
     @property
     def valve(self) -> _PulseScheduleDensityControlValveArrayFromItem:
-        """Set of injection valves. Time-dependent
-        """
+        """Set of injection valves. Time-dependent"""
     @property
     def n_e_line(self) -> _PulseScheduleReferenceDensityItem:
         """Line integrated electron density over a line of sight in the whole vacuum chamber
@@ -8341,8 +7582,7 @@ class _PulseScheduleDensityControlItem:
         """
     @property
     def n_e_line_of_sight(self) -> _PulseScheduleLineOfSight3pointsItem:
-        """Description of the line of sight for calculating n_e, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path
-        """
+        """Description of the line of sight for calculating n_e, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path"""
     @property
     def n_e_volume_average(self) -> _PulseScheduleReferenceDensityItem:
         """Volume averaged electron density (average over the plasma volume up to the LCFS)
@@ -8357,12 +7597,10 @@ class _PulseScheduleDensityControlItem:
         """
     @property
     def zeff_method(self) -> _PulseScheduleIdentifierStaticItem:
-        """Method for zeff calculation : Index = 1: average over a line of sight in the whole vacuum chamber, 2 : average over a line of sight within the LCFS, 3 : average of a 1D core profile over rho_tor_norm up to the LCFS
-        """
+        """Method for zeff calculation : Index = 1: average over a line of sight in the whole vacuum chamber, 2 : average over a line of sight within the LCFS, 3 : average of a 1D core profile over rho_tor_norm up to the LCFS"""
     @property
     def zeff_line_of_sight(self) -> _PulseScheduleLineOfSight3pointsItem:
-        """Description of the line of sight for calculating zeff, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path
-        """
+        """Description of the line of sight for calculating zeff, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path"""
     @property
     def n_t_over_n_d(self) -> _PulseScheduleReferenceDensityItem:
         """Average ratio of tritium over deuterium density
@@ -8377,12 +7615,10 @@ class _PulseScheduleDensityControlItem:
         """
     @property
     def ion(self) -> _PulseScheduleDensityControlIonArrayFromItem:
-        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences
-        """
+        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences"""
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8391,13 +7627,11 @@ class _PulseScheduleDensityControlItem:
         """
 
 class _PulseScheduleDensityControlMany:
-    """Gas injection system
-    """
+    """Gas injection system"""
 
     @property
     def valve(self) -> _PulseScheduleDensityControlValveArrayFromMany:
-        """Set of injection valves. Time-dependent
-        """
+        """Set of injection valves. Time-dependent"""
     @property
     def n_e_line(self) -> _PulseScheduleReferenceDensityMany:
         """Line integrated electron density over a line of sight in the whole vacuum chamber
@@ -8418,8 +7652,7 @@ class _PulseScheduleDensityControlMany:
         """
     @property
     def n_e_line_of_sight(self) -> _PulseScheduleLineOfSight3pointsMany:
-        """Description of the line of sight for calculating n_e, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path
-        """
+        """Description of the line of sight for calculating n_e, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path"""
     @property
     def n_e_volume_average(self) -> _PulseScheduleReferenceDensityMany:
         """Volume averaged electron density (average over the plasma volume up to the LCFS)
@@ -8434,12 +7667,10 @@ class _PulseScheduleDensityControlMany:
         """
     @property
     def zeff_method(self) -> _PulseScheduleIdentifierStaticMany:
-        """Method for zeff calculation : Index = 1: average over a line of sight in the whole vacuum chamber, 2 : average over a line of sight within the LCFS, 3 : average of a 1D core profile over rho_tor_norm up to the LCFS
-        """
+        """Method for zeff calculation : Index = 1: average over a line of sight in the whole vacuum chamber, 2 : average over a line of sight within the LCFS, 3 : average of a 1D core profile over rho_tor_norm up to the LCFS"""
     @property
     def zeff_line_of_sight(self) -> _PulseScheduleLineOfSight3pointsMany:
-        """Description of the line of sight for calculating zeff, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path
-        """
+        """Description of the line of sight for calculating zeff, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path"""
     @property
     def n_t_over_n_d(self) -> _PulseScheduleReferenceDensityMany:
         """Average ratio of tritium over deuterium density
@@ -8454,12 +7685,10 @@ class _PulseScheduleDensityControlMany:
         """
     @property
     def ion(self) -> _PulseScheduleDensityControlIonArrayFromMany:
-        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences
-        """
+        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences"""
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8468,13 +7697,11 @@ class _PulseScheduleDensityControlMany:
         """
 
 class _PulseScheduleDensityControlIonItem:
-    """References for ion species
-    """
+    """References for ion species"""
 
     @property
     def element(self) -> _PulseSchedulePlasmaCompositionNeutralElementConstantArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[float]:
         """Ion charge
@@ -8483,8 +7710,7 @@ class _PulseScheduleDensityControlIonItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def n_i_volume_average(self) -> _PulseScheduleReferenceDensityItem:
         """Volume averaged ion density (average over the plasma volume up to the LCFS)
@@ -8493,13 +7719,11 @@ class _PulseScheduleDensityControlIonItem:
         """
 
 class _PulseScheduleDensityControlIonMany:
-    """References for ion species
-    """
+    """References for ion species"""
 
     @property
     def element(self) -> _PulseSchedulePlasmaCompositionNeutralElementConstantArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[npt.NDArray[np.float64]]:
         """Ion charge
@@ -8508,8 +7732,7 @@ class _PulseScheduleDensityControlIonMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def n_i_volume_average(self) -> _PulseScheduleReferenceDensityMany:
         """Volume averaged ion density (average over the plasma volume up to the LCFS)
@@ -8518,17 +7741,14 @@ class _PulseScheduleDensityControlIonMany:
         """
 
 class _PulseScheduleDensityControlValveItem:
-    """Gas injection valve
-    """
+    """Gas injection valve"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def flow_rate(self) -> _PulseScheduleReferenceDensityItem:
         """Flow rate of the valve
@@ -8537,21 +7757,17 @@ class _PulseScheduleDensityControlValveItem:
         """
     @property
     def species(self) -> _PulseScheduleGasMixtureConstantArrayFromItem:
-        """Species injected by the valve (may be more than one in case the valve injects a gas mixture)
-        """
+        """Species injected by the valve (may be more than one in case the valve injects a gas mixture)"""
 
 class _PulseScheduleDensityControlValveMany:
-    """Gas injection valve
-    """
+    """Gas injection valve"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def flow_rate(self) -> _PulseScheduleReferenceDensityMany:
         """Flow rate of the valve
@@ -8560,17 +7776,17 @@ class _PulseScheduleDensityControlValveMany:
         """
     @property
     def species(self) -> _PulseScheduleGasMixtureConstantArrayFromMany:
-        """Species injected by the valve (may be more than one in case the valve injects a gas mixture)
-        """
+        """Species injected by the valve (may be more than one in case the valve injects a gas mixture)"""
 
 class _PulseScheduleEcItem:
-    """Electron cyclotron heating and current drive system
-    """
+    """Electron cyclotron heating and current drive system"""
 
     @property
     def beam(self) -> _PulseScheduleEcBeamArrayFromItem:
-        """Set of Electron Cyclotron beams
-        """
+        """Set of Electron Cyclotron beams"""
+    @property
+    def mirror(self) -> _PulseScheduleEcMirrorArrayFromItem:
+        """Set of Electron Cyclotron mirrors"""
     @property
     def power_launched(self) -> _PulseScheduleReferenceEcItem:
         """Total EC power launched in the plasma (sum over the beams)
@@ -8579,8 +7795,7 @@ class _PulseScheduleEcItem:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8589,13 +7804,14 @@ class _PulseScheduleEcItem:
         """
 
 class _PulseScheduleEcMany:
-    """Electron cyclotron heating and current drive system
-    """
+    """Electron cyclotron heating and current drive system"""
 
     @property
     def beam(self) -> _PulseScheduleEcBeamArrayFromMany:
-        """Set of Electron Cyclotron beams
-        """
+        """Set of Electron Cyclotron beams"""
+    @property
+    def mirror(self) -> _PulseScheduleEcMirrorArrayFromMany:
+        """Set of Electron Cyclotron mirrors"""
     @property
     def power_launched(self) -> _PulseScheduleReferenceEcMany:
         """Total EC power launched in the plasma (sum over the beams)
@@ -8604,8 +7820,7 @@ class _PulseScheduleEcMany:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8614,17 +7829,14 @@ class _PulseScheduleEcMany:
         """
 
 class _PulseScheduleEcBeamItem:
-    """EC beam
-    """
+    """EC beam"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def power_launched(self) -> _PulseScheduleReferenceEcItem:
         """Beam power launched into the vacuum vessel
@@ -8638,12 +7850,6 @@ class _PulseScheduleEcBeamItem:
         Units: Hz
         """
     @property
-    def deposition_rho_tor_norm(self) -> _PulseScheduleReferenceEcItem:
-        """Normalized toroidal flux coordinate at which the main deposition should occur
-
-        Units: 1
-        """
-    @property
     def steering_angle_pol(self) -> _PulseScheduleReferenceEcItem:
         """Steering angle of the EC beam in the R,Z plane (from the -R axis towards the -Z axis), angle_pol=atan2(-k_Z,-k_R), where k_Z and k_R are the Z and R components of the mean wave vector in the EC beam
 
@@ -8655,19 +7861,19 @@ class _PulseScheduleEcBeamItem:
 
         Units: rad
         """
+    @property
+    def polarization(self) -> _PulseScheduleEcBeamPolarizationItem:
+        """Wave polarization"""
 
 class _PulseScheduleEcBeamMany:
-    """EC beam
-    """
+    """EC beam"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def power_launched(self) -> _PulseScheduleReferenceEcMany:
         """Beam power launched into the vacuum vessel
@@ -8681,12 +7887,6 @@ class _PulseScheduleEcBeamMany:
         Units: Hz
         """
     @property
-    def deposition_rho_tor_norm(self) -> _PulseScheduleReferenceEcMany:
-        """Normalized toroidal flux coordinate at which the main deposition should occur
-
-        Units: 1
-        """
-    @property
     def steering_angle_pol(self) -> _PulseScheduleReferenceEcMany:
         """Steering angle of the EC beam in the R,Z plane (from the -R axis towards the -Z axis), angle_pol=atan2(-k_Z,-k_R), where k_Z and k_R are the Z and R components of the mean wave vector in the EC beam
 
@@ -8698,19 +7898,145 @@ class _PulseScheduleEcBeamMany:
 
         Units: rad
         """
+    @property
+    def polarization(self) -> _PulseScheduleEcBeamPolarizationMany:
+        """Wave polarization"""
+
+class _PulseScheduleEcBeamPolarizationItem:
+    """EC beam polarization"""
+
+    @property
+    def o_mode_fraction(self) -> _PulseScheduleReferenceEcItem:
+        """Fraction of EC beam power launched in ordinary (O) mode. If all power is launched in ordinary mode (O-mode), o_mode_fraction = 1.0. If all  power is launched in extraordinary mode (X-mode), o_mode_fraction = 0.0
+
+        Units: 1
+        """
+    @property
+    def azimuthal_angle(self) -> _PulseScheduleReferenceEcItem:
+        """Poincare sphere angle psi for mixed mode
+
+        Units: rad
+        """
+    @property
+    def ellipticity_angle(self) -> _PulseScheduleReferenceEcItem:
+        """Poincare sphere angle chi for mixed mode
+
+        Units: rad
+        """
+
+class _PulseScheduleEcBeamPolarizationMany:
+    """EC beam polarization"""
+
+    @property
+    def o_mode_fraction(self) -> _PulseScheduleReferenceEcMany:
+        """Fraction of EC beam power launched in ordinary (O) mode. If all power is launched in ordinary mode (O-mode), o_mode_fraction = 1.0. If all  power is launched in extraordinary mode (X-mode), o_mode_fraction = 0.0
+
+        Units: 1
+        """
+    @property
+    def azimuthal_angle(self) -> _PulseScheduleReferenceEcMany:
+        """Poincare sphere angle psi for mixed mode
+
+        Units: rad
+        """
+    @property
+    def ellipticity_angle(self) -> _PulseScheduleReferenceEcMany:
+        """Poincare sphere angle chi for mixed mode
+
+        Units: rad
+        """
+
+class _PulseScheduleEcMirrorItem:
+    """EC mirror"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Short string identifier (unique for a given device)"""
+    @property
+    def description(self) -> Path[str]:
+        """Description, e.g. “Mirror in upper port 12”"""
+    @property
+    def movement(self) -> _PulseScheduleEcMirrorMovementArrayFromItem:
+        """Set of degrees of freedom for this mirror, allowing the mirror to move around its reference position indicated in ../geometry. Can be cascaded for composite movements."""
+    @property
+    def deposition_rho_tor_norm(self) -> _PulseScheduleReferenceEcItem:
+        """Normalized toroidal flux coordinate at which the main deposition should occur. For tracking a rational surface use a negative value (for example -1.5 or -2.0)"
+
+        Units: 1
+        """
+
+class _PulseScheduleEcMirrorMany:
+    """EC mirror"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Short string identifier (unique for a given device)"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Description, e.g. “Mirror in upper port 12”"""
+    @property
+    def movement(self) -> _PulseScheduleEcMirrorMovementArrayFromMany:
+        """Set of degrees of freedom for this mirror, allowing the mirror to move around its reference position indicated in ../geometry. Can be cascaded for composite movements."""
+    @property
+    def deposition_rho_tor_norm(self) -> _PulseScheduleReferenceEcMany:
+        """Normalized toroidal flux coordinate at which the main deposition should occur. For tracking a rational surface use a negative value (for example -1.5 or -2.0)"
+
+        Units: 1
+        """
+
+class _PulseScheduleEcMirrorMovementItem:
+    """EC mirror movements"""
+
+    @property
+    def description(self) -> Path[str]:
+        """Description, e.g. “Core mirror steering”"""
+    @property
+    def type(self) -> _PulseScheduleIdentifierItem:
+        """Type of movement"""
+    @property
+    def translation(self) -> _PulseScheduleReferenceEcItem:
+        """Linear displacement from reference position, along the direction vector
+
+        Units: m
+        """
+    @property
+    def rotation_angle(self) -> _PulseScheduleReferenceEcItem:
+        """Angular displacement with respect to the reference position, counter-clockwise around the direction vector
+
+        Units: rad
+        """
+
+class _PulseScheduleEcMirrorMovementMany:
+    """EC mirror movements"""
+
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Description, e.g. “Core mirror steering”"""
+    @property
+    def type(self) -> _PulseScheduleIdentifierMany:
+        """Type of movement"""
+    @property
+    def translation(self) -> _PulseScheduleReferenceEcMany:
+        """Linear displacement from reference position, along the direction vector
+
+        Units: m
+        """
+    @property
+    def rotation_angle(self) -> _PulseScheduleReferenceEcMany:
+        """Angular displacement with respect to the reference position, counter-clockwise around the direction vector
+
+        Units: rad
+        """
 
 class _PulseScheduleEventItem:
-    """Event
-    """
+    """Event"""
 
     @property
     def type(self) -> _PulseScheduleIdentifierItem:
-        """Type of this event
-        """
+        """Type of this event"""
     @property
     def identifier(self) -> Path[str]:
-        """Unique identifier of this event provided by the scheduling / event handler
-        """
+        """Unique identifier of this event provided by the scheduling / event handler"""
     @property
     def time_stamp(self) -> Path[float]:
         """Time stamp of this event
@@ -8725,33 +8051,26 @@ class _PulseScheduleEventItem:
         """
     @property
     def acquisition_strategy(self) -> _PulseScheduleIdentifierItem:
-        """Acquisition strategy related to this event: index = 1 : on-trigger; index = 2 : pre-trigger; index = 3 : post-trigger
-        """
+        """Acquisition strategy related to this event: index = 1 : on-trigger; index = 2 : pre-trigger; index = 3 : post-trigger"""
     @property
     def acquisition_state(self) -> _PulseScheduleIdentifierItem:
-        """Acquisition state of the related system : index = 1 : armed; index = 2 : on; index = 3 : off; index = 4 : closed
-        """
+        """Acquisition state of the related system : index = 1 : armed; index = 2 : on; index = 3 : off; index = 4 : closed"""
     @property
     def provider(self) -> Path[str]:
-        """System having generated this event
-        """
+        """System having generated this event"""
     @property
     def listeners(self) -> Path[list[str]]:
-        """Systems listening to this event
-        """
+        """Systems listening to this event"""
 
 class _PulseScheduleEventMany:
-    """Event
-    """
+    """Event"""
 
     @property
     def type(self) -> _PulseScheduleIdentifierMany:
-        """Type of this event
-        """
+        """Type of this event"""
     @property
     def identifier(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique identifier of this event provided by the scheduling / event handler
-        """
+        """Unique identifier of this event provided by the scheduling / event handler"""
     @property
     def time_stamp(self) -> Path[npt.NDArray[np.float64]]:
         """Time stamp of this event
@@ -8766,24 +8085,19 @@ class _PulseScheduleEventMany:
         """
     @property
     def acquisition_strategy(self) -> _PulseScheduleIdentifierMany:
-        """Acquisition strategy related to this event: index = 1 : on-trigger; index = 2 : pre-trigger; index = 3 : post-trigger
-        """
+        """Acquisition strategy related to this event: index = 1 : on-trigger; index = 2 : pre-trigger; index = 3 : post-trigger"""
     @property
     def acquisition_state(self) -> _PulseScheduleIdentifierMany:
-        """Acquisition state of the related system : index = 1 : armed; index = 2 : on; index = 3 : off; index = 4 : closed
-        """
+        """Acquisition state of the related system : index = 1 : armed; index = 2 : on; index = 3 : off; index = 4 : closed"""
     @property
     def provider(self) -> Path[npt.NDArray[np.str_]]:
-        """System having generated this event
-        """
+        """System having generated this event"""
     @property
     def listeners(self) -> Path[npt.NDArray[np.str_]]:
-        """Systems listening to this event
-        """
+        """Systems listening to this event"""
 
 class _PulseScheduleFluxControlItem:
-    """Flux control references
-    """
+    """Flux control references"""
 
     @property
     def ip(self) -> _PulseScheduleReferenceNoAosItem:
@@ -8811,8 +8125,7 @@ class _PulseScheduleFluxControlItem:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8821,8 +8134,7 @@ class _PulseScheduleFluxControlItem:
         """
 
 class _PulseScheduleFluxControlMany:
-    """Flux control references
-    """
+    """Flux control references"""
 
     @property
     def ip(self) -> _PulseScheduleReferenceNoAosMany:
@@ -8850,8 +8162,7 @@ class _PulseScheduleFluxControlMany:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8860,17 +8171,14 @@ class _PulseScheduleFluxControlMany:
         """
 
 class _PulseScheduleGapItem:
-    """Gap for describing the plasma boundary
-    """
+    """Gap for describing the plasma boundary"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def r(self) -> Path[float]:
         """Major radius of the reference point
@@ -8897,17 +8205,14 @@ class _PulseScheduleGapItem:
         """
 
 class _PulseScheduleGapMany:
-    """Gap for describing the plasma boundary
-    """
+    """Gap for describing the plasma boundary"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Major radius of the reference point
@@ -8934,13 +8239,11 @@ class _PulseScheduleGapMany:
         """
 
 class _PulseScheduleIcItem:
-    """Ion cyclotron heating and current drive system
-    """
+    """Ion cyclotron heating and current drive system"""
 
     @property
     def antenna(self) -> _PulseScheduleIcAntennaArrayFromItem:
-        """Set of ICRH antennas
-        """
+        """Set of ICRH antennas"""
     @property
     def power(self) -> _PulseScheduleReferenceIcItem:
         """Total IC power (sum over the antennas)
@@ -8949,8 +8252,7 @@ class _PulseScheduleIcItem:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8959,13 +8261,11 @@ class _PulseScheduleIcItem:
         """
 
 class _PulseScheduleIcMany:
-    """Ion cyclotron heating and current drive system
-    """
+    """Ion cyclotron heating and current drive system"""
 
     @property
     def antenna(self) -> _PulseScheduleIcAntennaArrayFromMany:
-        """Set of ICRH antennas
-        """
+        """Set of ICRH antennas"""
     @property
     def power(self) -> _PulseScheduleReferenceIcMany:
         """Total IC power (sum over the antennas)
@@ -8974,8 +8274,7 @@ class _PulseScheduleIcMany:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -8984,21 +8283,17 @@ class _PulseScheduleIcMany:
         """
 
 class _PulseScheduleIcAntennaItem:
-    """IC antenna
-    """
+    """IC antenna"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def power_type(self) -> _PulseScheduleIdentifierStaticItem:
-        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the ic_antennas  IDS)
-        """
+        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the ic_antennas  IDS)"""
     @property
     def power(self) -> _PulseScheduleReferenceIcItem:
         """Power
@@ -9019,21 +8314,17 @@ class _PulseScheduleIcAntennaItem:
         """
 
 class _PulseScheduleIcAntennaMany:
-    """IC antenna
-    """
+    """IC antenna"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def power_type(self) -> _PulseScheduleIdentifierStaticMany:
-        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the ic_antennas  IDS)
-        """
+        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the ic_antennas  IDS)"""
     @property
     def power(self) -> _PulseScheduleReferenceIcMany:
         """Power
@@ -9054,13 +8345,11 @@ class _PulseScheduleIcAntennaMany:
         """
 
 class _PulseScheduleLhItem:
-    """Lower hybrid heating and current drive system
-    """
+    """Lower hybrid heating and current drive system"""
 
     @property
     def antenna(self) -> _PulseScheduleLhAntennaArrayFromItem:
-        """Set of LH antennas
-        """
+        """Set of LH antennas"""
     @property
     def power(self) -> _PulseScheduleReferenceLhItem:
         """Total LH power (sum over the antennas)
@@ -9069,8 +8358,7 @@ class _PulseScheduleLhItem:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9079,13 +8367,11 @@ class _PulseScheduleLhItem:
         """
 
 class _PulseScheduleLhMany:
-    """Lower hybrid heating and current drive system
-    """
+    """Lower hybrid heating and current drive system"""
 
     @property
     def antenna(self) -> _PulseScheduleLhAntennaArrayFromMany:
-        """Set of LH antennas
-        """
+        """Set of LH antennas"""
     @property
     def power(self) -> _PulseScheduleReferenceLhMany:
         """Total LH power (sum over the antennas)
@@ -9094,8 +8380,7 @@ class _PulseScheduleLhMany:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9104,17 +8389,14 @@ class _PulseScheduleLhMany:
         """
 
 class _PulseScheduleLhAntennaItem:
-    """LH antenna
-    """
+    """LH antenna"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def power_type(self) -> _PulseScheduleIdentifierStaticItem:
-        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the lh_antennas  IDS)
-        """
+        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the lh_antennas  IDS)"""
     @property
     def power(self) -> _PulseScheduleReferenceLhItem:
         """Power
@@ -9141,21 +8423,17 @@ class _PulseScheduleLhAntennaItem:
         """
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
 
 class _PulseScheduleLhAntennaMany:
-    """LH antenna
-    """
+    """LH antenna"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def power_type(self) -> _PulseScheduleIdentifierStaticMany:
-        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the lh_antennas  IDS)
-        """
+        """Type of power used in the sibling power node (defining which power is referred to in this pulse_schedule). Index = 1: power_launched, 2: power_forward (see definitions in the lh_antennas  IDS)"""
     @property
     def power(self) -> _PulseScheduleReferenceLhMany:
         """Power
@@ -9182,17 +8460,14 @@ class _PulseScheduleLhAntennaMany:
         """
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
 
 class _PulseScheduleNbiItem:
-    """Neutral beam heating and current drive system
-    """
+    """Neutral beam heating and current drive system"""
 
     @property
     def unit(self) -> _PulseScheduleNbiUnitArrayFromItem:
-        """Set of NBI units
-        """
+        """Set of NBI units"""
     @property
     def power(self) -> _PulseScheduleReferenceNbiItem:
         """Total NBI power (sum over the units)
@@ -9201,8 +8476,7 @@ class _PulseScheduleNbiItem:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9211,13 +8485,11 @@ class _PulseScheduleNbiItem:
         """
 
 class _PulseScheduleNbiMany:
-    """Neutral beam heating and current drive system
-    """
+    """Neutral beam heating and current drive system"""
 
     @property
     def unit(self) -> _PulseScheduleNbiUnitArrayFromMany:
-        """Set of NBI units
-        """
+        """Set of NBI units"""
     @property
     def power(self) -> _PulseScheduleReferenceNbiMany:
         """Total NBI power (sum over the units)
@@ -9226,8 +8498,7 @@ class _PulseScheduleNbiMany:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9236,21 +8507,17 @@ class _PulseScheduleNbiMany:
         """
 
 class _PulseScheduleNbiUnitItem:
-    """NBI unit
-    """
+    """NBI unit"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def species(self) -> _PulseScheduleGasMixtureConstantArrayFromItem:
-        """Species injected by the NBI unit (may be more than one in case the unit injects a gas mixture)
-        """
+        """Species injected by the NBI unit (may be more than one in case the unit injects a gas mixture)"""
     @property
     def power(self) -> _PulseScheduleReferenceNbiItem:
         """Power launched from this unit into the vacuum vessel
@@ -9265,21 +8532,17 @@ class _PulseScheduleNbiUnitItem:
         """
 
 class _PulseScheduleNbiUnitMany:
-    """NBI unit
-    """
+    """NBI unit"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def species(self) -> _PulseScheduleGasMixtureConstantArrayFromMany:
-        """Species injected by the NBI unit (may be more than one in case the unit injects a gas mixture)
-        """
+        """Species injected by the NBI unit (may be more than one in case the unit injects a gas mixture)"""
     @property
     def power(self) -> _PulseScheduleReferenceNbiMany:
         """Power launched from this unit into the vacuum vessel
@@ -9294,8 +8557,7 @@ class _PulseScheduleNbiUnitMany:
         """
 
 class _PulseScheduleOutlineItem:
-    """RZ outline
-    """
+    """RZ outline"""
 
     @property
     def r(self) -> _PulseScheduleReferencePositionItem:
@@ -9311,8 +8573,7 @@ class _PulseScheduleOutlineItem:
         """
 
 class _PulseScheduleOutlineMany:
-    """RZ outline
-    """
+    """RZ outline"""
 
     @property
     def r(self) -> _PulseScheduleReferencePositionMany:
@@ -9328,21 +8589,17 @@ class _PulseScheduleOutlineMany:
         """
 
 class _PulseSchedulePfActiveItem:
-    """PF coils references
-    """
+    """PF coils references"""
 
     @property
     def coil(self) -> _PulseSchedulePfActiveCoilArrayFromItem:
-        """Set of poloidal field coils
-        """
+        """Set of poloidal field coils"""
     @property
     def supply(self) -> _PulseSchedulePfActiveSupplyArrayFromItem:
-        """Set of PF power supplies
-        """
+        """Set of PF power supplies"""
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9351,21 +8608,17 @@ class _PulseSchedulePfActiveItem:
         """
 
 class _PulseSchedulePfActiveMany:
-    """PF coils references
-    """
+    """PF coils references"""
 
     @property
     def coil(self) -> _PulseSchedulePfActiveCoilArrayFromMany:
-        """Set of poloidal field coils
-        """
+        """Set of poloidal field coils"""
     @property
     def supply(self) -> _PulseSchedulePfActiveSupplyArrayFromMany:
-        """Set of PF power supplies
-        """
+        """Set of PF power supplies"""
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9374,17 +8627,14 @@ class _PulseSchedulePfActiveMany:
         """
 
 class _PulseSchedulePfActiveCoilItem:
-    """PF coil
-    """
+    """PF coil"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def current(self) -> _PulseScheduleReferencePfActiveItem:
         """Reference waveform of current to be fed into the coil (for 1 turn, to be multiplied by the number of turns to obtain the generated magnetic field).  Positive when the current flows counter-clockwise in the coil when viewed from above.
@@ -9399,17 +8649,14 @@ class _PulseSchedulePfActiveCoilItem:
         """
 
 class _PulseSchedulePfActiveCoilMany:
-    """PF coil
-    """
+    """PF coil"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def current(self) -> _PulseScheduleReferencePfActiveMany:
         """Reference waveform of current to be fed into the coil (for 1 turn, to be multiplied by the number of turns to obtain the generated magnetic field).  Positive when the current flows counter-clockwise in the coil when viewed from above.
@@ -9424,17 +8671,14 @@ class _PulseSchedulePfActiveCoilMany:
         """
 
 class _PulseSchedulePfActiveSupplyItem:
-    """PF supply
-    """
+    """PF supply"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def voltage(self) -> _PulseScheduleReferencePfActiveItem:
         """Voltage at the supply output (Vside1-Vside2)
@@ -9449,17 +8693,14 @@ class _PulseSchedulePfActiveSupplyItem:
         """
 
 class _PulseSchedulePfActiveSupplyMany:
-    """PF supply
-    """
+    """PF supply"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def voltage(self) -> _PulseScheduleReferencePfActiveMany:
         """Voltage at the supply output (Vside1-Vside2)
@@ -9474,17 +8715,14 @@ class _PulseSchedulePfActiveSupplyMany:
         """
 
 class _PulseSchedulePositionItem:
-    """Position control references
-    """
+    """Position control references"""
 
     @property
     def magnetic_axis(self) -> _PulseScheduleRzItem:
-        """Magnetic axis position
-        """
+        """Magnetic axis position"""
     @property
     def geometric_axis(self) -> _PulseScheduleRzItem:
-        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)
-        """
+        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)"""
     @property
     def minor_radius(self) -> _PulseScheduleReferencePositionItem:
         """Minor radius of the plasma boundary (defined as (Rmax-Rmin) / 2 of the boundary)
@@ -9571,20 +8809,16 @@ class _PulseSchedulePositionItem:
         """
     @property
     def x_point(self) -> _PulseScheduleRzArrayFromItem:
-        """Array of X-points, for each of them the RZ position is given
-        """
+        """Array of X-points, for each of them the RZ position is given"""
     @property
     def strike_point(self) -> _PulseScheduleRzArrayFromItem:
-        """Array of strike points, for each of them the RZ position is given
-        """
+        """Array of strike points, for each of them the RZ position is given"""
     @property
     def active_limiter_point(self) -> _PulseScheduleRzItem:
-        """RZ position of the active limiter point (point of the plasma boundary in contact with the limiter)
-        """
+        """RZ position of the active limiter point (point of the plasma boundary in contact with the limiter)"""
     @property
     def boundary_outline(self) -> _PulseScheduleOutlineArrayFromItem:
-        """Set of (R,Z) points defining the outline of the plasma boundary
-        """
+        """Set of (R,Z) points defining the outline of the plasma boundary"""
     @property
     def z_r_max(self) -> _PulseScheduleReferencePositionItem:
         """Height of the separatrix point of maximum major radius
@@ -9599,16 +8833,13 @@ class _PulseSchedulePositionItem:
         """
     @property
     def gap(self) -> _PulseScheduleGapArrayFromItem:
-        """Set of gaps, defined by a reference point and a direction.
-        """
+        """Set of gaps, defined by a reference point and a direction."""
     @property
     def current_centroid(self) -> _PulseScheduleRzItem:
-        """RZ position of the current centroid
-        """
+        """RZ position of the current centroid"""
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9617,17 +8848,14 @@ class _PulseSchedulePositionItem:
         """
 
 class _PulseSchedulePositionMany:
-    """Position control references
-    """
+    """Position control references"""
 
     @property
     def magnetic_axis(self) -> _PulseScheduleRzMany:
-        """Magnetic axis position
-        """
+        """Magnetic axis position"""
     @property
     def geometric_axis(self) -> _PulseScheduleRzMany:
-        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)
-        """
+        """RZ position of the geometric axis (defined as (Rmin+Rmax) / 2 and (Zmin+Zmax) / 2 of the boundary)"""
     @property
     def minor_radius(self) -> _PulseScheduleReferencePositionMany:
         """Minor radius of the plasma boundary (defined as (Rmax-Rmin) / 2 of the boundary)
@@ -9714,20 +8942,16 @@ class _PulseSchedulePositionMany:
         """
     @property
     def x_point(self) -> _PulseScheduleRzArrayFromMany:
-        """Array of X-points, for each of them the RZ position is given
-        """
+        """Array of X-points, for each of them the RZ position is given"""
     @property
     def strike_point(self) -> _PulseScheduleRzArrayFromMany:
-        """Array of strike points, for each of them the RZ position is given
-        """
+        """Array of strike points, for each of them the RZ position is given"""
     @property
     def active_limiter_point(self) -> _PulseScheduleRzMany:
-        """RZ position of the active limiter point (point of the plasma boundary in contact with the limiter)
-        """
+        """RZ position of the active limiter point (point of the plasma boundary in contact with the limiter)"""
     @property
     def boundary_outline(self) -> _PulseScheduleOutlineArrayFromMany:
-        """Set of (R,Z) points defining the outline of the plasma boundary
-        """
+        """Set of (R,Z) points defining the outline of the plasma boundary"""
     @property
     def z_r_max(self) -> _PulseScheduleReferencePositionMany:
         """Height of the separatrix point of maximum major radius
@@ -9742,16 +8966,13 @@ class _PulseSchedulePositionMany:
         """
     @property
     def gap(self) -> _PulseScheduleGapArrayFromMany:
-        """Set of gaps, defined by a reference point and a direction.
-        """
+        """Set of gaps, defined by a reference point and a direction."""
     @property
     def current_centroid(self) -> _PulseScheduleRzMany:
-        """RZ position of the current centroid
-        """
+        """RZ position of the current centroid"""
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -9760,13 +8981,11 @@ class _PulseSchedulePositionMany:
         """
 
 class _PulseScheduleReferenceDensityItem:
-    """Pulse schedule reference for the density_control structure
-    """
+    """Pulse schedule reference for the density_control structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9775,21 +8994,17 @@ class _PulseScheduleReferenceDensityItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceDensityMany:
-    """Pulse schedule reference for the density_control structure
-    """
+    """Pulse schedule reference for the density_control structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9798,21 +9013,17 @@ class _PulseScheduleReferenceDensityMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceEcItem:
-    """Pulse schedule reference for the ec structure
-    """
+    """Pulse schedule reference for the ec structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9821,21 +9032,17 @@ class _PulseScheduleReferenceEcItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceEcMany:
-    """Pulse schedule reference for the ec structure
-    """
+    """Pulse schedule reference for the ec structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9844,21 +9051,17 @@ class _PulseScheduleReferenceEcMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceIcItem:
-    """Pulse schedule reference for the ic structure
-    """
+    """Pulse schedule reference for the ic structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9867,21 +9070,17 @@ class _PulseScheduleReferenceIcItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceIcMany:
-    """Pulse schedule reference for the ic structure
-    """
+    """Pulse schedule reference for the ic structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9890,21 +9089,17 @@ class _PulseScheduleReferenceIcMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceLhItem:
-    """Pulse schedule reference for the lh structure
-    """
+    """Pulse schedule reference for the lh structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9913,21 +9108,17 @@ class _PulseScheduleReferenceLhItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceLhMany:
-    """Pulse schedule reference for the lh structure
-    """
+    """Pulse schedule reference for the lh structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9936,21 +9127,17 @@ class _PulseScheduleReferenceLhMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceNbiItem:
-    """Pulse schedule reference for the nbi structure
-    """
+    """Pulse schedule reference for the nbi structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9959,21 +9146,17 @@ class _PulseScheduleReferenceNbiItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceNbiMany:
-    """Pulse schedule reference for the nbi structure
-    """
+    """Pulse schedule reference for the nbi structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -9982,21 +9165,17 @@ class _PulseScheduleReferenceNbiMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceNoAosItem:
-    """Pulse schedule reference with relative path to common time not traversing an AoS
-    """
+    """Pulse schedule reference with relative path to common time not traversing an AoS"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -10005,21 +9184,17 @@ class _PulseScheduleReferenceNoAosItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferenceNoAosMany:
-    """Pulse schedule reference with relative path to common time not traversing an AoS
-    """
+    """Pulse schedule reference with relative path to common time not traversing an AoS"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -10028,21 +9203,17 @@ class _PulseScheduleReferenceNoAosMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferencePfActiveItem:
-    """Pulse schedule reference for the pf_active structure
-    """
+    """Pulse schedule reference for the pf_active structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -10051,21 +9222,17 @@ class _PulseScheduleReferencePfActiveItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferencePfActiveMany:
-    """Pulse schedule reference for the pf_active structure
-    """
+    """Pulse schedule reference for the pf_active structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -10074,21 +9241,17 @@ class _PulseScheduleReferencePfActiveMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower and upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferencePositionItem:
-    """Pulse schedule reference for the position_control structure
-    """
+    """Pulse schedule reference for the position_control structure"""
 
     @property
     def reference_name(self) -> Path[str]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -10097,21 +9260,17 @@ class _PulseScheduleReferencePositionItem:
         """
     @property
     def reference_type(self) -> Path[int]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[int]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleReferencePositionMany:
-    """Pulse schedule reference for the position_control structure
-    """
+    """Pulse schedule reference for the position_control structure"""
 
     @property
     def reference_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Reference name (e.g. in the native pulse schedule system of the device)
-        """
+        """Reference name (e.g. in the native pulse schedule system of the device)"""
     @property
     def reference(self) -> Path[npt.NDArray[np.float64]]:
         """Reference waveform. Caution : error bars of the reference/data node are not used in the usual sense, instead they are used to describe the control envelope, with a meaning depending on the chosen envelope_type option.
@@ -10120,16 +9279,13 @@ class _PulseScheduleReferencePositionMany:
         """
     @property
     def reference_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node
-        """
+        """Reference type:  0:relative (don't use for the moment, to be defined later when segments are introduced in the IDS structure); 1: absolute: the reference time trace is provided in the reference/data node"""
     @property
     def envelope_type(self) -> Path[npt.NDArray[np.int32]]:
-        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data
-        """
+        """Envelope type:  0:relative: means that the envelope upper and lower bound values are defined respectively as reference.data * reference.data_error_upper and reference.data * reference.data_error_lower. 1: absolute: the envelope upper and lower bound values are given respectively by reference/data_error_upper and reference/data_error_lower. Lower are upper are taken in the strict mathematical sense, without considering absolute values of the data"""
 
 class _PulseScheduleRzItem:
-    """R,Z position
-    """
+    """R,Z position"""
 
     @property
     def r(self) -> _PulseScheduleReferencePositionItem:
@@ -10145,8 +9301,7 @@ class _PulseScheduleRzItem:
         """
 
 class _PulseScheduleRzMany:
-    """R,Z position
-    """
+    """R,Z position"""
 
     @property
     def r(self) -> _PulseScheduleReferencePositionMany:
@@ -10162,8 +9317,7 @@ class _PulseScheduleRzMany:
         """
 
 class _PulseScheduleTfItem:
-    """Toroidal field references
-    """
+    """Toroidal field references"""
 
     @property
     def b_field_tor_vacuum_r(self) -> _PulseScheduleReferenceNoAosItem:
@@ -10173,8 +9327,7 @@ class _PulseScheduleTfItem:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -10183,8 +9336,7 @@ class _PulseScheduleTfItem:
         """
 
 class _PulseScheduleTfMany:
-    """Toroidal field references
-    """
+    """Toroidal field references"""
 
     @property
     def b_field_tor_vacuum_r(self) -> _PulseScheduleReferenceNoAosMany:
@@ -10194,8 +9346,7 @@ class _PulseScheduleTfMany:
         """
     @property
     def mode(self) -> Path[npt.NDArray[np.int32]]:
-        """Control mode (operation mode and/or settings used by the controller)
-        """
+        """Control mode (operation mode and/or settings used by the controller)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Timebase for the dynamic nodes located at this level of the IDS structure and below
@@ -10204,8 +9355,7 @@ class _PulseScheduleTfMany:
         """
 
 class _PulseScheduleRphiz0dStaticItem:
-    """Structure for R, Z, Phi positions (0D, static)
-    """
+    """Structure for R, Z, Phi positions (0D, static)"""
 
     @property
     def r(self) -> Path[float]:
@@ -10227,8 +9377,7 @@ class _PulseScheduleRphiz0dStaticItem:
         """
 
 class _PulseScheduleRphiz0dStaticMany:
-    """Structure for R, Z, Phi positions (0D, static)
-    """
+    """Structure for R, Z, Phi positions (0D, static)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -10255,25 +9404,25 @@ class _PulseScheduleRphiz0dStaticMany:
 
 class _PulseScheduleGasMixtureConstantArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleGasMixtureConstantItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleGasMixtureConstantItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleGasMixtureConstantMany: ...
 
 class _PulseScheduleGasMixtureConstantArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleGasMixtureConstantMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleGasMixtureConstantMany: ...
 
 class _PulseScheduleLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleLibraryMany: ...
 
 class _PulseScheduleLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleLibraryMany: ...
 
 class _PulseSchedulePlasmaCompositionNeutralElementConstantArrayFromItem:
     @overload
@@ -10288,36 +9437,58 @@ class _PulseSchedulePlasmaCompositionNeutralElementConstantArrayFromMany:
 
 class _PulseScheduleDensityControlIonArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleDensityControlIonItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleDensityControlIonItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleDensityControlIonMany: ...
 
 class _PulseScheduleDensityControlIonArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleDensityControlIonMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleDensityControlIonMany: ...
 
 class _PulseScheduleDensityControlValveArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleDensityControlValveItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleDensityControlValveItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleDensityControlValveMany: ...
 
 class _PulseScheduleDensityControlValveArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleDensityControlValveMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleDensityControlValveMany: ...
 
 class _PulseScheduleEcBeamArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleEcBeamItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleEcBeamItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleEcBeamMany: ...
 
 class _PulseScheduleEcBeamArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleEcBeamMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleEcBeamMany: ...
+
+class _PulseScheduleEcMirrorArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _PulseScheduleEcMirrorItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _PulseScheduleEcMirrorMany: ...
+
+class _PulseScheduleEcMirrorArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleEcMirrorMany: ...
+
+class _PulseScheduleEcMirrorMovementArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _PulseScheduleEcMirrorMovementItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _PulseScheduleEcMirrorMovementMany: ...
+
+class _PulseScheduleEcMirrorMovementArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleEcMirrorMovementMany: ...
 
 class _PulseScheduleEventArrayFromItem:
     @overload
@@ -10332,47 +9503,47 @@ class _PulseScheduleEventArrayFromMany:
 
 class _PulseScheduleGapArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleGapItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleGapItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleGapMany: ...
 
 class _PulseScheduleGapArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleGapMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleGapMany: ...
 
 class _PulseScheduleIcAntennaArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleIcAntennaItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleIcAntennaItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleIcAntennaMany: ...
 
 class _PulseScheduleIcAntennaArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleIcAntennaMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleIcAntennaMany: ...
 
 class _PulseScheduleLhAntennaArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleLhAntennaItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleLhAntennaItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleLhAntennaMany: ...
 
 class _PulseScheduleLhAntennaArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleLhAntennaMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleLhAntennaMany: ...
 
 class _PulseScheduleNbiUnitArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseScheduleNbiUnitItem: ...
+    def __getitem__(self, index: int | str) -> _PulseScheduleNbiUnitItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseScheduleNbiUnitMany: ...
 
 class _PulseScheduleNbiUnitArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseScheduleNbiUnitMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseScheduleNbiUnitMany: ...
 
 class _PulseScheduleOutlineArrayFromItem:
     @overload
@@ -10387,25 +9558,25 @@ class _PulseScheduleOutlineArrayFromMany:
 
 class _PulseSchedulePfActiveCoilArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseSchedulePfActiveCoilItem: ...
+    def __getitem__(self, index: int | str) -> _PulseSchedulePfActiveCoilItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseSchedulePfActiveCoilMany: ...
 
 class _PulseSchedulePfActiveCoilArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseSchedulePfActiveCoilMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseSchedulePfActiveCoilMany: ...
 
 class _PulseSchedulePfActiveSupplyArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _PulseSchedulePfActiveSupplyItem: ...
+    def __getitem__(self, index: int | str) -> _PulseSchedulePfActiveSupplyItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _PulseSchedulePfActiveSupplyMany: ...
 
 class _PulseSchedulePfActiveSupplyArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _PulseSchedulePfActiveSupplyMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _PulseSchedulePfActiveSupplyMany: ...
 
 class _PulseScheduleRzArrayFromItem:
     @overload
@@ -10423,49 +9594,38 @@ class _PulseScheduleRzArrayFromMany:
 # --------------------------------------------------------------------------
 
 class _PulseSchedulePaths:
-    """Description of Pulse Schedule, described by subsystems waveform references and an enveloppe around them. The controllers, pulse schedule and SDN are defined in separate IDSs. All names and identifiers of subsystems appearing in the pulse_schedule must be identical to those used in the IDSs describing the related subsystems.
-    """
+    """Description of Pulse Schedule, described by subsystems waveform references and an enveloppe around them. The controllers, pulse schedule and SDN are defined in separate IDSs. All names and identifiers of subsystems appearing in the pulse_schedule must be identical to those used in the IDSs describing the related subsystems."""
 
     @property
     def ic(self) -> _PulseScheduleIcItem:
-        """Ion cyclotron heating and current drive system
-        """
+        """Ion cyclotron heating and current drive system"""
     @property
     def ec(self) -> _PulseScheduleEcItem:
-        """Electron cyclotron heating and current drive system
-        """
+        """Electron cyclotron heating and current drive system"""
     @property
     def lh(self) -> _PulseScheduleLhItem:
-        """Lower Hybrid heating and current drive system
-        """
+        """Lower Hybrid heating and current drive system"""
     @property
     def nbi(self) -> _PulseScheduleNbiItem:
-        """Neutral beam heating and current drive system
-        """
+        """Neutral beam heating and current drive system"""
     @property
     def density_control(self) -> _PulseScheduleDensityControlItem:
-        """Gas injection system and density control references
-        """
+        """Gas injection system and density control references"""
     @property
     def event(self) -> _PulseScheduleEventArrayFromItem:
-        """List of events, either predefined triggers  or events recorded during the pulse
-        """
+        """List of events, either predefined triggers  or events recorded during the pulse"""
     @property
     def flux_control(self) -> _PulseScheduleFluxControlItem:
-        """Magnetic flux control references
-        """
+        """Magnetic flux control references"""
     @property
     def pf_active(self) -> _PulseSchedulePfActiveItem:
-        """Poloidal field coil references
-        """
+        """Poloidal field coil references"""
     @property
     def position_control(self) -> _PulseSchedulePositionItem:
-        """Plasma position and shape control references
-        """
+        """Plasma position and shape control references"""
     @property
     def tf(self) -> _PulseScheduleTfItem:
-        """Toroidal field references
-        """
+        """Toroidal field references"""
     @property
     def code(self) -> _PulseScheduleCodeItem: ...
 
@@ -10477,11 +9637,11 @@ class Tf:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -10495,95 +9655,73 @@ class Tf:
 # ==========================================================================
 
 class _TfCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _TfLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _TfCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _TfLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _TfCoilItem:
-    """Description of a given coil
-    """
+    """Description of a given coil"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “Coil between sector 1 and 2”
-        """
+        """Description, e.g. “Coil between sector 1 and 2”"""
     @property
     def conductor(self) -> _TfCoilConductorArrayFromItem:
-        """Set of conductors inside the coil. The structure can be used with size 1 for a simplified description as a single conductor. A conductor is composed of several elements, serially connected, i.e. transporting the same current.
-        """
+        """Set of conductors inside the coil. The structure can be used with size 1 for a simplified description as a single conductor. A conductor is composed of several elements, serially connected, i.e. transporting the same current."""
     @property
     def turns(self) -> Path[float]:
         """Number of total turns in the coil. May be a fraction when describing the coil connections.
@@ -10616,21 +9754,17 @@ class _TfCoilItem:
         """
 
 class _TfCoilMany:
-    """Description of a given coil
-    """
+    """Description of a given coil"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “Coil between sector 1 and 2”
-        """
+        """Description, e.g. “Coil between sector 1 and 2”"""
     @property
     def conductor(self) -> _TfCoilConductorArrayFromMany:
-        """Set of conductors inside the coil. The structure can be used with size 1 for a simplified description as a single conductor. A conductor is composed of several elements, serially connected, i.e. transporting the same current.
-        """
+        """Set of conductors inside the coil. The structure can be used with size 1 for a simplified description as a single conductor. A conductor is composed of several elements, serially connected, i.e. transporting the same current."""
     @property
     def turns(self) -> Path[npt.NDArray[np.float64]]:
         """Number of total turns in the coil. May be a fraction when describing the coil connections.
@@ -10663,17 +9797,14 @@ class _TfCoilMany:
         """
 
 class _TfCoilConductorItem:
-    """Description of a conductor
-    """
+    """Description of a conductor"""
 
     @property
     def elements(self) -> _TfCoilConductorElementsItem:
-        """Set of geometrical elements (line segments and/or arcs of a circle) describing the contour of the conductor centre. We define a coordinate system associated to each element as follows: for the arc and circle elements: binormal = (start point - center) x (intermediate point - center). This vector points in the direction of the circle / arc axis. normal = (center - point on curve). The normal vector will rotate as the point moves around the curve. Tangent = normal x binormal. For the line element we require an extra point, using the currently redundant intermediate point to define the line element's normal axis. The local coordinates for the line element then become: tangent = end point - start point; normal = intermediate point - start point; binormal = tangent x normal. It is assumed that all the axes above are normalized such that they have a unit length.
-        """
+        """Set of geometrical elements (line segments and/or arcs of a circle) describing the contour of the conductor centre. We define a coordinate system associated to each element as follows: for the arc and circle elements: binormal = (start point - center) x (intermediate point - center). This vector points in the direction of the circle / arc axis. normal = (center - point on curve). The normal vector will rotate as the point moves around the curve. Tangent = normal x binormal. For the line element we require an extra point, using the currently redundant intermediate point to define the line element's normal axis. The local coordinates for the line element then become: tangent = end point - start point; normal = intermediate point - start point; binormal = tangent x normal. It is assumed that all the axes above are normalized such that they have a unit length."""
     @property
     def cross_section(self) -> _TfCoilCrossSectionArrayFromItem:
-        """The cross-section perpendicular to the conductor contour is described by a series of contour points, given by their relative position with respect to the start point of each element. If the size of this array of structure is equal to 1, then the cross-section is given only for the first element and translated along the conductor elements. Otherwise, it's given explictly for each element, allowing to describe changes of the cross section shape
-        """
+        """The cross-section perpendicular to the conductor contour is described by a series of contour points, given by their relative position with respect to the start point of each element. If the size of this array of structure is equal to 1, then the cross-section is given only for the first element and translated along the conductor elements. Otherwise, it's given explictly for each element, allowing to describe changes of the cross section shape"""
     @property
     def resistance(self) -> Path[float]:
         """conductor resistance
@@ -10688,17 +9819,14 @@ class _TfCoilConductorItem:
         """
 
 class _TfCoilConductorMany:
-    """Description of a conductor
-    """
+    """Description of a conductor"""
 
     @property
     def elements(self) -> _TfCoilConductorElementsMany:
-        """Set of geometrical elements (line segments and/or arcs of a circle) describing the contour of the conductor centre. We define a coordinate system associated to each element as follows: for the arc and circle elements: binormal = (start point - center) x (intermediate point - center). This vector points in the direction of the circle / arc axis. normal = (center - point on curve). The normal vector will rotate as the point moves around the curve. Tangent = normal x binormal. For the line element we require an extra point, using the currently redundant intermediate point to define the line element's normal axis. The local coordinates for the line element then become: tangent = end point - start point; normal = intermediate point - start point; binormal = tangent x normal. It is assumed that all the axes above are normalized such that they have a unit length.
-        """
+        """Set of geometrical elements (line segments and/or arcs of a circle) describing the contour of the conductor centre. We define a coordinate system associated to each element as follows: for the arc and circle elements: binormal = (start point - center) x (intermediate point - center). This vector points in the direction of the circle / arc axis. normal = (center - point on curve). The normal vector will rotate as the point moves around the curve. Tangent = normal x binormal. For the line element we require an extra point, using the currently redundant intermediate point to define the line element's normal axis. The local coordinates for the line element then become: tangent = end point - start point; normal = intermediate point - start point; binormal = tangent x normal. It is assumed that all the axes above are normalized such that they have a unit length."""
     @property
     def cross_section(self) -> _TfCoilCrossSectionArrayFromMany:
-        """The cross-section perpendicular to the conductor contour is described by a series of contour points, given by their relative position with respect to the start point of each element. If the size of this array of structure is equal to 1, then the cross-section is given only for the first element and translated along the conductor elements. Otherwise, it's given explictly for each element, allowing to describe changes of the cross section shape
-        """
+        """The cross-section perpendicular to the conductor contour is described by a series of contour points, given by their relative position with respect to the start point of each element. If the size of this array of structure is equal to 1, then the cross-section is given only for the first element and translated along the conductor elements. Otherwise, it's given explictly for each element, allowing to describe changes of the cross section shape"""
     @property
     def resistance(self) -> Path[npt.NDArray[np.float64]]:
         """conductor resistance
@@ -10713,63 +9841,49 @@ class _TfCoilConductorMany:
         """
 
 class _TfCoilConductorElementsItem:
-    """Elements descibring the conductor contour
-    """
+    """Elements descibring the conductor contour"""
 
     @property
     def types(self) -> Path[npt.NDArray[np.int32]]:
-        """Type of every element: 1: line segment, its ends are given by the start and end points; index = 2: arc of a circle; index = 3: full circle
-        """
+        """Type of every element: 1: line segment, its ends are given by the start and end points; index = 2: arc of a circle; index = 3: full circle"""
     @property
     def start_points(self) -> _TfCoilNaRphiz1dStaticItem:
-        """Position of the start point of every element
-        """
+        """Position of the start point of every element"""
     @property
     def intermediate_points(self) -> _TfCoilNaRphiz1dStaticItem:
-        """Position of an intermediate point along the circle or arc of circle, for every element, providing the orientation of the element (must define with the corresponding start point an aperture angle strictly inferior to PI). In the case of a line segment (../types/index=1), fill this node with a point such that the vector intermediate_point - start_point defines the direction of the element's normal axis (see documentation of ../elements)
-        """
+        """Position of an intermediate point along the circle or arc of circle, for every element, providing the orientation of the element (must define with the corresponding start point an aperture angle strictly inferior to PI). In the case of a line segment (../types/index=1), fill this node with a point such that the vector intermediate_point - start_point defines the direction of the element's normal axis (see documentation of ../elements)"""
     @property
     def end_points(self) -> _TfCoilNaRphiz1dStaticItem:
-        """Position of the end point of every element. Meaningful only if type/index = 1 or 2, fill with default/empty value otherwise
-        """
+        """Position of the end point of every element. Meaningful only if type/index = 1 or 2, fill with default/empty value otherwise"""
     @property
     def centres(self) -> _TfCoilNaRphiz1dStaticItem:
-        """Position of the centre of the arc of a circle of every element (meaningful only if type/index = 2 or 3, fill with default/empty value otherwise)
-        """
+        """Position of the centre of the arc of a circle of every element (meaningful only if type/index = 2 or 3, fill with default/empty value otherwise)"""
 
 class _TfCoilConductorElementsMany:
-    """Elements descibring the conductor contour
-    """
+    """Elements descibring the conductor contour"""
 
     @property
     def types(self) -> Path[npt.NDArray[np.int32]]:
-        """Type of every element: 1: line segment, its ends are given by the start and end points; index = 2: arc of a circle; index = 3: full circle
-        """
+        """Type of every element: 1: line segment, its ends are given by the start and end points; index = 2: arc of a circle; index = 3: full circle"""
     @property
     def start_points(self) -> _TfCoilNaRphiz1dStaticMany:
-        """Position of the start point of every element
-        """
+        """Position of the start point of every element"""
     @property
     def intermediate_points(self) -> _TfCoilNaRphiz1dStaticMany:
-        """Position of an intermediate point along the circle or arc of circle, for every element, providing the orientation of the element (must define with the corresponding start point an aperture angle strictly inferior to PI). In the case of a line segment (../types/index=1), fill this node with a point such that the vector intermediate_point - start_point defines the direction of the element's normal axis (see documentation of ../elements)
-        """
+        """Position of an intermediate point along the circle or arc of circle, for every element, providing the orientation of the element (must define with the corresponding start point an aperture angle strictly inferior to PI). In the case of a line segment (../types/index=1), fill this node with a point such that the vector intermediate_point - start_point defines the direction of the element's normal axis (see documentation of ../elements)"""
     @property
     def end_points(self) -> _TfCoilNaRphiz1dStaticMany:
-        """Position of the end point of every element. Meaningful only if type/index = 1 or 2, fill with default/empty value otherwise
-        """
+        """Position of the end point of every element. Meaningful only if type/index = 1 or 2, fill with default/empty value otherwise"""
     @property
     def centres(self) -> _TfCoilNaRphiz1dStaticMany:
-        """Position of the centre of the arc of a circle of every element (meaningful only if type/index = 2 or 3, fill with default/empty value otherwise)
-        """
+        """Position of the centre of the arc of a circle of every element (meaningful only if type/index = 2 or 3, fill with default/empty value otherwise)"""
 
 class _TfCoilCrossSectionItem:
-    """Coil cross-section
-    """
+    """Coil cross-section"""
 
     @property
     def geometry_type(self) -> _TfIdentifierStaticItem:
-        """Geometry type used to describe the cross section of this element. The conductor centre is given by the ../../elements description.
-        """
+        """Geometry type used to describe the cross section of this element. The conductor centre is given by the ../../elements description."""
     @property
     def width(self) -> Path[float]:
         """Full width of the rectangle or square in the normal direction, when geometry_type/index = 3 or 4. Diameter of the circle when geometry_type/index = 2. Outer diameter of the annulus in case geometry_type/index = 5
@@ -10790,8 +9904,7 @@ class _TfCoilCrossSectionItem:
         """
     @property
     def outline(self) -> _TfNormalBinormalStaticItem:
-        """Polygonal outline of the cross section in the (normal, binormal) coordinate system. Do NOT repeat the first point.
-        """
+        """Polygonal outline of the cross section in the (normal, binormal) coordinate system. Do NOT repeat the first point."""
     @property
     def area(self) -> Path[float]:
         """Area of the conductor cross-section, derived from the above geometric data
@@ -10800,13 +9913,11 @@ class _TfCoilCrossSectionItem:
         """
 
 class _TfCoilCrossSectionMany:
-    """Coil cross-section
-    """
+    """Coil cross-section"""
 
     @property
     def geometry_type(self) -> _TfIdentifierStaticMany:
-        """Geometry type used to describe the cross section of this element. The conductor centre is given by the ../../elements description.
-        """
+        """Geometry type used to describe the cross section of this element. The conductor centre is given by the ../../elements description."""
     @property
     def width(self) -> Path[npt.NDArray[np.float64]]:
         """Full width of the rectangle or square in the normal direction, when geometry_type/index = 3 or 4. Diameter of the circle when geometry_type/index = 2. Outer diameter of the annulus in case geometry_type/index = 5
@@ -10827,8 +9938,7 @@ class _TfCoilCrossSectionMany:
         """
     @property
     def outline(self) -> _TfNormalBinormalStaticMany:
-        """Polygonal outline of the cross section in the (normal, binormal) coordinate system. Do NOT repeat the first point.
-        """
+        """Polygonal outline of the cross section in the (normal, binormal) coordinate system. Do NOT repeat the first point."""
     @property
     def area(self) -> Path[npt.NDArray[np.float64]]:
         """Area of the conductor cross-section, derived from the above geometric data
@@ -10837,8 +9947,7 @@ class _TfCoilCrossSectionMany:
         """
 
 class _TfCoilNaRphiz1dStaticItem:
-    """Structure for list of R, Z, Phi positions (1D, static), with a reference to the types coordinate specific to this IDS
-    """
+    """Structure for list of R, Z, Phi positions (1D, static), with a reference to the types coordinate specific to this IDS"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -10860,8 +9969,7 @@ class _TfCoilNaRphiz1dStaticItem:
         """
 
 class _TfCoilNaRphiz1dStaticMany:
-    """Structure for list of R, Z, Phi positions (1D, static), with a reference to the types coordinate specific to this IDS
-    """
+    """Structure for list of R, Z, Phi positions (1D, static), with a reference to the types coordinate specific to this IDS"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -10883,152 +9991,117 @@ class _TfCoilNaRphiz1dStaticMany:
         """
 
 class _TfGenericGridDynamicItem:
-    """Generic grid (dynamic within a type 3 AoS)
-    """
+    """Generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _TfIdentifierDynamicAos3Item:
-        """Grid identifier
-        """
+        """Grid identifier"""
     @property
     def path(self) -> Path[str]:
-        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)
-        """
+        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)"""
     @property
     def space(self) -> _TfGenericGridDynamicSpaceArrayFromItem:
-        """Set of grid spaces
-        """
+        """Set of grid spaces"""
     @property
     def grid_subset(self) -> _TfGenericGridDynamicGridSubsetArrayFromItem:
-        """Grid subsets
-        """
+        """Grid subsets"""
 
 class _TfGenericGridDynamicMany:
-    """Generic grid (dynamic within a type 3 AoS)
-    """
+    """Generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _TfIdentifierDynamicAos3Many:
-        """Grid identifier
-        """
+        """Grid identifier"""
     @property
     def path(self) -> Path[npt.NDArray[np.str_]]:
-        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)
-        """
+        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)"""
     @property
     def space(self) -> _TfGenericGridDynamicSpaceArrayFromMany:
-        """Set of grid spaces
-        """
+        """Set of grid spaces"""
     @property
     def grid_subset(self) -> _TfGenericGridDynamicGridSubsetArrayFromMany:
-        """Grid subsets
-        """
+        """Grid subsets"""
 
 class _TfGenericGridDynamicGridSubsetItem:
-    """Generic grid grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _TfIdentifierDynamicAos3Item:
-        """Grid subset identifier
-        """
+        """Grid subset identifier"""
     @property
     def dimension(self) -> Path[int]:
-        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def element(self) -> _TfGenericGridDynamicGridSubsetElementArrayFromItem:
-        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces
-        """
+        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces"""
     @property
     def base(self) -> _TfGenericGridDynamicGridSubsetMetricArrayFromItem:
-        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid.
-        """
+        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid."""
     @property
     def metric(self) -> _TfGenericGridDynamicGridSubsetMetricItem:
-        """Metric of the canonical frame onto Cartesian coordinates
-        """
+        """Metric of the canonical frame onto Cartesian coordinates"""
 
 class _TfGenericGridDynamicGridSubsetMany:
-    """Generic grid grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _TfIdentifierDynamicAos3Many:
-        """Grid subset identifier
-        """
+        """Grid subset identifier"""
     @property
     def dimension(self) -> Path[npt.NDArray[np.int32]]:
-        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def element(self) -> _TfGenericGridDynamicGridSubsetElementArrayFromMany:
-        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces
-        """
+        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces"""
     @property
     def base(self) -> _TfGenericGridDynamicGridSubsetMetricArrayFromMany:
-        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid.
-        """
+        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid."""
     @property
     def metric(self) -> _TfGenericGridDynamicGridSubsetMetricMany:
-        """Metric of the canonical frame onto Cartesian coordinates
-        """
+        """Metric of the canonical frame onto Cartesian coordinates"""
 
 class _TfGenericGridDynamicGridSubsetElementItem:
-    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _TfGenericGridDynamicGridSubsetElementObjectArrayFromItem:
-        """Set of objects defining the element
-        """
+        """Set of objects defining the element"""
 
 class _TfGenericGridDynamicGridSubsetElementMany:
-    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _TfGenericGridDynamicGridSubsetElementObjectArrayFromMany:
-        """Set of objects defining the element
-        """
+        """Set of objects defining the element"""
 
 class _TfGenericGridDynamicGridSubsetElementObjectItem:
-    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def space(self) -> Path[int]:
-        """Index of the space from which that object is taken
-        """
+        """Index of the space from which that object is taken"""
     @property
     def dimension(self) -> Path[int]:
-        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def index(self) -> Path[int]:
-        """Object index
-        """
+        """Object index"""
 
 class _TfGenericGridDynamicGridSubsetElementObjectMany:
-    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def space(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the space from which that object is taken
-        """
+        """Index of the space from which that object is taken"""
     @property
     def dimension(self) -> Path[npt.NDArray[np.int32]]:
-        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Object index
-        """
+        """Object index"""
 
 class _TfGenericGridDynamicGridSubsetMetricItem:
-    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)
-    """
+    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)"""
 
     @property
     def jacobian(self) -> Path[npt.NDArray[np.float64]]:
@@ -11050,8 +10123,7 @@ class _TfGenericGridDynamicGridSubsetMetricItem:
         """
 
 class _TfGenericGridDynamicGridSubsetMetricMany:
-    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)
-    """
+    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)"""
 
     @property
     def jacobian(self) -> Path[npt.NDArray[np.float64]]:
@@ -11073,81 +10145,63 @@ class _TfGenericGridDynamicGridSubsetMetricMany:
         """
 
 class _TfGenericGridDynamicSpaceItem:
-    """Generic grid space (dynamic within a type 3 AoS)
-    """
+    """Generic grid space (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _TfIdentifierDynamicAos3Item:
-        """Space identifier
-        """
+        """Space identifier"""
     @property
     def geometry_type(self) -> _TfIdentifierDynamicAos3Item:
-        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)
-        """
+        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)"""
     @property
     def coordinates_type(self) -> _TfIdentifierDynamicAos3ArrayFromItem:
-        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space.
-        """
+        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space."""
     @property
     def objects_per_dimension(self) -> _TfGenericGridDynamicSpaceDimensionArrayFromItem:
-        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described.
-        """
+        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described."""
 
 class _TfGenericGridDynamicSpaceMany:
-    """Generic grid space (dynamic within a type 3 AoS)
-    """
+    """Generic grid space (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _TfIdentifierDynamicAos3Many:
-        """Space identifier
-        """
+        """Space identifier"""
     @property
     def geometry_type(self) -> _TfIdentifierDynamicAos3Many:
-        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)
-        """
+        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)"""
     @property
     def coordinates_type(self) -> _TfIdentifierDynamicAos3ArrayFromMany:
-        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space.
-        """
+        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space."""
     @property
     def objects_per_dimension(self) -> _TfGenericGridDynamicSpaceDimensionArrayFromMany:
-        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described.
-        """
+        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described."""
 
 class _TfGenericGridDynamicSpaceDimensionItem:
-    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _TfGenericGridDynamicSpaceDimensionObjectArrayFromItem:
-        """Set of objects for a given dimension
-        """
+        """Set of objects for a given dimension"""
     @property
     def geometry_content(self) -> _TfIdentifierDynamicAos3Item:
-        """Content of the ../object/geometry node for this dimension
-        """
+        """Content of the ../object/geometry node for this dimension"""
 
 class _TfGenericGridDynamicSpaceDimensionMany:
-    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _TfGenericGridDynamicSpaceDimensionObjectArrayFromMany:
-        """Set of objects for a given dimension
-        """
+        """Set of objects for a given dimension"""
     @property
     def geometry_content(self) -> _TfIdentifierDynamicAos3Many:
-        """Content of the ../object/geometry node for this dimension
-        """
+        """Content of the ../object/geometry node for this dimension"""
 
 class _TfGenericGridDynamicSpaceDimensionObjectItem:
-    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)"""
 
     @property
     def boundary(self) -> _TfGenericGridDynamicSpaceDimensionObjectBoundaryArrayFromItem:
-        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object
-        """
+        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object"""
     @property
     def geometry(self) -> Path[npt.NDArray[np.float64]]:
         """Geometry data associated with the object, its detailed content is defined by ../../geometry_content. Its dimension depends on the type of object, geometry and coordinate considered.
@@ -11156,8 +10210,7 @@ class _TfGenericGridDynamicSpaceDimensionObjectItem:
         """
     @property
     def nodes(self) -> Path[npt.NDArray[np.int32]]:
-        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)
-        """
+        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)"""
     @property
     def measure(self) -> Path[float]:
         """Measure of the space object, i.e. physical size (length for 1d, area for 2d, volume for 3d objects,...)
@@ -11172,13 +10225,11 @@ class _TfGenericGridDynamicSpaceDimensionObjectItem:
         """
 
 class _TfGenericGridDynamicSpaceDimensionObjectMany:
-    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)"""
 
     @property
     def boundary(self) -> _TfGenericGridDynamicSpaceDimensionObjectBoundaryArrayFromMany:
-        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object
-        """
+        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object"""
     @property
     def geometry(self) -> Path[npt.NDArray[np.float64]]:
         """Geometry data associated with the object, its detailed content is defined by ../../geometry_content. Its dimension depends on the type of object, geometry and coordinate considered.
@@ -11187,8 +10238,7 @@ class _TfGenericGridDynamicSpaceDimensionObjectMany:
         """
     @property
     def nodes(self) -> Path[npt.NDArray[np.int32]]:
-        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)
-        """
+        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)"""
     @property
     def measure(self) -> Path[npt.NDArray[np.float64]]:
         """Measure of the space object, i.e. physical size (length for 1d, area for 2d, volume for 3d objects,...)
@@ -11203,43 +10253,34 @@ class _TfGenericGridDynamicSpaceDimensionObjectMany:
         """
 
 class _TfGenericGridDynamicSpaceDimensionObjectBoundaryItem:
-    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)
-    """
+    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)"""
 
     @property
     def index(self) -> Path[int]:
-        """Index of this (n-1)-dimensional boundary object
-        """
+        """Index of this (n-1)-dimensional boundary object"""
     @property
     def neighbours(self) -> Path[npt.NDArray[np.int32]]:
-        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary
-        """
+        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary"""
 
 class _TfGenericGridDynamicSpaceDimensionObjectBoundaryMany:
-    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)
-    """
+    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)"""
 
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of this (n-1)-dimensional boundary object
-        """
+        """Index of this (n-1)-dimensional boundary object"""
     @property
     def neighbours(self) -> Path[npt.NDArray[np.int32]]:
-        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary
-        """
+        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary"""
 
 class _TfGenericGridScalarItem:
-    """Scalar real values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Scalar real values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """One scalar value is provided per element in the grid subset.
@@ -11254,17 +10295,14 @@ class _TfGenericGridScalarItem:
         """
 
 class _TfGenericGridScalarMany:
-    """Scalar real values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Scalar real values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """One scalar value is provided per element in the grid subset.
@@ -11279,134 +10317,103 @@ class _TfGenericGridScalarMany:
         """
 
 class _TfIdentifierDynamicAos3Item:
-    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _TfIdentifierDynamicAos3Many:
-    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _TfIdentifierStaticItem:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _TfIdentifierStaticMany:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _TfLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _TfLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _TfNormalBinormalStaticItem:
-    """Structure for list of normal, binormal positions (1D, static)
-    """
+    """Structure for list of normal, binormal positions (1D, static)"""
 
     @property
     def normal(self) -> Path[npt.NDArray[np.float64]]:
@@ -11422,8 +10429,7 @@ class _TfNormalBinormalStaticItem:
         """
 
 class _TfNormalBinormalStaticMany:
-    """Structure for list of normal, binormal positions (1D, static)
-    """
+    """Structure for list of normal, binormal positions (1D, static)"""
 
     @property
     def normal(self) -> Path[npt.NDArray[np.float64]]:
@@ -11439,8 +10445,7 @@ class _TfNormalBinormalStaticMany:
         """
 
 class _TfSignalFlt1dItem:
-    """Signal (FLT_1D) with its time base
-    """
+    """Signal (FLT_1D) with its time base"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -11456,8 +10461,7 @@ class _TfSignalFlt1dItem:
         """
 
 class _TfSignalFlt1dMany:
-    """Signal (FLT_1D) with its time base
-    """
+    """Signal (FLT_1D) with its time base"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -11473,13 +10477,11 @@ class _TfSignalFlt1dMany:
         """
 
 class _TfGgdItem:
-    """Toroidal field map represented on ggd
-    """
+    """Toroidal field map represented on ggd"""
 
     @property
     def grid(self) -> _TfGenericGridDynamicItem:
-        """Grid description
-        """
+        """Grid description"""
     @property
     def b_field_r(self) -> _TfGenericGridScalarArrayFromItem:
         """R component of the vacuum magnetic field, given on various grid subsets
@@ -11524,13 +10526,11 @@ class _TfGgdItem:
         """
 
 class _TfGgdMany:
-    """Toroidal field map represented on ggd
-    """
+    """Toroidal field map represented on ggd"""
 
     @property
     def grid(self) -> _TfGenericGridDynamicMany:
-        """Grid description
-        """
+        """Grid description"""
     @property
     def b_field_r(self) -> _TfGenericGridScalarArrayFromMany:
         """R component of the vacuum magnetic field, given on various grid subsets
@@ -11580,14 +10580,14 @@ class _TfGgdMany:
 
 class _TfCoilArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _TfCoilItem: ...
+    def __getitem__(self, index: int | str) -> _TfCoilItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _TfCoilMany: ...
 
 class _TfCoilArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _TfCoilMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _TfCoilMany: ...
 
 class _TfCoilConductorArrayFromItem:
     @overload
@@ -11712,25 +10712,25 @@ class _TfGenericGridScalarArrayFromMany:
 
 class _TfIdentifierDynamicAos3ArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _TfIdentifierDynamicAos3Item: ...
+    def __getitem__(self, index: int | str) -> _TfIdentifierDynamicAos3Item: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _TfIdentifierDynamicAos3Many: ...
 
 class _TfIdentifierDynamicAos3ArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _TfIdentifierDynamicAos3Many: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _TfIdentifierDynamicAos3Many: ...
 
 class _TfLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _TfLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _TfLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _TfLibraryMany: ...
 
 class _TfLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _TfLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _TfLibraryMany: ...
 
 class _TfGgdArrayFromItem:
     @overload
@@ -11748,8 +10748,7 @@ class _TfGgdArrayFromMany:
 # --------------------------------------------------------------------------
 
 class _TfPaths:
-    """Toroidal field coils
-    """
+    """Toroidal field coils"""
 
     @property
     def r0(self) -> Path[float]:
@@ -11759,20 +10758,16 @@ class _TfPaths:
         """
     @property
     def is_periodic(self) -> Path[int]:
-        """Flag indicating whether coils are described one by one in the coil() structure (flag=0) or whether the coil structure represents only coils having different characteristics (flag = 1, n_coils must be filled in that case). In the latter case, the coil() sequence is repeated periodically around the torus.
-        """
+        """Flag indicating whether coils are described one by one in the coil() structure (flag=0) or whether the coil structure represents only coils having different characteristics (flag = 1, n_coils must be filled in that case). In the latter case, the coil() sequence is repeated periodically around the torus."""
     @property
     def coils_n(self) -> Path[int]:
-        """Number of coils around the torus, in case is_periodic = 1
-        """
+        """Number of coils around the torus, in case is_periodic = 1"""
     @property
     def coil(self) -> _TfCoilArrayFromItem:
-        """Set of coils around the tokamak
-        """
+        """Set of coils around the tokamak"""
     @property
     def field_map(self) -> _TfGgdArrayFromItem:
-        """Map of the vacuum field at various time slices, represented using the generic grid description
-        """
+        """Map of the vacuum field at various time slices, represented using the generic grid description"""
     @property
     def b_field_phi_vacuum_r(self) -> _TfSignalFlt1dItem:
         """Vacuum magnetic field times major radius within the cage of toroidal field coils. Positive sign means counter-clockwise when viewed from above.
@@ -11802,11 +10797,11 @@ class Wall:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -11820,99 +10815,76 @@ class Wall:
 # ==========================================================================
 
 class _WallCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _WallLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _WallCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _WallLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _WallGenericGridAos3RootItem:
-    """Generic grid (being itself the root of a type 3 AoS)
-    """
+    """Generic grid (being itself the root of a type 3 AoS)"""
 
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Item:
-        """Grid identifier
-        """
+        """Grid identifier"""
     @property
     def path(self) -> Path[str]:
-        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)
-        """
+        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)"""
     @property
     def space(self) -> _WallGenericGridDynamicSpaceArrayFromItem:
-        """Set of grid spaces
-        """
+        """Set of grid spaces"""
     @property
     def grid_subset(self) -> _WallGenericGridDynamicGridSubsetArrayFromItem:
-        """Grid subsets
-        """
+        """Grid subsets"""
     @property
     def time(self) -> Path[float]:
         """Time
@@ -11921,25 +10893,20 @@ class _WallGenericGridAos3RootItem:
         """
 
 class _WallGenericGridAos3RootMany:
-    """Generic grid (being itself the root of a type 3 AoS)
-    """
+    """Generic grid (being itself the root of a type 3 AoS)"""
 
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Many:
-        """Grid identifier
-        """
+        """Grid identifier"""
     @property
     def path(self) -> Path[npt.NDArray[np.str_]]:
-        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)
-        """
+        """Path of the grid, including the IDS name, in case of implicit reference to a grid_ggd node described in another IDS. To be filled only if the grid is not described explicitly in this grid_ggd structure. Example syntax: #wall:2/description_ggd(1)/grid_ggd, means that the grid is located in the wall IDS, occurrence 2, with relative path description_ggd(1)/grid_ggd, using Fortran index convention (here : first index of the array)"""
     @property
     def space(self) -> _WallGenericGridDynamicSpaceArrayFromMany:
-        """Set of grid spaces
-        """
+        """Set of grid spaces"""
     @property
     def grid_subset(self) -> _WallGenericGridDynamicGridSubsetArrayFromMany:
-        """Grid subsets
-        """
+        """Grid subsets"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -11948,110 +10915,85 @@ class _WallGenericGridAos3RootMany:
         """
 
 class _WallGenericGridDynamicGridSubsetItem:
-    """Generic grid grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Item:
-        """Grid subset identifier
-        """
+        """Grid subset identifier"""
     @property
     def dimension(self) -> Path[int]:
-        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def element(self) -> _WallGenericGridDynamicGridSubsetElementArrayFromItem:
-        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces
-        """
+        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces"""
     @property
     def base(self) -> _WallGenericGridDynamicGridSubsetMetricArrayFromItem:
-        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid.
-        """
+        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid."""
     @property
     def metric(self) -> _WallGenericGridDynamicGridSubsetMetricItem:
-        """Metric of the canonical frame onto Cartesian coordinates
-        """
+        """Metric of the canonical frame onto Cartesian coordinates"""
 
 class _WallGenericGridDynamicGridSubsetMany:
-    """Generic grid grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Many:
-        """Grid subset identifier
-        """
+        """Grid subset identifier"""
     @property
     def dimension(self) -> Path[npt.NDArray[np.int32]]:
-        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Space dimension of the grid subset elements, using the convention 1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def element(self) -> _WallGenericGridDynamicGridSubsetElementArrayFromMany:
-        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces
-        """
+        """Set of elements defining the grid subset. An element is defined by a combination of objects from potentially all spaces"""
     @property
     def base(self) -> _WallGenericGridDynamicGridSubsetMetricArrayFromMany:
-        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid.
-        """
+        """Set of bases for the grid subset. For each base, the structure describes the projection of the base vectors on the canonical frame of the grid."""
     @property
     def metric(self) -> _WallGenericGridDynamicGridSubsetMetricMany:
-        """Metric of the canonical frame onto Cartesian coordinates
-        """
+        """Metric of the canonical frame onto Cartesian coordinates"""
 
 class _WallGenericGridDynamicGridSubsetElementItem:
-    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _WallGenericGridDynamicGridSubsetElementObjectArrayFromItem:
-        """Set of objects defining the element
-        """
+        """Set of objects defining the element"""
 
 class _WallGenericGridDynamicGridSubsetElementMany:
-    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _WallGenericGridDynamicGridSubsetElementObjectArrayFromMany:
-        """Set of objects defining the element
-        """
+        """Set of objects defining the element"""
 
 class _WallGenericGridDynamicGridSubsetElementObjectItem:
-    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def space(self) -> Path[int]:
-        """Index of the space from which that object is taken
-        """
+        """Index of the space from which that object is taken"""
     @property
     def dimension(self) -> Path[int]:
-        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def index(self) -> Path[int]:
-        """Object index
-        """
+        """Object index"""
 
 class _WallGenericGridDynamicGridSubsetElementObjectMany:
-    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)
-    """
+    """Generic grid, object part of an element part of a grid_subset (dynamic within a type 3 AoS)"""
 
     @property
     def space(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the space from which that object is taken
-        """
+        """Index of the space from which that object is taken"""
     @property
     def dimension(self) -> Path[npt.NDArray[np.int32]]:
-        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes
-        """
+        """Dimension of the object - using the convention  1=nodes, 2=edges, 3=faces, 4=cells/volumes"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Object index
-        """
+        """Object index"""
 
 class _WallGenericGridDynamicGridSubsetMetricItem:
-    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)
-    """
+    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)"""
 
     @property
     def jacobian(self) -> Path[npt.NDArray[np.float64]]:
@@ -12073,8 +11015,7 @@ class _WallGenericGridDynamicGridSubsetMetricItem:
         """
 
 class _WallGenericGridDynamicGridSubsetMetricMany:
-    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)
-    """
+    """Generic grid, metric description for a given grid_subset and base (dynamic within a type 3 AoS)"""
 
     @property
     def jacobian(self) -> Path[npt.NDArray[np.float64]]:
@@ -12096,81 +11037,63 @@ class _WallGenericGridDynamicGridSubsetMetricMany:
         """
 
 class _WallGenericGridDynamicSpaceItem:
-    """Generic grid space (dynamic within a type 3 AoS)
-    """
+    """Generic grid space (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Item:
-        """Space identifier
-        """
+        """Space identifier"""
     @property
     def geometry_type(self) -> _WallIdentifierDynamicAos3Item:
-        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)
-        """
+        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)"""
     @property
     def coordinates_type(self) -> _WallIdentifierDynamicAos3ArrayFromItem:
-        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space.
-        """
+        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space."""
     @property
     def objects_per_dimension(self) -> _WallGenericGridDynamicSpaceDimensionArrayFromItem:
-        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described.
-        """
+        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described."""
 
 class _WallGenericGridDynamicSpaceMany:
-    """Generic grid space (dynamic within a type 3 AoS)
-    """
+    """Generic grid space (dynamic within a type 3 AoS)"""
 
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Many:
-        """Space identifier
-        """
+        """Space identifier"""
     @property
     def geometry_type(self) -> _WallIdentifierDynamicAos3Many:
-        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)
-        """
+        """Type of space geometry (0: standard, 1:Fourier, >1: Fourier with periodicity)"""
     @property
     def coordinates_type(self) -> _WallIdentifierDynamicAos3ArrayFromMany:
-        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space.
-        """
+        """Type of coordinates describing the physical space, for every coordinate of the space. The size of this node therefore defines the dimension of the space."""
     @property
     def objects_per_dimension(self) -> _WallGenericGridDynamicSpaceDimensionArrayFromMany:
-        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described.
-        """
+        """Definition of the space objects for every dimension (from one to the dimension of the highest-dimensional objects). The index correspond to 1=nodes, 2=edges, 3=faces, 4=cells/volumes, .... For every index, a collection of objects of that dimension is described."""
 
 class _WallGenericGridDynamicSpaceDimensionItem:
-    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _WallGenericGridDynamicSpaceDimensionObjectArrayFromItem:
-        """Set of objects for a given dimension
-        """
+        """Set of objects for a given dimension"""
     @property
     def geometry_content(self) -> _WallIdentifierDynamicAos3Item:
-        """Content of the ../object/geometry node for this dimension
-        """
+        """Content of the ../object/geometry node for this dimension"""
 
 class _WallGenericGridDynamicSpaceDimensionMany:
-    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of dimensions within a space (dynamic within a type 3 AoS)"""
 
     @property
     def object(self) -> _WallGenericGridDynamicSpaceDimensionObjectArrayFromMany:
-        """Set of objects for a given dimension
-        """
+        """Set of objects for a given dimension"""
     @property
     def geometry_content(self) -> _WallIdentifierDynamicAos3Many:
-        """Content of the ../object/geometry node for this dimension
-        """
+        """Content of the ../object/geometry node for this dimension"""
 
 class _WallGenericGridDynamicSpaceDimensionObjectItem:
-    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)"""
 
     @property
     def boundary(self) -> _WallGenericGridDynamicSpaceDimensionObjectBoundaryArrayFromItem:
-        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object
-        """
+        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object"""
     @property
     def geometry(self) -> Path[npt.NDArray[np.float64]]:
         """Geometry data associated with the object, its detailed content is defined by ../../geometry_content. Its dimension depends on the type of object, geometry and coordinate considered.
@@ -12179,8 +11102,7 @@ class _WallGenericGridDynamicSpaceDimensionObjectItem:
         """
     @property
     def nodes(self) -> Path[npt.NDArray[np.int32]]:
-        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)
-        """
+        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)"""
     @property
     def measure(self) -> Path[float]:
         """Measure of the space object, i.e. physical size (length for 1d, area for 2d, volume for 3d objects,...)
@@ -12195,13 +11117,11 @@ class _WallGenericGridDynamicSpaceDimensionObjectItem:
         """
 
 class _WallGenericGridDynamicSpaceDimensionObjectMany:
-    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)
-    """
+    """Generic grid, list of objects of a given dimension within a space (dynamic within a type 3 AoS)"""
 
     @property
     def boundary(self) -> _WallGenericGridDynamicSpaceDimensionObjectBoundaryArrayFromMany:
-        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object
-        """
+        """Set of  (n-1)-dimensional objects defining the boundary of this n-dimensional object"""
     @property
     def geometry(self) -> Path[npt.NDArray[np.float64]]:
         """Geometry data associated with the object, its detailed content is defined by ../../geometry_content. Its dimension depends on the type of object, geometry and coordinate considered.
@@ -12210,8 +11130,7 @@ class _WallGenericGridDynamicSpaceDimensionObjectMany:
         """
     @property
     def nodes(self) -> Path[npt.NDArray[np.int32]]:
-        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)
-        """
+        """List of nodes forming this object (indices to objects_per_dimension(1)%object(:) in Fortran notation)"""
     @property
     def measure(self) -> Path[npt.NDArray[np.float64]]:
         """Measure of the space object, i.e. physical size (length for 1d, area for 2d, volume for 3d objects,...)
@@ -12226,111 +11145,86 @@ class _WallGenericGridDynamicSpaceDimensionObjectMany:
         """
 
 class _WallGenericGridDynamicSpaceDimensionObjectBoundaryItem:
-    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)
-    """
+    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)"""
 
     @property
     def index(self) -> Path[int]:
-        """Index of this (n-1)-dimensional boundary object
-        """
+        """Index of this (n-1)-dimensional boundary object"""
     @property
     def neighbours(self) -> Path[npt.NDArray[np.int32]]:
-        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary
-        """
+        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary"""
 
 class _WallGenericGridDynamicSpaceDimensionObjectBoundaryMany:
-    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)
-    """
+    """Generic grid, description of an object boundary and its neighbours (dynamic within a type 3 AoS)"""
 
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of this (n-1)-dimensional boundary object
-        """
+        """Index of this (n-1)-dimensional boundary object"""
     @property
     def neighbours(self) -> Path[npt.NDArray[np.int32]]:
-        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary
-        """
+        """List of indices of the n-dimensional objects adjacent to the given n-dimensional object. An object can possibly have multiple neighbours on a boundary"""
 
 class _WallGenericGridIdentifierItem:
-    """Identifier values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Identifier values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def identifiers(self) -> _WallIdentifierDynamicAos31dItem:
-        """Identifier values, one value is provided per element in the grid subset. If the size of the child arrays is 1, their value applies to all elements of the subset.
-        """
+        """Identifier values, one value is provided per element in the grid subset. If the size of the child arrays is 1, their value applies to all elements of the subset."""
 
 class _WallGenericGridIdentifierMany:
-    """Identifier values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Identifier values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def identifiers(self) -> _WallIdentifierDynamicAos31dMany:
-        """Identifier values, one value is provided per element in the grid subset. If the size of the child arrays is 1, their value applies to all elements of the subset.
-        """
+        """Identifier values, one value is provided per element in the grid subset. If the size of the child arrays is 1, their value applies to all elements of the subset."""
 
 class _WallGenericGridIdentifierSingleItem:
-    """Identifier value (single value per subset) on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Identifier value (single value per subset) on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Item:
-        """Identifier value for the grid subset
-        """
+        """Identifier value for the grid subset"""
 
 class _WallGenericGridIdentifierSingleMany:
-    """Identifier value (single value per subset) on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Identifier value (single value per subset) on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def identifier(self) -> _WallIdentifierDynamicAos3Many:
-        """Identifier value for the grid subset
-        """
+        """Identifier value for the grid subset"""
 
 class _WallGenericGridScalarItem:
-    """Scalar real values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Scalar real values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """One scalar value is provided per element in the grid subset.
@@ -12345,17 +11239,14 @@ class _WallGenericGridScalarItem:
         """
 
 class _WallGenericGridScalarMany:
-    """Scalar real values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Scalar real values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """One scalar value is provided per element in the grid subset.
@@ -12370,17 +11261,14 @@ class _WallGenericGridScalarMany:
         """
 
 class _WallGenericGridVectorItem:
-    """Vector values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Vector values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """List of vector components, one list per element in the grid subset. First dimension: element index. Second dimension: vector component index.
@@ -12395,17 +11283,14 @@ class _WallGenericGridVectorItem:
         """
 
 class _WallGenericGridVectorMany:
-    """Vector values on a generic grid (dynamic within a type 3 AoS)
-    """
+    """Vector values on a generic grid (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def values(self) -> Path[npt.NDArray[np.float64]]:
         """List of vector components, one list per element in the grid subset. First dimension: element index. Second dimension: vector component index.
@@ -12420,17 +11305,14 @@ class _WallGenericGridVectorMany:
         """
 
 class _WallGenericGridVectorComponentsRphizItem:
-    """Vector components in predefined directions on a generic grid, R, Z and toroidal directions only (dynamic within a type 3 AoS)
-    """
+    """Vector components in predefined directions on a generic grid, R, Z and toroidal directions only (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[int]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[int]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Component along the major radius axis, one scalar value is provided per element in the grid subset.
@@ -12469,17 +11351,14 @@ class _WallGenericGridVectorComponentsRphizItem:
         """
 
 class _WallGenericGridVectorComponentsRphizMany:
-    """Vector components in predefined directions on a generic grid, R, Z and toroidal directions only (dynamic within a type 3 AoS)
-    """
+    """Vector components in predefined directions on a generic grid, R, Z and toroidal directions only (dynamic within a type 3 AoS)"""
 
     @property
     def grid_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid used to represent this quantity
-        """
+        """Index of the grid used to represent this quantity"""
     @property
     def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index
-        """
+        """Index of the grid subset the data is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
         """Component along the major radius axis, one scalar value is provided per element in the grid subset.
@@ -12518,168 +11397,129 @@ class _WallGenericGridVectorComponentsRphizMany:
         """
 
 class _WallIdentifierDynamicAos3Item:
-    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _WallIdentifierDynamicAos3Many:
-    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _WallIdentifierDynamicAos31dItem:
-    """Standard type for identifiers (1D arrays for each node), dynamic within type 3 array of structures (index on time). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (1D arrays for each node), dynamic within type 3 array of structures (index on time). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def names(self) -> Path[list[str]]:
-        """Short string identifiers
-        """
+        """Short string identifiers"""
     @property
     def indices(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifiers (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifiers (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def descriptions(self) -> Path[list[str]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _WallIdentifierDynamicAos31dMany:
-    """Standard type for identifiers (1D arrays for each node), dynamic within type 3 array of structures (index on time). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (1D arrays for each node), dynamic within type 3 array of structures (index on time). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def names(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifiers
-        """
+        """Short string identifiers"""
     @property
     def indices(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifiers (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifiers (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def descriptions(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _WallIdentifierStaticItem:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _WallIdentifierStaticMany:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _WallLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _WallLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _WallPlasmaCompositionNeutralElementItem:
-    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)
-    """
+    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)"""
 
     @property
     def a(self) -> Path[float]:
@@ -12695,12 +11535,10 @@ class _WallPlasmaCompositionNeutralElementItem:
         """
     @property
     def atoms_n(self) -> Path[int]:
-        """Number of atoms of this element in the molecule
-        """
+        """Number of atoms of this element in the molecule"""
 
 class _WallPlasmaCompositionNeutralElementMany:
-    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)
-    """
+    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)"""
 
     @property
     def a(self) -> Path[npt.NDArray[np.float64]]:
@@ -12716,12 +11554,10 @@ class _WallPlasmaCompositionNeutralElementMany:
         """
     @property
     def atoms_n(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of atoms of this element in the molecule
-        """
+        """Number of atoms of this element in the molecule"""
 
 class _WallPlasmaCompositionNeutralElementConstantItem:
-    """Element entering in the composition of the neutral atom or molecule (constant)
-    """
+    """Element entering in the composition of the neutral atom or molecule (constant)"""
 
     @property
     def a(self) -> Path[float]:
@@ -12737,12 +11573,10 @@ class _WallPlasmaCompositionNeutralElementConstantItem:
         """
     @property
     def atoms_n(self) -> Path[int]:
-        """Number of atoms of this element in the molecule
-        """
+        """Number of atoms of this element in the molecule"""
 
 class _WallPlasmaCompositionNeutralElementConstantMany:
-    """Element entering in the composition of the neutral atom or molecule (constant)
-    """
+    """Element entering in the composition of the neutral atom or molecule (constant)"""
 
     @property
     def a(self) -> Path[npt.NDArray[np.float64]]:
@@ -12758,12 +11592,10 @@ class _WallPlasmaCompositionNeutralElementConstantMany:
         """
     @property
     def atoms_n(self) -> Path[npt.NDArray[np.int32]]:
-        """Number of atoms of this element in the molecule
-        """
+        """Number of atoms of this element in the molecule"""
 
 class _WallRz1dDynamicAosTimeItem:
-    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time), with time as sibling)
-    """
+    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time), with time as sibling)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -12785,8 +11617,7 @@ class _WallRz1dDynamicAosTimeItem:
         """
 
 class _WallRz1dDynamicAosTimeMany:
-    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time), with time as sibling)
-    """
+    """Structure for list of R, Z positions (1D list of Npoints, dynamic within a type 3 array of structures (index on time), with time as sibling)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -12808,8 +11639,7 @@ class _WallRz1dDynamicAosTimeMany:
         """
 
 class _WallRz1dStaticItem:
-    """Structure for list of R, Z positions (1D, constant)
-    """
+    """Structure for list of R, Z positions (1D, constant)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -12825,8 +11655,7 @@ class _WallRz1dStaticItem:
         """
 
 class _WallRz1dStaticMany:
-    """Structure for list of R, Z positions (1D, constant)
-    """
+    """Structure for list of R, Z positions (1D, constant)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -12842,8 +11671,7 @@ class _WallRz1dStaticMany:
         """
 
 class _WallSignalFlt1dItem:
-    """Signal (FLT_1D) with its time base
-    """
+    """Signal (FLT_1D) with its time base"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -12859,8 +11687,7 @@ class _WallSignalFlt1dItem:
         """
 
 class _WallSignalFlt1dMany:
-    """Signal (FLT_1D) with its time base
-    """
+    """Signal (FLT_1D) with its time base"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -12876,13 +11703,11 @@ class _WallSignalFlt1dMany:
         """
 
 class _WallTemperatureReferenceItem:
-    """Structure describing the reference temperature for which static data are given
-    """
+    """Structure describing the reference temperature for which static data are given"""
 
     @property
     def description(self) -> Path[str]:
-        """Description of how the reference temperature is defined : for which object, at which location, ...
-        """
+        """Description of how the reference temperature is defined : for which object, at which location, ..."""
     @property
     def data(self) -> Path[float]:
         """Reference temperature
@@ -12891,13 +11716,11 @@ class _WallTemperatureReferenceItem:
         """
 
 class _WallTemperatureReferenceMany:
-    """Structure describing the reference temperature for which static data are given
-    """
+    """Structure describing the reference temperature for which static data are given"""
 
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description of how the reference temperature is defined : for which object, at which location, ...
-        """
+        """Description of how the reference temperature is defined : for which object, at which location, ..."""
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
         """Reference temperature
@@ -12906,47 +11729,37 @@ class _WallTemperatureReferenceMany:
         """
 
 class _WallVessel2dItem:
-    """2D vessel description
-    """
+    """2D vessel description"""
 
     @property
     def type(self) -> _WallIdentifierStaticItem:
-        """Type of the description. index = 0 for the official single/multiple annular representation and 1 for the official block element representation for each unit. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index=2
-        """
+        """Type of the description. index = 0 for the official single/multiple annular representation and 1 for the official block element representation for each unit. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index=2"""
     @property
     def unit(self) -> _WallVessel2dUnitArrayFromItem:
-        """Set of units
-        """
+        """Set of units"""
 
 class _WallVessel2dMany:
-    """2D vessel description
-    """
+    """2D vessel description"""
 
     @property
     def type(self) -> _WallIdentifierStaticMany:
-        """Type of the description. index = 0 for the official single/multiple annular representation and 1 for the official block element representation for each unit. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index=2
-        """
+        """Type of the description. index = 0 for the official single/multiple annular representation and 1 for the official block element representation for each unit. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index=2"""
     @property
     def unit(self) -> _WallVessel2dUnitArrayFromMany:
-        """Set of units
-        """
+        """Set of units"""
 
 class _WallVessel2dAnnularItem:
-    """2D vessel annular description
-    """
+    """2D vessel annular description"""
 
     @property
     def outline_inner(self) -> _WallRz1dStaticItem:
-        """Inner vessel outline. Repeat the first point in case of a closed contour
-        """
+        """Inner vessel outline. Repeat the first point in case of a closed contour"""
     @property
     def outline_outer(self) -> _WallRz1dStaticItem:
-        """Outer vessel outline. Repeat the first point in case of a closed contour
-        """
+        """Outer vessel outline. Repeat the first point in case of a closed contour"""
     @property
     def centreline(self) -> _WallRz1dStaticItem:
-        """Centreline, i.e. middle of the vessel layer as a series of point. Repeat the first point in case of a closed contour
-        """
+        """Centreline, i.e. middle of the vessel layer as a series of point. Repeat the first point in case of a closed contour"""
     @property
     def thickness(self) -> Path[npt.NDArray[np.float64]]:
         """Thickness of the vessel layer  in the perpendicular direction to the centreline. Thickness(i) is the thickness of the layer between centreline/r(i),z(i) and centreline/r(i+1),z(i+1), so its size is equal to the length of centreline/r-1 if the thickness is varying. If the thickness is constant for all points, allocate this node to size 1 to store a single value.
@@ -12961,21 +11774,17 @@ class _WallVessel2dAnnularItem:
         """
 
 class _WallVessel2dAnnularMany:
-    """2D vessel annular description
-    """
+    """2D vessel annular description"""
 
     @property
     def outline_inner(self) -> _WallRz1dStaticMany:
-        """Inner vessel outline. Repeat the first point in case of a closed contour
-        """
+        """Inner vessel outline. Repeat the first point in case of a closed contour"""
     @property
     def outline_outer(self) -> _WallRz1dStaticMany:
-        """Outer vessel outline. Repeat the first point in case of a closed contour
-        """
+        """Outer vessel outline. Repeat the first point in case of a closed contour"""
     @property
     def centreline(self) -> _WallRz1dStaticMany:
-        """Centreline, i.e. middle of the vessel layer as a series of point. Repeat the first point in case of a closed contour
-        """
+        """Centreline, i.e. middle of the vessel layer as a series of point. Repeat the first point in case of a closed contour"""
     @property
     def thickness(self) -> Path[npt.NDArray[np.float64]]:
         """Thickness of the vessel layer  in the perpendicular direction to the centreline. Thickness(i) is the thickness of the layer between centreline/r(i),z(i) and centreline/r(i+1),z(i+1), so its size is equal to the length of centreline/r-1 if the thickness is varying. If the thickness is constant for all points, allocate this node to size 1 to store a single value.
@@ -12990,17 +11799,14 @@ class _WallVessel2dAnnularMany:
         """
 
 class _WallVessel2dElementItem:
-    """2D vessel block element description
-    """
+    """2D vessel block element description"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of the block element
-        """
+        """Name of the block element"""
     @property
     def outline(self) -> _WallRz1dStaticItem:
-        """Outline of the block element. Repeat the first point in case of a closed contour
-        """
+        """Outline of the block element. Repeat the first point in case of a closed contour"""
     @property
     def midplane_thickness(self) -> Path[float]:
         """Thickness of this element evaluated at the midplane (whenever relevant)
@@ -13021,17 +11827,14 @@ class _WallVessel2dElementItem:
         """
 
 class _WallVessel2dElementMany:
-    """2D vessel block element description
-    """
+    """2D vessel block element description"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the block element
-        """
+        """Name of the block element"""
     @property
     def outline(self) -> _WallRz1dStaticMany:
-        """Outline of the block element. Repeat the first point in case of a closed contour
-        """
+        """Outline of the block element. Repeat the first point in case of a closed contour"""
     @property
     def midplane_thickness(self) -> Path[npt.NDArray[np.float64]]:
         """Thickness of this element evaluated at the midplane (whenever relevant)
@@ -13052,29 +11855,23 @@ class _WallVessel2dElementMany:
         """
 
 class _WallVessel2dUnitItem:
-    """2D vessel unit description
-    """
+    """2D vessel unit description"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def annular(self) -> _WallVessel2dAnnularItem:
-        """Annular representation of a layer by two contours, inner and outer. Alternatively, the layer can be described by a centreline and thickness.
-        """
+        """Annular representation of a layer by two contours, inner and outer. Alternatively, the layer can be described by a centreline and thickness."""
     @property
     def element(self) -> _WallVessel2dElementArrayFromItem:
-        """Set of block elements
-        """
+        """Set of block elements"""
     @property
     def material(self) -> _WallIdentifierStaticArrayFromItem:
-        """Set of materials in this unit
-        """
+        """Set of materials in this unit"""
     @property
     def material_volume_fraction(self) -> Path[npt.NDArray[np.float64]]:
         """Fraction of the volume of each material in this unit
@@ -13083,29 +11880,23 @@ class _WallVessel2dUnitItem:
         """
 
 class _WallVessel2dUnitMany:
-    """2D vessel unit description
-    """
+    """2D vessel unit description"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def annular(self) -> _WallVessel2dAnnularMany:
-        """Annular representation of a layer by two contours, inner and outer. Alternatively, the layer can be described by a centreline and thickness.
-        """
+        """Annular representation of a layer by two contours, inner and outer. Alternatively, the layer can be described by a centreline and thickness."""
     @property
     def element(self) -> _WallVessel2dElementArrayFromMany:
-        """Set of block elements
-        """
+        """Set of block elements"""
     @property
     def material(self) -> _WallIdentifierStaticArrayFromMany:
-        """Set of materials in this unit
-        """
+        """Set of materials in this unit"""
     @property
     def material_volume_fraction(self) -> Path[npt.NDArray[np.float64]]:
         """Fraction of the volume of each material in this unit
@@ -13114,93 +11905,72 @@ class _WallVessel2dUnitMany:
         """
 
 class _Wall2dItem:
-    """2D wall description
-    """
+    """2D wall description"""
 
     @property
     def type(self) -> _WallIdentifierStaticItem:
-        """Type of the description
-        """
+        """Type of the description"""
     @property
     def limiter(self) -> _Wall2dLimiterItem:
-        """Description of the immobile limiting surface(s) or plasma facing components for defining the Last Closed Flux Surface.
-        """
+        """Description of the immobile limiting surface(s) or plasma facing components for defining the Last Closed Flux Surface."""
     @property
     def mobile(self) -> _Wall2dMobileItem:
-        """In case of mobile plasma facing components, use the time-dependent description below this node to provide the full outline of the closest PFC surfaces to the plasma. Even in such a case, the 'limiter' structure is still used to provide the outermost limiting surface (can be used e.g. to define the boundary of the mesh of equilibrium reconstruction codes)
-        """
+        """In case of mobile plasma facing components, use the time-dependent description below this node to provide the full outline of the closest PFC surfaces to the plasma. Even in such a case, the 'limiter' structure is still used to provide the outermost limiting surface (can be used e.g. to define the boundary of the mesh of equilibrium reconstruction codes)"""
     @property
     def vessel(self) -> _WallVessel2dItem:
-        """Mechanical structure of the vacuum vessel. The vessel is described as a set of nested layers with given physics properties; Two representations are admitted for each vessel unit : annular (two contours) or block elements.
-        """
+        """Mechanical structure of the vacuum vessel. The vessel is described as a set of nested layers with given physics properties; Two representations are admitted for each vessel unit : annular (two contours) or block elements."""
 
 class _Wall2dMany:
-    """2D wall description
-    """
+    """2D wall description"""
 
     @property
     def type(self) -> _WallIdentifierStaticMany:
-        """Type of the description
-        """
+        """Type of the description"""
     @property
     def limiter(self) -> _Wall2dLimiterMany:
-        """Description of the immobile limiting surface(s) or plasma facing components for defining the Last Closed Flux Surface.
-        """
+        """Description of the immobile limiting surface(s) or plasma facing components for defining the Last Closed Flux Surface."""
     @property
     def mobile(self) -> _Wall2dMobileMany:
-        """In case of mobile plasma facing components, use the time-dependent description below this node to provide the full outline of the closest PFC surfaces to the plasma. Even in such a case, the 'limiter' structure is still used to provide the outermost limiting surface (can be used e.g. to define the boundary of the mesh of equilibrium reconstruction codes)
-        """
+        """In case of mobile plasma facing components, use the time-dependent description below this node to provide the full outline of the closest PFC surfaces to the plasma. Even in such a case, the 'limiter' structure is still used to provide the outermost limiting surface (can be used e.g. to define the boundary of the mesh of equilibrium reconstruction codes)"""
     @property
     def vessel(self) -> _WallVessel2dMany:
-        """Mechanical structure of the vacuum vessel. The vessel is described as a set of nested layers with given physics properties; Two representations are admitted for each vessel unit : annular (two contours) or block elements.
-        """
+        """Mechanical structure of the vacuum vessel. The vessel is described as a set of nested layers with given physics properties; Two representations are admitted for each vessel unit : annular (two contours) or block elements."""
 
 class _Wall2dLimiterItem:
-    """2D limiter description
-    """
+    """2D limiter description"""
 
     @property
     def type(self) -> _WallIdentifierStaticItem:
-        """Type of the limiter description. index = 0 for the official single contour limiter and 1 for the official disjoint PFC structure like first wall. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index =2
-        """
+        """Type of the limiter description. index = 0 for the official single contour limiter and 1 for the official disjoint PFC structure like first wall. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index =2"""
     @property
     def unit(self) -> _Wall2dLimiterUnitArrayFromItem:
-        """Set of limiter units. Whenever relevant, multiple units should be ordered so that they define contiguous sections, clockwise in the poloidal direction.
-        """
+        """Set of limiter units. Whenever relevant, multiple units should be ordered so that they define contiguous sections, clockwise in the poloidal direction."""
 
 class _Wall2dLimiterMany:
-    """2D limiter description
-    """
+    """2D limiter description"""
 
     @property
     def type(self) -> _WallIdentifierStaticMany:
-        """Type of the limiter description. index = 0 for the official single contour limiter and 1 for the official disjoint PFC structure like first wall. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index =2
-        """
+        """Type of the limiter description. index = 0 for the official single contour limiter and 1 for the official disjoint PFC structure like first wall. Additional representations needed on a code-by-code basis follow same incremental pair tagging starting on index =2"""
     @property
     def unit(self) -> _Wall2dLimiterUnitArrayFromMany:
-        """Set of limiter units. Whenever relevant, multiple units should be ordered so that they define contiguous sections, clockwise in the poloidal direction.
-        """
+        """Set of limiter units. Whenever relevant, multiple units should be ordered so that they define contiguous sections, clockwise in the poloidal direction."""
 
 class _Wall2dLimiterUnitItem:
-    """2D limiter unit description
-    """
+    """2D limiter unit description"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna
-        """
+        """Short string identifier (unique for a given device). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def component_type(self) -> _WallIdentifierStaticItem:
-        """Type of component of this unit
-        """
+        """Type of component of this unit"""
     @property
     def outline(self) -> _WallRz1dStaticItem:
-        """Irregular outline of the limiting surface. Repeat the first point in case of a closed contour
-        """
+        """Irregular outline of the limiting surface. Repeat the first point in case of a closed contour"""
     @property
     def phi_extensions(self) -> Path[npt.NDArray[np.float64]]:
         """Simplified description of toroidal angle extensions of the unit, by a list of zones defined by their centre and full width (in toroidal angle).  In each of these zones, the unit outline remains the same. Leave this node empty for an axisymmetric unit. The first dimension gives the centre and full width toroidal angle values for the unit. The second dimension represents the toroidal occurrences of the unit countour (i.e. the number of toroidal zones).
@@ -13233,25 +12003,20 @@ class _Wall2dLimiterUnitItem:
         """
 
 class _Wall2dLimiterUnitMany:
-    """2D limiter unit description
-    """
+    """2D limiter unit description"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna
-        """
+        """Short string identifier (unique for a given device). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def component_type(self) -> _WallIdentifierStaticMany:
-        """Type of component of this unit
-        """
+        """Type of component of this unit"""
     @property
     def outline(self) -> _WallRz1dStaticMany:
-        """Irregular outline of the limiting surface. Repeat the first point in case of a closed contour
-        """
+        """Irregular outline of the limiting surface. Repeat the first point in case of a closed contour"""
     @property
     def phi_extensions(self) -> Path[npt.NDArray[np.float64]]:
         """Simplified description of toroidal angle extensions of the unit, by a list of zones defined by their centre and full width (in toroidal angle).  In each of these zones, the unit outline remains the same. Leave this node empty for an axisymmetric unit. The first dimension gives the centre and full width toroidal angle values for the unit. The second dimension represents the toroidal occurrences of the unit countour (i.e. the number of toroidal zones).
@@ -13284,43 +12049,34 @@ class _Wall2dLimiterUnitMany:
         """
 
 class _Wall2dMobileItem:
-    """2D mobile parts description
-    """
+    """2D mobile parts description"""
 
     @property
     def type(self) -> _WallIdentifierStaticItem:
-        """Type of the description
-        """
+        """Type of the description"""
     @property
     def unit(self) -> _Wall2dMobileUnitArrayFromItem:
-        """Set of mobile units
-        """
+        """Set of mobile units"""
 
 class _Wall2dMobileMany:
-    """2D mobile parts description
-    """
+    """2D mobile parts description"""
 
     @property
     def type(self) -> _WallIdentifierStaticMany:
-        """Type of the description
-        """
+        """Type of the description"""
     @property
     def unit(self) -> _Wall2dMobileUnitArrayFromMany:
-        """Set of mobile units
-        """
+        """Set of mobile units"""
 
 class _Wall2dMobileUnitItem:
-    """2D mobile parts description
-    """
+    """2D mobile parts description"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of the mobile unit
-        """
+        """Name of the mobile unit"""
     @property
     def outline(self) -> _WallRz1dDynamicAosTimeArrayFromItem:
-        """Irregular outline of the mobile unit, for a set of time slices. Repeat the first point in case of a closed contour
-        """
+        """Irregular outline of the mobile unit, for a set of time slices. Repeat the first point in case of a closed contour"""
     @property
     def phi_extensions(self) -> Path[npt.NDArray[np.float64]]:
         """Simplified description of toroidal angle extensions of the unit, by a list of zones defined by their centre and full width (in toroidal angle).  In each of these zones, the unit outline remains the same. Leave this node empty for an axisymmetric unit. The first dimension gives the centre and full width toroidal angle values for the unit. The second dimension represents the toroidal occurrences of the unit countour (i.e. the number of toroidal zones).
@@ -13335,17 +12091,14 @@ class _Wall2dMobileUnitItem:
         """
 
 class _Wall2dMobileUnitMany:
-    """2D mobile parts description
-    """
+    """2D mobile parts description"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the mobile unit
-        """
+        """Name of the mobile unit"""
     @property
     def outline(self) -> _WallRz1dDynamicAosTimeArrayFromMany:
-        """Irregular outline of the mobile unit, for a set of time slices. Repeat the first point in case of a closed contour
-        """
+        """Irregular outline of the mobile unit, for a set of time slices. Repeat the first point in case of a closed contour"""
     @property
     def phi_extensions(self) -> Path[npt.NDArray[np.float64]]:
         """Simplified description of toroidal angle extensions of the unit, by a list of zones defined by their centre and full width (in toroidal angle).  In each of these zones, the unit outline remains the same. Leave this node empty for an axisymmetric unit. The first dimension gives the centre and full width toroidal angle values for the unit. The second dimension represents the toroidal occurrences of the unit countour (i.e. the number of toroidal zones).
@@ -13360,79 +12113,61 @@ class _Wall2dMobileUnitMany:
         """
 
 class _WallDescriptionGgdItem:
-    """3D wall description using the GGD
-    """
+    """3D wall description using the GGD"""
 
     @property
     def type(self) -> _WallIdentifierStaticItem:
-        """Type of wall: index = 0 for gas tight, 1 for a wall with holes/open ports, 2 for a thin wall description
-        """
+        """Type of wall: index = 0 for gas tight, 1 for a wall with holes/open ports, 2 for a thin wall description"""
     @property
     def grid_ggd(self) -> _WallGenericGridAos3RootArrayFromItem:
-        """Wall geometry described using the Generic Grid Description, for various time slices (in case of mobile wall elements). The timebase of this array of structure must be a subset of the timebase on which physical quantities are described (../ggd structure). Grid_subsets are used to describe various  wall components in a modular way.
-        """
+        """Wall geometry described using the Generic Grid Description, for various time slices (in case of mobile wall elements). The timebase of this array of structure must be a subset of the timebase on which physical quantities are described (../ggd structure). Grid_subsets are used to describe various  wall components in a modular way."""
     @property
     def material(self) -> _WallDescriptionGgdMaterialArrayFromItem:
-        """Material of each grid_ggd object, given for each slice of the grid_ggd time base (the material is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """Material of each grid_ggd object, given for each slice of the grid_ggd time base (the material is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def component(self) -> _WallDescriptionGgdComponentArrayFromItem:
-        """Description of the components represented by various subsets, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """Description of the components represented by various subsets, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def thickness(self) -> _WallDescriptionGgdThicknessArrayFromItem:
-        """In the case of a thin wall description, effective thickness of each surface element of grid_ggd, given for each slice of the grid_ggd time base (the thickness is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """In the case of a thin wall description, effective thickness of each surface element of grid_ggd, given for each slice of the grid_ggd time base (the thickness is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def brdf(self) -> _WallDescriptionGgdBrdfArrayFromItem:
-        """Bidirectional Reflectance Distribution Function, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """Bidirectional Reflectance Distribution Function, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def ggd(self) -> _WallDescriptionGgdGgdArrayFromItem:
-        """Wall physics quantities represented using the general grid description, for various time slices.
-        """
+        """Wall physics quantities represented using the general grid description, for various time slices."""
 
 class _WallDescriptionGgdMany:
-    """3D wall description using the GGD
-    """
+    """3D wall description using the GGD"""
 
     @property
     def type(self) -> _WallIdentifierStaticMany:
-        """Type of wall: index = 0 for gas tight, 1 for a wall with holes/open ports, 2 for a thin wall description
-        """
+        """Type of wall: index = 0 for gas tight, 1 for a wall with holes/open ports, 2 for a thin wall description"""
     @property
     def grid_ggd(self) -> _WallGenericGridAos3RootArrayFromMany:
-        """Wall geometry described using the Generic Grid Description, for various time slices (in case of mobile wall elements). The timebase of this array of structure must be a subset of the timebase on which physical quantities are described (../ggd structure). Grid_subsets are used to describe various  wall components in a modular way.
-        """
+        """Wall geometry described using the Generic Grid Description, for various time slices (in case of mobile wall elements). The timebase of this array of structure must be a subset of the timebase on which physical quantities are described (../ggd structure). Grid_subsets are used to describe various  wall components in a modular way."""
     @property
     def material(self) -> _WallDescriptionGgdMaterialArrayFromMany:
-        """Material of each grid_ggd object, given for each slice of the grid_ggd time base (the material is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """Material of each grid_ggd object, given for each slice of the grid_ggd time base (the material is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def component(self) -> _WallDescriptionGgdComponentArrayFromMany:
-        """Description of the components represented by various subsets, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """Description of the components represented by various subsets, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def thickness(self) -> _WallDescriptionGgdThicknessArrayFromMany:
-        """In the case of a thin wall description, effective thickness of each surface element of grid_ggd, given for each slice of the grid_ggd time base (the thickness is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """In the case of a thin wall description, effective thickness of each surface element of grid_ggd, given for each slice of the grid_ggd time base (the thickness is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def brdf(self) -> _WallDescriptionGgdBrdfArrayFromMany:
-        """Bidirectional Reflectance Distribution Function, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)
-        """
+        """Bidirectional Reflectance Distribution Function, given for each slice of the grid_ggd time base (the component description is not supposed to change, but grid_ggd may evolve with time)"""
     @property
     def ggd(self) -> _WallDescriptionGgdGgdArrayFromMany:
-        """Wall physics quantities represented using the general grid description, for various time slices.
-        """
+        """Wall physics quantities represented using the general grid description, for various time slices."""
 
 class _WallDescriptionGgdBrdfItem:
-    """Bidirectional Reflectance Distribution Function of each wall surface element with GGD description
-    """
+    """Bidirectional Reflectance Distribution Function of each wall surface element with GGD description"""
 
     @property
     def type(self) -> _WallGenericGridIdentifierArrayFromItem:
-        """The BRDF model type is described for various wall components (grid subsets), using the identifier convention below
-        """
+        """The BRDF model type is described for various wall components (grid subsets), using the identifier convention below"""
     @property
     def parameters(self) -> _WallGenericGridVectorArrayFromItem:
         """Parameters of the BRDF model for various wall components (grid subsets)
@@ -13447,13 +12182,11 @@ class _WallDescriptionGgdBrdfItem:
         """
 
 class _WallDescriptionGgdBrdfMany:
-    """Bidirectional Reflectance Distribution Function of each wall surface element with GGD description
-    """
+    """Bidirectional Reflectance Distribution Function of each wall surface element with GGD description"""
 
     @property
     def type(self) -> _WallGenericGridIdentifierArrayFromMany:
-        """The BRDF model type is described for various wall components (grid subsets), using the identifier convention below
-        """
+        """The BRDF model type is described for various wall components (grid subsets), using the identifier convention below"""
     @property
     def parameters(self) -> _WallGenericGridVectorArrayFromMany:
         """Parameters of the BRDF model for various wall components (grid subsets)
@@ -13468,17 +12201,14 @@ class _WallDescriptionGgdBrdfMany:
         """
 
 class _WallDescriptionGgdComponentItem:
-    """Component type for GGD description
-    """
+    """Component type for GGD description"""
 
     @property
     def identifiers(self) -> Path[list[str]]:
-        """Identifiers of the components (described in the various grid_subsets). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna
-        """
+        """Identifiers of the components (described in the various grid_subsets). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna"""
     @property
     def type(self) -> _WallGenericGridIdentifierSingleArrayFromItem:
-        """The component type is given for various grid_subsets, using the identifier convention below
-        """
+        """The component type is given for various grid_subsets, using the identifier convention below"""
     @property
     def time(self) -> Path[float]:
         """Time
@@ -13487,17 +12217,14 @@ class _WallDescriptionGgdComponentItem:
         """
 
 class _WallDescriptionGgdComponentMany:
-    """Component type for GGD description
-    """
+    """Component type for GGD description"""
 
     @property
     def identifiers(self) -> Path[npt.NDArray[np.str_]]:
-        """Identifiers of the components (described in the various grid_subsets). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna
-        """
+        """Identifiers of the components (described in the various grid_subsets). Although the details may be machine-specific, a tree-like syntax must be followed, listing first top level components, then going down to finer element description. The tree levels are separated by a /, using a number of levels relevant to the granularity of the description. Example : ic_antenna/a1/bumpers refers to the bumpers of the a1 IC antenna"""
     @property
     def type(self) -> _WallGenericGridIdentifierSingleArrayFromMany:
-        """The component type is given for various grid_subsets, using the identifier convention below
-        """
+        """The component type is given for various grid_subsets, using the identifier convention below"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -13506,55 +12233,43 @@ class _WallDescriptionGgdComponentMany:
         """
 
 class _WallDescriptionGgdEnergyItem:
-    """Patricle energy fluxes related to the 3D wall description using the GGD
-    """
+    """Patricle energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def radiation(self) -> _WallDescriptionGgdEnergySimpleItem:
-        """Total radiation, not split by process
-        """
+        """Total radiation, not split by process"""
     @property
     def current(self) -> _WallDescriptionGgdEnergySimpleItem:
-        """Current energy fluxes
-        """
+        """Current energy fluxes"""
     @property
     def recombination(self) -> _WallDescriptionGgdRecombinationItem:
-        """Wall recombination
-        """
+        """Wall recombination"""
     @property
     def kinetic(self) -> _WallDescriptionGgdKineticItem:
-        """Energy fluxes due to the kinetic energy of particles
-        """
+        """Energy fluxes due to the kinetic energy of particles"""
 
 class _WallDescriptionGgdEnergyMany:
-    """Patricle energy fluxes related to the 3D wall description using the GGD
-    """
+    """Patricle energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def radiation(self) -> _WallDescriptionGgdEnergySimpleMany:
-        """Total radiation, not split by process
-        """
+        """Total radiation, not split by process"""
     @property
     def current(self) -> _WallDescriptionGgdEnergySimpleMany:
-        """Current energy fluxes
-        """
+        """Current energy fluxes"""
     @property
     def recombination(self) -> _WallDescriptionGgdRecombinationMany:
-        """Wall recombination
-        """
+        """Wall recombination"""
     @property
     def kinetic(self) -> _WallDescriptionGgdKineticMany:
-        """Energy fluxes due to the kinetic energy of particles
-        """
+        """Energy fluxes due to the kinetic energy of particles"""
 
 class _WallDescriptionGgdEnergyIonItem:
-    """Ion energy fluxes related to the 3D wall description using the GGD
-    """
+    """Ion energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[float]:
         """Ion charge (of the dominant ionization state; lumped ions are allowed)
@@ -13563,12 +12278,10 @@ class _WallDescriptionGgdEnergyIonItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def neutral_index(self) -> Path[int]:
-        """Index of the corresponding neutral species in the ../../neutral array
-        """
+        """Index of the corresponding neutral species in the ../../neutral array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -13583,21 +12296,17 @@ class _WallDescriptionGgdEnergyIonItem:
         """
     @property
     def multiple_states_flag(self) -> Path[int]:
-        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure
-        """
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
     @property
     def state(self) -> _WallDescriptionGgdEnergyIonStateArrayFromItem:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdEnergyIonMany:
-    """Ion energy fluxes related to the 3D wall description using the GGD
-    """
+    """Ion energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[npt.NDArray[np.float64]]:
         """Ion charge (of the dominant ionization state; lumped ions are allowed)
@@ -13606,12 +12315,10 @@ class _WallDescriptionGgdEnergyIonMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def neutral_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the corresponding neutral species in the ../../neutral array
-        """
+        """Index of the corresponding neutral species in the ../../neutral array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -13626,16 +12333,13 @@ class _WallDescriptionGgdEnergyIonMany:
         """
     @property
     def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure
-        """
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
     @property
     def state(self) -> _WallDescriptionGgdEnergyIonStateArrayFromMany:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdEnergyIonStateItem:
-    """Ion state energy fluxes related to the 3D wall description using the GGD
-    """
+    """Ion state energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def z_min(self) -> Path[float]:
@@ -13651,22 +12355,19 @@ class _WallDescriptionGgdEnergyIonStateItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)
-        """
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
     @property
     def vibrational_level(self) -> Path[float]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[str]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def electron_configuration(self) -> Path[str]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -13681,8 +12382,7 @@ class _WallDescriptionGgdEnergyIonStateItem:
         """
 
 class _WallDescriptionGgdEnergyIonStateMany:
-    """Ion state energy fluxes related to the 3D wall description using the GGD
-    """
+    """Ion state energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def z_min(self) -> Path[npt.NDArray[np.float64]]:
@@ -13698,22 +12398,19 @@ class _WallDescriptionGgdEnergyIonStateMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)
-        """
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
     @property
     def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -13728,21 +12425,17 @@ class _WallDescriptionGgdEnergyIonStateMany:
         """
 
 class _WallDescriptionGgdEnergyNeutralItem:
-    """Neutral energy fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[str]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def ion_index(self) -> Path[int]:
-        """Index of the corresponding ion species in the ../../ion array
-        """
+        """Index of the corresponding ion species in the ../../ion array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -13757,29 +12450,23 @@ class _WallDescriptionGgdEnergyNeutralItem:
         """
     @property
     def multiple_states_flag(self) -> Path[int]:
-        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure
-        """
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
     @property
     def state(self) -> _WallDescriptionGgdEnergyNeutralStateArrayFromItem:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdEnergyNeutralMany:
-    """Neutral energy fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def ion_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the corresponding ion species in the ../../ion array
-        """
+        """Index of the corresponding ion species in the ../../ion array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -13794,39 +12481,32 @@ class _WallDescriptionGgdEnergyNeutralMany:
         """
     @property
     def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure
-        """
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
     @property
     def state(self) -> _WallDescriptionGgdEnergyNeutralStateArrayFromMany:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdEnergyNeutralStateItem:
-    """Neutral state energy fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral state energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def name(self) -> Path[str]:
-        """String identifying state
-        """
+        """String identifying state"""
     @property
     def vibrational_level(self) -> Path[float]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[str]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def neutral_type(self) -> _WallIdentifierDynamicAos3Item:
-        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI
-        """
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
     @property
     def electron_configuration(self) -> Path[str]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -13841,31 +12521,26 @@ class _WallDescriptionGgdEnergyNeutralStateItem:
         """
 
 class _WallDescriptionGgdEnergyNeutralStateMany:
-    """Neutral state energy fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral state energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying state
-        """
+        """String identifying state"""
     @property
     def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def neutral_type(self) -> _WallIdentifierDynamicAos3Many:
-        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI
-        """
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
     @property
     def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -13880,8 +12555,7 @@ class _WallDescriptionGgdEnergyNeutralStateMany:
         """
 
 class _WallDescriptionGgdEnergySimpleItem:
-    """Incident and emitted energy fluxes related to the 3D wall description using the GGD
-    """
+    """Incident and emitted energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
@@ -13897,8 +12571,7 @@ class _WallDescriptionGgdEnergySimpleItem:
         """
 
 class _WallDescriptionGgdEnergySimpleMany:
-    """Incident and emitted energy fluxes related to the 3D wall description using the GGD
-    """
+    """Incident and emitted energy fluxes related to the 3D wall description using the GGD"""
 
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
@@ -13914,8 +12587,7 @@ class _WallDescriptionGgdEnergySimpleMany:
         """
 
 class _WallDescriptionGgdGgdItem:
-    """Physics quantities related to the 3D wall description using the GGD
-    """
+    """Physics quantities related to the 3D wall description using the GGD"""
 
     @property
     def power_density(self) -> _WallGenericGridScalarArrayFromItem:
@@ -13937,16 +12609,13 @@ class _WallDescriptionGgdGgdItem:
         """
     @property
     def recycling(self) -> _WallDescriptionGgdRecyclingItem:
-        """Fraction of incoming particles that is reflected back to the vacuum chamber
-        """
+        """Fraction of incoming particles that is reflected back to the vacuum chamber"""
     @property
     def particle_fluxes(self) -> _WallDescriptionGgdParticleItem:
-        """Particle fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted
-        """
+        """Particle fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted"""
     @property
     def energy_fluxes(self) -> _WallDescriptionGgdEnergyItem:
-        """Energy fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted
-        """
+        """Energy fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted"""
     @property
     def j_total(self) -> _WallGenericGridVectorComponentsRphizArrayFromItem:
         """Total current density, given on various grid subsets
@@ -14003,8 +12672,7 @@ class _WallDescriptionGgdGgdItem:
         """
 
 class _WallDescriptionGgdGgdMany:
-    """Physics quantities related to the 3D wall description using the GGD
-    """
+    """Physics quantities related to the 3D wall description using the GGD"""
 
     @property
     def power_density(self) -> _WallGenericGridScalarArrayFromMany:
@@ -14026,16 +12694,13 @@ class _WallDescriptionGgdGgdMany:
         """
     @property
     def recycling(self) -> _WallDescriptionGgdRecyclingMany:
-        """Fraction of incoming particles that is reflected back to the vacuum chamber
-        """
+        """Fraction of incoming particles that is reflected back to the vacuum chamber"""
     @property
     def particle_fluxes(self) -> _WallDescriptionGgdParticleMany:
-        """Particle fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted
-        """
+        """Particle fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted"""
     @property
     def energy_fluxes(self) -> _WallDescriptionGgdEnergyMany:
-        """Energy fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted
-        """
+        """Energy fluxes. The incident and emitted components are distinguished. The net flux received by the wall is equal to incident - emitted"""
     @property
     def j_total(self) -> _WallGenericGridVectorComponentsRphizArrayFromMany:
         """Total current density, given on various grid subsets
@@ -14092,47 +12757,37 @@ class _WallDescriptionGgdGgdMany:
         """
 
 class _WallDescriptionGgdKineticItem:
-    """Energy fluxes due to kinetic energy of particles related to the 3D wall description using the GGD
-    """
+    """Energy fluxes due to kinetic energy of particles related to the 3D wall description using the GGD"""
 
     @property
     def electrons(self) -> _WallDescriptionGgdEnergySimpleItem:
-        """Electron fluxes. Fluxes are given at the wall, after the sheath.
-        """
+        """Electron fluxes. Fluxes are given at the wall, after the sheath."""
     @property
     def ion(self) -> _WallDescriptionGgdEnergyIonArrayFromItem:
-        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below. Fluxes are given at the wall, after the sheath.
-        """
+        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below. Fluxes are given at the wall, after the sheath."""
     @property
     def neutral(self) -> _WallDescriptionGgdEnergyNeutralArrayFromItem:
-        """Neutral species fluxes
-        """
+        """Neutral species fluxes"""
 
 class _WallDescriptionGgdKineticMany:
-    """Energy fluxes due to kinetic energy of particles related to the 3D wall description using the GGD
-    """
+    """Energy fluxes due to kinetic energy of particles related to the 3D wall description using the GGD"""
 
     @property
     def electrons(self) -> _WallDescriptionGgdEnergySimpleMany:
-        """Electron fluxes. Fluxes are given at the wall, after the sheath.
-        """
+        """Electron fluxes. Fluxes are given at the wall, after the sheath."""
     @property
     def ion(self) -> _WallDescriptionGgdEnergyIonArrayFromMany:
-        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below. Fluxes are given at the wall, after the sheath.
-        """
+        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below. Fluxes are given at the wall, after the sheath."""
     @property
     def neutral(self) -> _WallDescriptionGgdEnergyNeutralArrayFromMany:
-        """Neutral species fluxes
-        """
+        """Neutral species fluxes"""
 
 class _WallDescriptionGgdMaterialItem:
-    """Material forming the wall with GGD description
-    """
+    """Material forming the wall with GGD description"""
 
     @property
     def grid_subset(self) -> _WallGenericGridIdentifierArrayFromItem:
-        """Material is described for various wall components (grid subsets), using the identifier convention below
-        """
+        """Material is described for various wall components (grid subsets), using the identifier convention below"""
     @property
     def time(self) -> Path[float]:
         """Time
@@ -14141,13 +12796,11 @@ class _WallDescriptionGgdMaterialItem:
         """
 
 class _WallDescriptionGgdMaterialMany:
-    """Material forming the wall with GGD description
-    """
+    """Material forming the wall with GGD description"""
 
     @property
     def grid_subset(self) -> _WallGenericGridIdentifierArrayFromMany:
-        """Material is described for various wall components (grid subsets), using the identifier convention below
-        """
+        """Material is described for various wall components (grid subsets), using the identifier convention below"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -14156,42 +12809,33 @@ class _WallDescriptionGgdMaterialMany:
         """
 
 class _WallDescriptionGgdParticleItem:
-    """Patricle fluxes related to the 3D wall description using the GGD
-    """
+    """Patricle fluxes related to the 3D wall description using the GGD"""
 
     @property
     def electrons(self) -> _WallDescriptionGgdParticleElItem:
-        """Electron fluxes
-        """
+        """Electron fluxes"""
     @property
     def ion(self) -> _WallDescriptionGgdParticleIonArrayFromItem:
-        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below
-        """
+        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
     @property
     def neutral(self) -> _WallDescriptionGgdParticleNeutralArrayFromItem:
-        """Neutral species fluxes
-        """
+        """Neutral species fluxes"""
 
 class _WallDescriptionGgdParticleMany:
-    """Patricle fluxes related to the 3D wall description using the GGD
-    """
+    """Patricle fluxes related to the 3D wall description using the GGD"""
 
     @property
     def electrons(self) -> _WallDescriptionGgdParticleElMany:
-        """Electron fluxes
-        """
+        """Electron fluxes"""
     @property
     def ion(self) -> _WallDescriptionGgdParticleIonArrayFromMany:
-        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below
-        """
+        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
     @property
     def neutral(self) -> _WallDescriptionGgdParticleNeutralArrayFromMany:
-        """Neutral species fluxes
-        """
+        """Neutral species fluxes"""
 
 class _WallDescriptionGgdParticleElItem:
-    """Electron fluxes related to the 3D wall description using the GGD
-    """
+    """Electron fluxes related to the 3D wall description using the GGD"""
 
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
@@ -14207,8 +12851,7 @@ class _WallDescriptionGgdParticleElItem:
         """
 
 class _WallDescriptionGgdParticleElMany:
-    """Electron fluxes related to the 3D wall description using the GGD
-    """
+    """Electron fluxes related to the 3D wall description using the GGD"""
 
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
@@ -14224,13 +12867,11 @@ class _WallDescriptionGgdParticleElMany:
         """
 
 class _WallDescriptionGgdParticleIonItem:
-    """Ion fluxes related to the 3D wall description using the GGD
-    """
+    """Ion fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[float]:
         """Ion charge (of the dominant ionization state; lumped ions are allowed)
@@ -14239,12 +12880,10 @@ class _WallDescriptionGgdParticleIonItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def neutral_index(self) -> Path[int]:
-        """Index of the corresponding neutral species in the ../../neutral array
-        """
+        """Index of the corresponding neutral species in the ../../neutral array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -14259,21 +12898,17 @@ class _WallDescriptionGgdParticleIonItem:
         """
     @property
     def multiple_states_flag(self) -> Path[int]:
-        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure
-        """
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
     @property
     def state(self) -> _WallDescriptionGgdParticleIonStateArrayFromItem:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdParticleIonMany:
-    """Ion fluxes related to the 3D wall description using the GGD
-    """
+    """Ion fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[npt.NDArray[np.float64]]:
         """Ion charge (of the dominant ionization state; lumped ions are allowed)
@@ -14282,12 +12917,10 @@ class _WallDescriptionGgdParticleIonMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def neutral_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the corresponding neutral species in the ../../neutral array
-        """
+        """Index of the corresponding neutral species in the ../../neutral array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -14302,16 +12935,13 @@ class _WallDescriptionGgdParticleIonMany:
         """
     @property
     def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure
-        """
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
     @property
     def state(self) -> _WallDescriptionGgdParticleIonStateArrayFromMany:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdParticleIonStateItem:
-    """Ion state fluxes related to the 3D wall description using the GGD
-    """
+    """Ion state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def z_min(self) -> Path[float]:
@@ -14327,22 +12957,19 @@ class _WallDescriptionGgdParticleIonStateItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)
-        """
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
     @property
     def vibrational_level(self) -> Path[float]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[str]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def electron_configuration(self) -> Path[str]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -14357,8 +12984,7 @@ class _WallDescriptionGgdParticleIonStateItem:
         """
 
 class _WallDescriptionGgdParticleIonStateMany:
-    """Ion state fluxes related to the 3D wall description using the GGD
-    """
+    """Ion state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def z_min(self) -> Path[npt.NDArray[np.float64]]:
@@ -14374,22 +13000,19 @@ class _WallDescriptionGgdParticleIonStateMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)
-        """
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
     @property
     def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -14404,21 +13027,17 @@ class _WallDescriptionGgdParticleIonStateMany:
         """
 
 class _WallDescriptionGgdParticleNeutralItem:
-    """Neutral fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[str]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def ion_index(self) -> Path[int]:
-        """Index of the corresponding ion species in the ../../ion array
-        """
+        """Index of the corresponding ion species in the ../../ion array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -14433,29 +13052,23 @@ class _WallDescriptionGgdParticleNeutralItem:
         """
     @property
     def multiple_states_flag(self) -> Path[int]:
-        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure
-        """
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
     @property
     def state(self) -> _WallDescriptionGgdParticleNeutralStateArrayFromItem:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdParticleNeutralMany:
-    """Neutral fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def ion_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the corresponding ion species in the ../../ion array
-        """
+        """Index of the corresponding ion species in the ../../ion array"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -14470,39 +13083,32 @@ class _WallDescriptionGgdParticleNeutralMany:
         """
     @property
     def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure
-        """
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
     @property
     def state(self) -> _WallDescriptionGgdParticleNeutralStateArrayFromMany:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdParticleNeutralStateItem:
-    """Neutral state fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def name(self) -> Path[str]:
-        """String identifying state
-        """
+        """String identifying state"""
     @property
     def vibrational_level(self) -> Path[float]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[str]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def neutral_type(self) -> _WallIdentifierDynamicAos3Item:
-        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI
-        """
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
     @property
     def electron_configuration(self) -> Path[str]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromItem:
         """Incident fluxes for various wall components (grid subsets)
@@ -14517,31 +13123,26 @@ class _WallDescriptionGgdParticleNeutralStateItem:
         """
 
 class _WallDescriptionGgdParticleNeutralStateMany:
-    """Neutral state fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying state
-        """
+        """String identifying state"""
     @property
     def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def neutral_type(self) -> _WallIdentifierDynamicAos3Many:
-        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI
-        """
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
     @property
     def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def incident(self) -> _WallGenericGridScalarArrayFromMany:
         """Incident fluxes for various wall components (grid subsets)
@@ -14556,65 +13157,51 @@ class _WallDescriptionGgdParticleNeutralStateMany:
         """
 
 class _WallDescriptionGgdRecombinationItem:
-    """Energy fluxes due to recombination related to the 3D wall description using the GGD
-    """
+    """Energy fluxes due to recombination related to the 3D wall description using the GGD"""
 
     @property
     def ion(self) -> _WallDescriptionGgdEnergyIonArrayFromItem:
-        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below
-        """
+        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
     @property
     def neutral(self) -> _WallDescriptionGgdEnergyNeutralArrayFromItem:
-        """Neutral species fluxes
-        """
+        """Neutral species fluxes"""
 
 class _WallDescriptionGgdRecombinationMany:
-    """Energy fluxes due to recombination related to the 3D wall description using the GGD
-    """
+    """Energy fluxes due to recombination related to the 3D wall description using the GGD"""
 
     @property
     def ion(self) -> _WallDescriptionGgdEnergyIonArrayFromMany:
-        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below
-        """
+        """Fluxes related to the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
     @property
     def neutral(self) -> _WallDescriptionGgdEnergyNeutralArrayFromMany:
-        """Neutral species fluxes
-        """
+        """Neutral species fluxes"""
 
 class _WallDescriptionGgdRecyclingItem:
-    """Recycling coefficients in the 3D wall description using the GGD
-    """
+    """Recycling coefficients in the 3D wall description using the GGD"""
 
     @property
     def ion(self) -> _WallDescriptionGgdRecyclingIonArrayFromItem:
-        """Recycling coefficients for the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below
-        """
+        """Recycling coefficients for the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
     @property
     def neutral(self) -> _WallDescriptionGgdRecyclingNeutralArrayFromItem:
-        """Recycling coefficients for the various neutral species
-        """
+        """Recycling coefficients for the various neutral species"""
 
 class _WallDescriptionGgdRecyclingMany:
-    """Recycling coefficients in the 3D wall description using the GGD
-    """
+    """Recycling coefficients in the 3D wall description using the GGD"""
 
     @property
     def ion(self) -> _WallDescriptionGgdRecyclingIonArrayFromMany:
-        """Recycling coefficients for the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below
-        """
+        """Recycling coefficients for the various ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
     @property
     def neutral(self) -> _WallDescriptionGgdRecyclingNeutralArrayFromMany:
-        """Recycling coefficients for the various neutral species
-        """
+        """Recycling coefficients for the various neutral species"""
 
 class _WallDescriptionGgdRecyclingIonItem:
-    """Ion fluxes related to the 3D wall description using the GGD
-    """
+    """Ion fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[float]:
         """Ion charge (of the dominant ionization state; lumped ions are allowed)
@@ -14623,12 +13210,10 @@ class _WallDescriptionGgdRecyclingIonItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def neutral_index(self) -> Path[int]:
-        """Index of the corresponding neutral species in the ../../neutral array
-        """
+        """Index of the corresponding neutral species in the ../../neutral array"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromItem:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14637,21 +13222,17 @@ class _WallDescriptionGgdRecyclingIonItem:
         """
     @property
     def multiple_states_flag(self) -> Path[int]:
-        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure
-        """
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
     @property
     def state(self) -> _WallDescriptionGgdRecyclingIonStateArrayFromItem:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdRecyclingIonMany:
-    """Ion fluxes related to the 3D wall description using the GGD
-    """
+    """Ion fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def z_ion(self) -> Path[npt.NDArray[np.float64]]:
         """Ion charge (of the dominant ionization state; lumped ions are allowed)
@@ -14660,12 +13241,10 @@ class _WallDescriptionGgdRecyclingIonMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying ion (e.g. H, D, T, He, C, D2, ...)
-        """
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
     @property
     def neutral_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the corresponding neutral species in the ../../neutral array
-        """
+        """Index of the corresponding neutral species in the ../../neutral array"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromMany:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14674,16 +13253,13 @@ class _WallDescriptionGgdRecyclingIonMany:
         """
     @property
     def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure
-        """
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
     @property
     def state(self) -> _WallDescriptionGgdRecyclingIonStateArrayFromMany:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdRecyclingIonStateItem:
-    """Ion state fluxes related to the 3D wall description using the GGD
-    """
+    """Ion state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def z_min(self) -> Path[float]:
@@ -14699,22 +13275,19 @@ class _WallDescriptionGgdRecyclingIonStateItem:
         """
     @property
     def name(self) -> Path[str]:
-        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)
-        """
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
     @property
     def vibrational_level(self) -> Path[float]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[str]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def electron_configuration(self) -> Path[str]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromItem:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14723,8 +13296,7 @@ class _WallDescriptionGgdRecyclingIonStateItem:
         """
 
 class _WallDescriptionGgdRecyclingIonStateMany:
-    """Ion state fluxes related to the 3D wall description using the GGD
-    """
+    """Ion state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def z_min(self) -> Path[npt.NDArray[np.float64]]:
@@ -14740,22 +13312,19 @@ class _WallDescriptionGgdRecyclingIonStateMany:
         """
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)
-        """
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
     @property
     def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromMany:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14764,21 +13333,17 @@ class _WallDescriptionGgdRecyclingIonStateMany:
         """
 
 class _WallDescriptionGgdRecyclingNeutralItem:
-    """Neutral fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[str]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def ion_index(self) -> Path[int]:
-        """Index of the corresponding ion species in the ../../ion array
-        """
+        """Index of the corresponding ion species in the ../../ion array"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromItem:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14787,29 +13352,23 @@ class _WallDescriptionGgdRecyclingNeutralItem:
         """
     @property
     def multiple_states_flag(self) -> Path[int]:
-        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure
-        """
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
     @property
     def state(self) -> _WallDescriptionGgdRecyclingNeutralStateArrayFromItem:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdRecyclingNeutralMany:
-    """Neutral fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral fluxes related to the 3D wall description using the GGD"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying neutral (e.g. H, D, T, He, C, ...)
-        """
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
     @property
     def ion_index(self) -> Path[npt.NDArray[np.int32]]:
-        """Index of the corresponding ion species in the ../../ion array
-        """
+        """Index of the corresponding ion species in the ../../ion array"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromMany:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14818,39 +13377,32 @@ class _WallDescriptionGgdRecyclingNeutralMany:
         """
     @property
     def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure
-        """
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
     @property
     def state(self) -> _WallDescriptionGgdRecyclingNeutralStateArrayFromMany:
-        """Fluxes related to the different states of the species
-        """
+        """Fluxes related to the different states of the species"""
 
 class _WallDescriptionGgdRecyclingNeutralStateItem:
-    """Neutral state fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def name(self) -> Path[str]:
-        """String identifying state
-        """
+        """String identifying state"""
     @property
     def vibrational_level(self) -> Path[float]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[str]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def neutral_type(self) -> _WallIdentifierDynamicAos3Item:
-        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI
-        """
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
     @property
     def electron_configuration(self) -> Path[str]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromItem:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14859,31 +13411,26 @@ class _WallDescriptionGgdRecyclingNeutralStateItem:
         """
 
 class _WallDescriptionGgdRecyclingNeutralStateMany:
-    """Neutral state fluxes related to the 3D wall description using the GGD
-    """
+    """Neutral state fluxes related to the 3D wall description using the GGD"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying state
-        """
+        """String identifying state"""
     @property
     def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
         """Vibrational level (can be bundled)
 
-        Units: e
+        Units: 1
         """
     @property
     def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
-        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature.
-        """
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
     @property
     def neutral_type(self) -> _WallIdentifierDynamicAos3Many:
-        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI
-        """
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
     @property
     def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
-        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1
-        """
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
     @property
     def coefficient(self) -> _WallGenericGridScalarArrayFromMany:
         """Recycling coefficient for various wall components (grid subsets)
@@ -14892,8 +13439,7 @@ class _WallDescriptionGgdRecyclingNeutralStateMany:
         """
 
 class _WallDescriptionGgdThicknessItem:
-    """Thickness of a thin wall with GGD description
-    """
+    """Thickness of a thin wall with GGD description"""
 
     @property
     def grid_subset(self) -> _WallGenericGridScalarArrayFromItem:
@@ -14909,8 +13455,7 @@ class _WallDescriptionGgdThicknessItem:
         """
 
 class _WallDescriptionGgdThicknessMany:
-    """Thickness of a thin wall with GGD description
-    """
+    """Thickness of a thin wall with GGD description"""
 
     @property
     def grid_subset(self) -> _WallGenericGridScalarArrayFromMany:
@@ -14926,17 +13471,14 @@ class _WallDescriptionGgdThicknessMany:
         """
 
 class _WallGlobalQuantititesItem:
-    """Simple 0D description of plasma-wall interaction
-    """
+    """Simple 0D description of plasma-wall interaction"""
 
     @property
     def electrons(self) -> _WallGlobalQuantititesElectronsItem:
-        """Quantities related to electrons
-        """
+        """Quantities related to electrons"""
     @property
     def neutral(self) -> _WallGlobalQuantititesNeutralArrayFromItem:
-        """Quantities related to the various neutral species
-        """
+        """Quantities related to the various neutral species"""
     @property
     def temperature(self) -> Path[npt.NDArray[np.float64]]:
         """Wall temperature
@@ -15011,17 +13553,14 @@ class _WallGlobalQuantititesItem:
         """
 
 class _WallGlobalQuantititesMany:
-    """Simple 0D description of plasma-wall interaction
-    """
+    """Simple 0D description of plasma-wall interaction"""
 
     @property
     def electrons(self) -> _WallGlobalQuantititesElectronsMany:
-        """Quantities related to electrons
-        """
+        """Quantities related to electrons"""
     @property
     def neutral(self) -> _WallGlobalQuantititesNeutralArrayFromMany:
-        """Quantities related to the various neutral species
-        """
+        """Quantities related to the various neutral species"""
     @property
     def temperature(self) -> Path[npt.NDArray[np.float64]]:
         """Wall temperature
@@ -15096,8 +13635,7 @@ class _WallGlobalQuantititesMany:
         """
 
 class _WallGlobalQuantititesElectronsItem:
-    """Simple 0D description of plasma-wall interaction, related to electrons
-    """
+    """Simple 0D description of plasma-wall interaction, related to electrons"""
 
     @property
     def pumping_speed(self) -> Path[npt.NDArray[np.float64]]:
@@ -15125,8 +13663,7 @@ class _WallGlobalQuantititesElectronsItem:
         """
 
 class _WallGlobalQuantititesElectronsMany:
-    """Simple 0D description of plasma-wall interaction, related to electrons
-    """
+    """Simple 0D description of plasma-wall interaction, related to electrons"""
 
     @property
     def pumping_speed(self) -> Path[npt.NDArray[np.float64]]:
@@ -15154,17 +13691,14 @@ class _WallGlobalQuantititesElectronsMany:
         """
 
 class _WallGlobalQuantititesNeutralItem:
-    """Simple 0D description of plasma-wall interaction, related to a given neutral species
-    """
+    """Simple 0D description of plasma-wall interaction, related to a given neutral species"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementConstantArrayFromItem:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[str]:
-        """String identifying the species (e.g. H, D, CD4, ...)
-        """
+        """String identifying the species (e.g. H, D, CD4, ...)"""
     @property
     def pumping_speed(self) -> Path[npt.NDArray[np.float64]]:
         """Pumped particle flux for that species
@@ -15209,21 +13743,17 @@ class _WallGlobalQuantititesNeutralItem:
         """
     @property
     def incident_species(self) -> _WallGlobalQuantititesNeutralOriginArrayFromItem:
-        """Sputtering coefficients due to a set of incident species
-        """
+        """Sputtering coefficients due to a set of incident species"""
 
 class _WallGlobalQuantititesNeutralMany:
-    """Simple 0D description of plasma-wall interaction, related to a given neutral species
-    """
+    """Simple 0D description of plasma-wall interaction, related to a given neutral species"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementConstantArrayFromMany:
-        """List of elements forming the atom or molecule
-        """
+        """List of elements forming the atom or molecule"""
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying the species (e.g. H, D, CD4, ...)
-        """
+        """String identifying the species (e.g. H, D, CD4, ...)"""
     @property
     def pumping_speed(self) -> Path[npt.NDArray[np.float64]]:
         """Pumped particle flux for that species
@@ -15268,21 +13798,17 @@ class _WallGlobalQuantititesNeutralMany:
         """
     @property
     def incident_species(self) -> _WallGlobalQuantititesNeutralOriginArrayFromMany:
-        """Sputtering coefficients due to a set of incident species
-        """
+        """Sputtering coefficients due to a set of incident species"""
 
 class _WallGlobalQuantititesNeutralOriginItem:
-    """This structure allows distinguishing the species causing the sputtering
-    """
+    """This structure allows distinguishing the species causing the sputtering"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementConstantArrayFromItem:
-        """List of elements forming the atom or molecule of the incident species
-        """
+        """List of elements forming the atom or molecule of the incident species"""
     @property
     def name(self) -> Path[str]:
-        """String identifying the incident species (e.g. H, D, CD4, ...)
-        """
+        """String identifying the incident species (e.g. H, D, CD4, ...)"""
     @property
     def angles(self) -> Path[npt.NDArray[np.float64]]:
         """Array of incident angles of this incident species, on which the physical sputtering coefficient is tabulated
@@ -15309,17 +13835,14 @@ class _WallGlobalQuantititesNeutralOriginItem:
         """
 
 class _WallGlobalQuantititesNeutralOriginMany:
-    """This structure allows distinguishing the species causing the sputtering
-    """
+    """This structure allows distinguishing the species causing the sputtering"""
 
     @property
     def element(self) -> _WallPlasmaCompositionNeutralElementConstantArrayFromMany:
-        """List of elements forming the atom or molecule of the incident species
-        """
+        """List of elements forming the atom or molecule of the incident species"""
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """String identifying the incident species (e.g. H, D, CD4, ...)
-        """
+        """String identifying the incident species (e.g. H, D, CD4, ...)"""
     @property
     def angles(self) -> Path[npt.NDArray[np.float64]]:
         """Array of incident angles of this incident species, on which the physical sputtering coefficient is tabulated
@@ -15505,36 +14028,36 @@ class _WallGenericGridVectorComponentsRphizArrayFromMany:
 
 class _WallIdentifierDynamicAos3ArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallIdentifierDynamicAos3Item: ...
+    def __getitem__(self, index: int | str) -> _WallIdentifierDynamicAos3Item: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallIdentifierDynamicAos3Many: ...
 
 class _WallIdentifierDynamicAos3ArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallIdentifierDynamicAos3Many: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallIdentifierDynamicAos3Many: ...
 
 class _WallIdentifierStaticArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallIdentifierStaticItem: ...
+    def __getitem__(self, index: int | str) -> _WallIdentifierStaticItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallIdentifierStaticMany: ...
 
 class _WallIdentifierStaticArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallIdentifierStaticMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallIdentifierStaticMany: ...
 
 class _WallLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _WallLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallLibraryMany: ...
 
 class _WallLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallLibraryMany: ...
 
 class _WallPlasmaCompositionNeutralElementArrayFromItem:
     @overload
@@ -15571,25 +14094,25 @@ class _WallRz1dDynamicAosTimeArrayFromMany:
 
 class _WallVessel2dElementArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallVessel2dElementItem: ...
+    def __getitem__(self, index: int | str) -> _WallVessel2dElementItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallVessel2dElementMany: ...
 
 class _WallVessel2dElementArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallVessel2dElementMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallVessel2dElementMany: ...
 
 class _WallVessel2dUnitArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallVessel2dUnitItem: ...
+    def __getitem__(self, index: int | str) -> _WallVessel2dUnitItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallVessel2dUnitMany: ...
 
 class _WallVessel2dUnitArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallVessel2dUnitMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallVessel2dUnitMany: ...
 
 class _Wall2dArrayFromItem:
     @overload
@@ -15604,25 +14127,25 @@ class _Wall2dArrayFromMany:
 
 class _Wall2dLimiterUnitArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _Wall2dLimiterUnitItem: ...
+    def __getitem__(self, index: int | str) -> _Wall2dLimiterUnitItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _Wall2dLimiterUnitMany: ...
 
 class _Wall2dLimiterUnitArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _Wall2dLimiterUnitMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _Wall2dLimiterUnitMany: ...
 
 class _Wall2dMobileUnitArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _Wall2dMobileUnitItem: ...
+    def __getitem__(self, index: int | str) -> _Wall2dMobileUnitItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _Wall2dMobileUnitMany: ...
 
 class _Wall2dMobileUnitArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _Wall2dMobileUnitMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _Wall2dMobileUnitMany: ...
 
 class _WallDescriptionGgdArrayFromItem:
     @overload
@@ -15659,47 +14182,47 @@ class _WallDescriptionGgdComponentArrayFromMany:
 
 class _WallDescriptionGgdEnergyIonArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdEnergyIonItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdEnergyIonItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdEnergyIonMany: ...
 
 class _WallDescriptionGgdEnergyIonArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdEnergyIonMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdEnergyIonMany: ...
 
 class _WallDescriptionGgdEnergyIonStateArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdEnergyIonStateItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdEnergyIonStateItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdEnergyIonStateMany: ...
 
 class _WallDescriptionGgdEnergyIonStateArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdEnergyIonStateMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdEnergyIonStateMany: ...
 
 class _WallDescriptionGgdEnergyNeutralArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdEnergyNeutralItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdEnergyNeutralItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdEnergyNeutralMany: ...
 
 class _WallDescriptionGgdEnergyNeutralArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdEnergyNeutralMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdEnergyNeutralMany: ...
 
 class _WallDescriptionGgdEnergyNeutralStateArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdEnergyNeutralStateItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdEnergyNeutralStateItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdEnergyNeutralStateMany: ...
 
 class _WallDescriptionGgdEnergyNeutralStateArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdEnergyNeutralStateMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdEnergyNeutralStateMany: ...
 
 class _WallDescriptionGgdGgdArrayFromItem:
     @overload
@@ -15725,91 +14248,91 @@ class _WallDescriptionGgdMaterialArrayFromMany:
 
 class _WallDescriptionGgdParticleIonArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdParticleIonItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdParticleIonItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdParticleIonMany: ...
 
 class _WallDescriptionGgdParticleIonArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdParticleIonMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdParticleIonMany: ...
 
 class _WallDescriptionGgdParticleIonStateArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdParticleIonStateItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdParticleIonStateItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdParticleIonStateMany: ...
 
 class _WallDescriptionGgdParticleIonStateArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdParticleIonStateMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdParticleIonStateMany: ...
 
 class _WallDescriptionGgdParticleNeutralArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdParticleNeutralItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdParticleNeutralItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdParticleNeutralMany: ...
 
 class _WallDescriptionGgdParticleNeutralArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdParticleNeutralMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdParticleNeutralMany: ...
 
 class _WallDescriptionGgdParticleNeutralStateArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdParticleNeutralStateItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdParticleNeutralStateItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdParticleNeutralStateMany: ...
 
 class _WallDescriptionGgdParticleNeutralStateArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdParticleNeutralStateMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdParticleNeutralStateMany: ...
 
 class _WallDescriptionGgdRecyclingIonArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdRecyclingIonItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdRecyclingIonItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdRecyclingIonMany: ...
 
 class _WallDescriptionGgdRecyclingIonArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdRecyclingIonMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdRecyclingIonMany: ...
 
 class _WallDescriptionGgdRecyclingIonStateArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdRecyclingIonStateItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdRecyclingIonStateItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdRecyclingIonStateMany: ...
 
 class _WallDescriptionGgdRecyclingIonStateArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdRecyclingIonStateMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdRecyclingIonStateMany: ...
 
 class _WallDescriptionGgdRecyclingNeutralArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdRecyclingNeutralItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdRecyclingNeutralItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdRecyclingNeutralMany: ...
 
 class _WallDescriptionGgdRecyclingNeutralArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdRecyclingNeutralMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdRecyclingNeutralMany: ...
 
 class _WallDescriptionGgdRecyclingNeutralStateArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallDescriptionGgdRecyclingNeutralStateItem: ...
+    def __getitem__(self, index: int | str) -> _WallDescriptionGgdRecyclingNeutralStateItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallDescriptionGgdRecyclingNeutralStateMany: ...
 
 class _WallDescriptionGgdRecyclingNeutralStateArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallDescriptionGgdRecyclingNeutralStateMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallDescriptionGgdRecyclingNeutralStateMany: ...
 
 class _WallDescriptionGgdThicknessArrayFromItem:
     @overload
@@ -15824,38 +14347,36 @@ class _WallDescriptionGgdThicknessArrayFromMany:
 
 class _WallGlobalQuantititesNeutralArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallGlobalQuantititesNeutralItem: ...
+    def __getitem__(self, index: int | str) -> _WallGlobalQuantititesNeutralItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallGlobalQuantititesNeutralMany: ...
 
 class _WallGlobalQuantititesNeutralArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallGlobalQuantititesNeutralMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallGlobalQuantititesNeutralMany: ...
 
 class _WallGlobalQuantititesNeutralOriginArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _WallGlobalQuantititesNeutralOriginItem: ...
+    def __getitem__(self, index: int | str) -> _WallGlobalQuantititesNeutralOriginItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _WallGlobalQuantititesNeutralOriginMany: ...
 
 class _WallGlobalQuantititesNeutralOriginArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _WallGlobalQuantititesNeutralOriginMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _WallGlobalQuantititesNeutralOriginMany: ...
 
 # --------------------------------------------------------------------------
 # wall root
 # --------------------------------------------------------------------------
 
 class _WallPaths:
-    """Description of the torus wall and its interaction with the plasma
-    """
+    """Description of the torus wall and its interaction with the plasma"""
 
     @property
     def temperature_reference(self) -> _WallTemperatureReferenceItem:
-        """Reference temperature for which the machine description data is given in this IDS
-        """
+        """Reference temperature for which the machine description data is given in this IDS"""
     @property
     def first_wall_surface_area(self) -> Path[float]:
         """First wall surface area
@@ -15882,16 +14403,13 @@ class _WallPaths:
         """
     @property
     def global_quantities(self) -> _WallGlobalQuantititesItem:
-        """Simple 0D description of plasma-wall interaction
-        """
+        """Simple 0D description of plasma-wall interaction"""
     @property
     def description_2d(self) -> _Wall2dArrayFromItem:
-        """Set of 2D wall descriptions, for each type of possible physics or engineering configurations necessary (gas tight vs wall with ports and holes, coarse vs fine representation, single contour limiter, disjoint gapped plasma facing components, ...). A simplified description of the toroidal extension of the 2D contours is also provided by using the phi_extensions nodes.
-        """
+        """Set of 2D wall descriptions, for each type of possible physics or engineering configurations necessary (gas tight vs wall with ports and holes, coarse vs fine representation, single contour limiter, disjoint gapped plasma facing components, ...). A simplified description of the toroidal extension of the 2D contours is also provided by using the phi_extensions nodes."""
     @property
     def description_ggd(self) -> _WallDescriptionGgdArrayFromItem:
-        """Set of 3D wall descriptions, described using the GGD, for each type of possible physics or engineering configurations necessary (gas tight vs wall with ports and holes, coarse vs fine representation, ...).
-        """
+        """Set of 3D wall descriptions, described using the GGD, for each type of possible physics or engineering configurations necessary (gas tight vs wall with ports and holes, coarse vs fine representation, ...)."""
     @property
     def code(self) -> _WallCodeItem: ...
 
@@ -15903,11 +14421,11 @@ class Magnetics:
     def get(self, path: Path[_T]) -> _T:
         """Read the data at `path` out of this IDS.
 
-        The shape of the result follows the shape of the index: an integer index
-        gives one value, a slice gathers. The dimensions are gained from left to right:
-        one per sliced level, in the order they appear on the path, then the leaf's own
-        dimensions. A sliced level which selects a different number of elements under
-        different elements above it would be jagged, and raises `IndexError`.
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
 
         An unset leaf reads back as the IMAS empty value: NaN for a float,
         -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
@@ -15921,217 +14439,166 @@ class Magnetics:
 # ==========================================================================
 
 class _MagneticsCodeItem:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _MagneticsLibraryArrayFromItem:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _MagneticsCodeMany:
-    """Generic decription of the code-specific parameters for the code that has produced this IDS
-    """
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software generating IDS
-        """
+        """Name of software generating IDS"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
     @property
     def output_flag(self) -> Path[npt.NDArray[np.int32]]:
-        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used.
-        """
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
     @property
     def library(self) -> _MagneticsLibraryArrayFromMany:
-        """List of external libraries used by the code that has produced this IDS
-        """
+        """List of external libraries used by the code that has produced this IDS"""
 
 class _MagneticsIdentifierStaticItem:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[int]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[str]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _MagneticsIdentifierStaticMany:
-    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified.
-    """
+    """Standard type for identifiers (static). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier
-        """
+        """Short string identifier"""
     @property
     def index(self) -> Path[npt.NDArray[np.int32]]:
-        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index.
-        """
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Verbose description
-        """
+        """Verbose description"""
 
 class _MagneticsLibraryItem:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[str]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[str]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[str]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[str]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[str]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[str]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _MagneticsLibraryMany:
-    """Library used by the code that has produced this IDS
-    """
+    """Library used by the code that has produced this IDS"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of software
-        """
+        """Name of software"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Short description of the software (type, purpose)
-        """
+        """Short description of the software (type, purpose)"""
     @property
     def commit(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique commit reference of software
-        """
+        """Unique commit reference of software"""
     @property
     def version(self) -> Path[npt.NDArray[np.str_]]:
-        """Unique version (tag) of software
-        """
+        """Unique version (tag) of software"""
     @property
     def repository(self) -> Path[npt.NDArray[np.str_]]:
-        """URL of software repository
-        """
+        """URL of software repository"""
     @property
     def parameters(self) -> Path[npt.NDArray[np.str_]]:
-        """List of the code specific parameters in XML format
-        """
+        """List of the code specific parameters in XML format"""
 
 class _MagneticsLineOfSight2pointsRzItem:
-    """Generic description of a line of sight, defined by two points, in R and Z only
-    """
+    """Generic description of a line of sight, defined by two points, in R and Z only"""
 
     @property
     def first_point(self) -> _MagneticsRz0dStaticItem:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _MagneticsRz0dStaticItem:
-        """Position of the second point
-        """
+        """Position of the second point"""
 
 class _MagneticsLineOfSight2pointsRzMany:
-    """Generic description of a line of sight, defined by two points, in R and Z only
-    """
+    """Generic description of a line of sight, defined by two points, in R and Z only"""
 
     @property
     def first_point(self) -> _MagneticsRz0dStaticMany:
-        """Position of the first point
-        """
+        """Position of the first point"""
     @property
     def second_point(self) -> _MagneticsRz0dStaticMany:
-        """Position of the second point
-        """
+        """Position of the second point"""
 
 class _MagneticsBpolProbeItem:
-    """Poloidal field probes
-    """
+    """Poloidal field probes"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> _MagneticsIdentifierStaticItem:
-        """Probe type
-        """
+        """Probe type"""
     @property
     def position(self) -> _MagneticsRphiz0dStaticItem:
-        """R, Z, Phi position of the coil centre
-        """
+        """R, Z, Phi position of the coil centre"""
     @property
     def poloidal_angle(self) -> Path[float]:
         """Angle of the sensor normal vector (vector parallel to the the axis of the coil, n on the diagram) with respect to horizontal plane (clockwise theta-like angle). Zero if sensor normal vector fully in the horizontal plane and oriented towards increasing major radius. Values in [0 , 2Pi]
@@ -16146,8 +14613,7 @@ class _MagneticsBpolProbeItem:
         """
     @property
     def indices_differential(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices (from the b_field_pol_probe array of structure) of the two probes used to build the field difference field(second index) - field(first index). Use only if ../type/index = 6, leave empty otherwise
-        """
+        """Indices (from the b_field_pol_probe array of structure) of the two probes used to build the field difference field(second index) - field(first index). Use only if ../type/index = 6, leave empty otherwise"""
     @property
     def bandwidth_3db(self) -> Path[npt.NDArray[np.float64]]:
         """3dB bandwith (first index : lower frequency bound, second index : upper frequency bound)
@@ -16168,8 +14634,7 @@ class _MagneticsBpolProbeItem:
         """
     @property
     def turns(self) -> Path[int]:
-        """Turns in the coil, including sign
-        """
+        """Turns in the coil, including sign"""
     @property
     def field(self) -> _MagneticsSignalFlt1dValidityItem:
         """Magnetic field component in direction of sensor normal axis (n) averaged over sensor volume defined by area and length, where n = cos(poloidal_angle)*cos(toroidal_angle)*grad(R) - sin(poloidal_angle)*grad(Z) + cos(poloidal_angle)*sin(toroidal_angle)*grad(Phi)/norm(grad(Phi))
@@ -16184,29 +14649,23 @@ class _MagneticsBpolProbeItem:
         """
     @property
     def non_linear_response(self) -> _MagneticsBpolProbeNonLinearItem:
-        """Non-linear response of the probe (typically in case of a Hall probe)
-        """
+        """Non-linear response of the probe (typically in case of a Hall probe)"""
 
 class _MagneticsBpolProbeMany:
-    """Poloidal field probes
-    """
+    """Poloidal field probes"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> _MagneticsIdentifierStaticMany:
-        """Probe type
-        """
+        """Probe type"""
     @property
     def position(self) -> _MagneticsRphiz0dStaticMany:
-        """R, Z, Phi position of the coil centre
-        """
+        """R, Z, Phi position of the coil centre"""
     @property
     def poloidal_angle(self) -> Path[npt.NDArray[np.float64]]:
         """Angle of the sensor normal vector (vector parallel to the the axis of the coil, n on the diagram) with respect to horizontal plane (clockwise theta-like angle). Zero if sensor normal vector fully in the horizontal plane and oriented towards increasing major radius. Values in [0 , 2Pi]
@@ -16221,8 +14680,7 @@ class _MagneticsBpolProbeMany:
         """
     @property
     def indices_differential(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices (from the b_field_pol_probe array of structure) of the two probes used to build the field difference field(second index) - field(first index). Use only if ../type/index = 6, leave empty otherwise
-        """
+        """Indices (from the b_field_pol_probe array of structure) of the two probes used to build the field difference field(second index) - field(first index). Use only if ../type/index = 6, leave empty otherwise"""
     @property
     def bandwidth_3db(self) -> Path[npt.NDArray[np.float64]]:
         """3dB bandwith (first index : lower frequency bound, second index : upper frequency bound)
@@ -16243,8 +14701,7 @@ class _MagneticsBpolProbeMany:
         """
     @property
     def turns(self) -> Path[npt.NDArray[np.int32]]:
-        """Turns in the coil, including sign
-        """
+        """Turns in the coil, including sign"""
     @property
     def field(self) -> _MagneticsSignalFlt1dValidityMany:
         """Magnetic field component in direction of sensor normal axis (n) averaged over sensor volume defined by area and length, where n = cos(poloidal_angle)*cos(toroidal_angle)*grad(R) - sin(poloidal_angle)*grad(Z) + cos(poloidal_angle)*sin(toroidal_angle)*grad(Phi)/norm(grad(Phi))
@@ -16259,12 +14716,10 @@ class _MagneticsBpolProbeMany:
         """
     @property
     def non_linear_response(self) -> _MagneticsBpolProbeNonLinearMany:
-        """Non-linear response of the probe (typically in case of a Hall probe)
-        """
+        """Non-linear response of the probe (typically in case of a Hall probe)"""
 
 class _MagneticsBpolProbeNonLinearItem:
-    """Non-linear response of the probe
-    """
+    """Non-linear response of the probe"""
 
     @property
     def b_field_linear(self) -> Path[npt.NDArray[np.float64]]:
@@ -16280,8 +14735,7 @@ class _MagneticsBpolProbeNonLinearItem:
         """
 
 class _MagneticsBpolProbeNonLinearMany:
-    """Non-linear response of the probe
-    """
+    """Non-linear response of the probe"""
 
     @property
     def b_field_linear(self) -> Path[npt.NDArray[np.float64]]:
@@ -16297,29 +14751,23 @@ class _MagneticsBpolProbeNonLinearMany:
         """
 
 class _MagneticsFluxLoopItem:
-    """Flux loops
-    """
+    """Flux loops"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> _MagneticsIdentifierStaticItem:
-        """Flux loop type
-        """
+        """Flux loop type"""
     @property
     def position(self) -> _MagneticsRphiz0dStaticArrayFromItem:
-        """List of (R,phi,Z) points defining the outline of the flux loop. Leave empty if ../type/index = 6 (differential loop)
-        """
+        """List of (R,phi,Z) points defining the outline of the flux loop. Leave empty if ../type/index = 6 (differential loop)"""
     @property
     def indices_differential(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices (from the flux_loop array of structures) of the two loops used to build a differential measurement: loop(second index) - loop(first index). Use only if ../type/index = 6, leave empty otherwise.
-        """
+        """Indices (from the flux_loop array of structures) of the two loops used to build a differential measurement: loop(second index) - loop(first index). Use only if ../type/index = 6, leave empty otherwise."""
     @property
     def area(self) -> Path[float]:
         """Effective area (ratio between flux and average magnetic field over the loop). Leave empty if ../type/index = 6 (differential loop)
@@ -16344,35 +14792,25 @@ class _MagneticsFluxLoopItem:
 
         Units: V
         """
-    @property
-    def greens(self) -> _MagneticsFluxLoopGreensItem:
-        """Greens tables: the poloidal flux at this flux loop per ampere flowing in each current source
-        """
 
 class _MagneticsFluxLoopMany:
-    """Flux loops
-    """
+    """Flux loops"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def type(self) -> _MagneticsIdentifierStaticMany:
-        """Flux loop type
-        """
+        """Flux loop type"""
     @property
     def position(self) -> _MagneticsRphiz0dStaticArrayFromMany:
-        """List of (R,phi,Z) points defining the outline of the flux loop. Leave empty if ../type/index = 6 (differential loop)
-        """
+        """List of (R,phi,Z) points defining the outline of the flux loop. Leave empty if ../type/index = 6 (differential loop)"""
     @property
     def indices_differential(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices (from the flux_loop array of structures) of the two loops used to build a differential measurement: loop(second index) - loop(first index). Use only if ../type/index = 6, leave empty otherwise.
-        """
+        """Indices (from the flux_loop array of structures) of the two loops used to build a differential measurement: loop(second index) - loop(first index). Use only if ../type/index = 6, leave empty otherwise."""
     @property
     def area(self) -> Path[npt.NDArray[np.float64]]:
         """Effective area (ratio between flux and average magnetic field over the loop). Leave empty if ../type/index = 6 (differential loop)
@@ -16397,69 +14835,147 @@ class _MagneticsFluxLoopMany:
 
         Units: V
         """
-    @property
-    def greens(self) -> _MagneticsFluxLoopGreensMany:
-        """Greens tables: the poloidal flux at this flux loop per ampere flowing in each current source
-        """
 
-class _MagneticsFluxLoopGreensItem:
-    """Custom (non-IMAS) structure, declared in custom_magnetics_keys.rs
-    """
-
-    @property
-    def pf_active(self) -> _MagneticsFluxLoopGreensPfActiveArrayFromItem:
-        """Active poloidal field coils, one entry per coil, in the same order as the `pf_active` IDS
-`coil` array of structures
-        """
-
-class _MagneticsFluxLoopGreensMany:
-    """Custom (non-IMAS) structure, declared in custom_magnetics_keys.rs
-    """
-
-    @property
-    def pf_active(self) -> _MagneticsFluxLoopGreensPfActiveArrayFromMany:
-        """Active poloidal field coils, one entry per coil, in the same order as the `pf_active` IDS
-`coil` array of structures
-        """
-
-class _MagneticsFluxLoopGreensPfActiveItem:
-    """Custom (non-IMAS) structure, declared in custom_magnetics_keys.rs
+class _MagneticsIsofluxItem:
+    """An isoflux constraint: two points, `position_1` and `position_2`, which lie on the same flux surface, so that the poloidal flux at the first minus the poloidal flux at the second is zero.
+    The points can move, so each is a time trace, on the constraint's own timebase, `time`; a time where either point is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
     """
 
     @property
     def name(self) -> Path[str]:
-        """Name of the coil, matching `pf_active/coil/name`, e.g. `"BVL"`
+        """Short string identifier, unique within the isoflux constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/name`"""
+    @property
+    def description(self) -> Path[str]:
+        """Description, e.g. where the two points are read from"""
+    @property
+    def position_1(self) -> _MagneticsPositionDynamicItem:
+        """The first point, at each `time`"""
+    @property
+    def position_2(self) -> _MagneticsPositionDynamicItem:
+        """The second point, at each `time`"""
+    @property
+    def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the points at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+        A time with a negative value is not fitted. Empty when every time is valid
         """
     @property
-    def value(self) -> Path[float]:
-        """Poloidal flux at the flux loop, per ampere in the coil
+    def validity(self) -> Path[int]:
+        """Indicator of the validity of the points for the whole acquisition period, with the values of `validity_timed`.
+        A negative value means the constraint is not fitted at all. Unset when the points are valid
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """The constraint's timebase, which `position_1`, `position_2` and `validity_timed` are on
 
-        Units: Wb.A^-1
+        Units: s
         """
 
-class _MagneticsFluxLoopGreensPfActiveMany:
-    """Custom (non-IMAS) structure, declared in custom_magnetics_keys.rs
+class _MagneticsIsofluxMany:
+    """An isoflux constraint: two points, `position_1` and `position_2`, which lie on the same flux surface, so that the poloidal flux at the first minus the poloidal flux at the second is zero.
+    The points can move, so each is a time trace, on the constraint's own timebase, `time`; a time where either point is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
     """
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the coil, matching `pf_active/coil/name`, e.g. `"BVL"`
+        """Short string identifier, unique within the isoflux constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/name`"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Description, e.g. where the two points are read from"""
+    @property
+    def position_1(self) -> _MagneticsPositionDynamicMany:
+        """The first point, at each `time`"""
+    @property
+    def position_2(self) -> _MagneticsPositionDynamicMany:
+        """The second point, at each `time`"""
+    @property
+    def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the points at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+        A time with a negative value is not fitted. Empty when every time is valid
         """
     @property
-    def value(self) -> Path[npt.NDArray[np.float64]]:
-        """Poloidal flux at the flux loop, per ampere in the coil
+    def validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the points for the whole acquisition period, with the values of `validity_timed`.
+        A negative value means the constraint is not fitted at all. Unset when the points are valid
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """The constraint's timebase, which `position_1`, `position_2` and `validity_timed` are on
 
-        Units: Wb.A^-1
+        Units: s
         """
 
-class _MagneticsMethodDistinctItem:
-    """Processed quantities derived from the magnetic measurements, using various methods
+class _MagneticsIsofluxBoundaryItem:
+    """An isoflux boundary constraint: a point, `position`, which lies on the plasma boundary, so that the poloidal flux there minus the poloidal flux at the boundary is zero.
+    The point can move, so it is a time trace, on the constraint's own timebase, `time`; a time where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
     """
 
     @property
-    def method_name(self) -> Path[str]:
-        """Name of the calculation method
+    def name(self) -> Path[str]:
+        """Short string identifier, unique within the isoflux boundary constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux_boundary/isoflux_boundary(i1)/name`"""
+    @property
+    def description(self) -> Path[str]:
+        """Description, e.g. where the point is read from"""
+    @property
+    def position(self) -> _MagneticsPositionDynamicItem:
+        """The point, at each `time`"""
+    @property
+    def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+        A time with a negative value is not fitted. Empty when every time is valid
         """
+    @property
+    def validity(self) -> Path[int]:
+        """Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.
+        A negative value means the constraint is not fitted at all. Unset when the point is valid
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """The constraint's timebase, which `position` and `validity_timed` are on
+
+        Units: s
+        """
+
+class _MagneticsIsofluxBoundaryMany:
+    """An isoflux boundary constraint: a point, `position`, which lies on the plasma boundary, so that the poloidal flux there minus the poloidal flux at the boundary is zero.
+    The point can move, so it is a time trace, on the constraint's own timebase, `time`; a time where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Short string identifier, unique within the isoflux boundary constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux_boundary/isoflux_boundary(i1)/name`"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Description, e.g. where the point is read from"""
+    @property
+    def position(self) -> _MagneticsPositionDynamicMany:
+        """The point, at each `time`"""
+    @property
+    def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+        A time with a negative value is not fitted. Empty when every time is valid
+        """
+    @property
+    def validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.
+        A negative value means the constraint is not fitted at all. Unset when the point is valid
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """The constraint's timebase, which `position` and `validity_timed` are on
+
+        Units: s
+        """
+
+class _MagneticsMethodDistinctItem:
+    """Processed quantities derived from the magnetic measurements, using various methods"""
+
+    @property
+    def method_name(self) -> Path[str]:
+        """Name of the calculation method"""
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
         """Data
@@ -16474,13 +14990,11 @@ class _MagneticsMethodDistinctItem:
         """
 
 class _MagneticsMethodDistinctMany:
-    """Processed quantities derived from the magnetic measurements, using various methods
-    """
+    """Processed quantities derived from the magnetic measurements, using various methods"""
 
     @property
     def method_name(self) -> Path[npt.NDArray[np.str_]]:
-        """Name of the calculation method
-        """
+        """Name of the calculation method"""
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
         """Data
@@ -16494,30 +15008,60 @@ class _MagneticsMethodDistinctMany:
         Units: s
         """
 
-class _MagneticsRogowskiItem:
-    """Rogowski coil
+class _MagneticsPositionDynamicItem:
+    """A point in the poloidal plane which can move: its major radius and height at each time of the structure holding it, `../time`
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
     """
 
     @property
-    def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
+    def r(self) -> Path[npt.NDArray[np.float64]]:
+        """Major radius, at each `../time`
+
+        Units: m
         """
+    @property
+    def z(self) -> Path[npt.NDArray[np.float64]]:
+        """Height, at each `../time`
+
+        Units: m
+        """
+
+class _MagneticsPositionDynamicMany:
+    """A point in the poloidal plane which can move: its major radius and height at each time of the structure holding it, `../time`
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+    """
+
+    @property
+    def r(self) -> Path[npt.NDArray[np.float64]]:
+        """Major radius, at each `../time`
+
+        Units: m
+        """
+    @property
+    def z(self) -> Path[npt.NDArray[np.float64]]:
+        """Height, at each `../time`
+
+        Units: m
+        """
+
+class _MagneticsRogowskiItem:
+    """Rogowski coil"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def measured_quantity(self) -> _MagneticsIdentifierStaticItem:
-        """Quantity measured by the sensor
-        """
+        """Quantity measured by the sensor"""
     @property
     def position(self) -> _MagneticsRphiz0dStaticArrayFromItem:
-        """List of (R,Z,phi) points defining the position of the coil guiding centre. Values defining a single segment must be entered in contiguous order
-        """
+        """List of (R,Z,phi) points defining the position of the coil guiding centre. Values defining a single segment must be entered in contiguous order"""
     @property
     def indices_compound(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices (from the rogowski_coil array of structure) of the partial Rogowskis used to build the coumpound signal (sum of the partial Rogowski signals). Can be set to any unique integer value for each section of a compound Rogowski coil. Use only if ../measure_quantity/index = 5, leave empty otherwise
-        """
+        """Indices (from the rogowski_coil array of structure) of the partial Rogowskis used to build the coumpound signal (sum of the partial Rogowski signals). Can be set to any unique integer value for each section of a compound Rogowski coil. Use only if ../measure_quantity/index = 5, leave empty otherwise"""
     @property
     def area(self) -> Path[float]:
         """Effective area of the loop wrapped around the guiding centre. In case of multiple layers, sum of the areas of each layer
@@ -16538,29 +15082,23 @@ class _MagneticsRogowskiItem:
         """
 
 class _MagneticsRogowskiMany:
-    """Rogowski coil
-    """
+    """Rogowski coil"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def measured_quantity(self) -> _MagneticsIdentifierStaticMany:
-        """Quantity measured by the sensor
-        """
+        """Quantity measured by the sensor"""
     @property
     def position(self) -> _MagneticsRphiz0dStaticArrayFromMany:
-        """List of (R,Z,phi) points defining the position of the coil guiding centre. Values defining a single segment must be entered in contiguous order
-        """
+        """List of (R,Z,phi) points defining the position of the coil guiding centre. Values defining a single segment must be entered in contiguous order"""
     @property
     def indices_compound(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices (from the rogowski_coil array of structure) of the partial Rogowskis used to build the coumpound signal (sum of the partial Rogowski signals). Can be set to any unique integer value for each section of a compound Rogowski coil. Use only if ../measure_quantity/index = 5, leave empty otherwise
-        """
+        """Indices (from the rogowski_coil array of structure) of the partial Rogowskis used to build the coumpound signal (sum of the partial Rogowski signals). Can be set to any unique integer value for each section of a compound Rogowski coil. Use only if ../measure_quantity/index = 5, leave empty otherwise"""
     @property
     def area(self) -> Path[npt.NDArray[np.float64]]:
         """Effective area of the loop wrapped around the guiding centre. In case of multiple layers, sum of the areas of each layer
@@ -16581,21 +15119,17 @@ class _MagneticsRogowskiMany:
         """
 
 class _MagneticsShuntItem:
-    """Shunt for current measurement (often located in the divertor structure)
-    """
+    """Shunt for current measurement (often located in the divertor structure)"""
 
     @property
     def name(self) -> Path[str]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[str]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def position(self) -> _MagneticsLineOfSight2pointsRzItem:
-        """Position of shunt terminals
-        """
+        """Position of shunt terminals"""
     @property
     def resistance(self) -> Path[float]:
         """Shunt resistance
@@ -16610,33 +15144,26 @@ class _MagneticsShuntItem:
         """
     @property
     def divertor_index(self) -> Path[int]:
-        """If the shunt is located on a given divertor, index of that divertor in the divertors IDS
-        """
+        """If the shunt is located on a given divertor, index of that divertor in the divertors IDS"""
     @property
     def target_index(self) -> Path[int]:
-        """If the shunt is located on a divertor target, index of that target in the divertors IDS
-        """
+        """If the shunt is located on a divertor target, index of that target in the divertors IDS"""
     @property
     def tile_index(self) -> Path[int]:
-        """If the shunt is located on a divertor tile, index of that tile in the divertors IDS
-        """
+        """If the shunt is located on a divertor tile, index of that tile in the divertors IDS"""
 
 class _MagneticsShuntMany:
-    """Shunt for current measurement (often located in the divertor structure)
-    """
+    """Shunt for current measurement (often located in the divertor structure)"""
 
     @property
     def name(self) -> Path[npt.NDArray[np.str_]]:
-        """Short string identifier (unique for a given device)
-        """
+        """Short string identifier (unique for a given device)"""
     @property
     def description(self) -> Path[npt.NDArray[np.str_]]:
-        """Description, e.g. “channel viewing the upper divertor”
-        """
+        """Description, e.g. “channel viewing the upper divertor”"""
     @property
     def position(self) -> _MagneticsLineOfSight2pointsRzMany:
-        """Position of shunt terminals
-        """
+        """Position of shunt terminals"""
     @property
     def resistance(self) -> Path[npt.NDArray[np.float64]]:
         """Shunt resistance
@@ -16651,20 +15178,80 @@ class _MagneticsShuntMany:
         """
     @property
     def divertor_index(self) -> Path[npt.NDArray[np.int32]]:
-        """If the shunt is located on a given divertor, index of that divertor in the divertors IDS
-        """
+        """If the shunt is located on a given divertor, index of that divertor in the divertors IDS"""
     @property
     def target_index(self) -> Path[npt.NDArray[np.int32]]:
-        """If the shunt is located on a divertor target, index of that target in the divertors IDS
-        """
+        """If the shunt is located on a divertor target, index of that target in the divertors IDS"""
     @property
     def tile_index(self) -> Path[npt.NDArray[np.int32]]:
-        """If the shunt is located on a divertor tile, index of that tile in the divertors IDS
+        """If the shunt is located on a divertor tile, index of that tile in the divertors IDS"""
+
+class _MagneticsStationaryPointItem:
+    """A stationary point constraint: a point, `position`, where both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, are zero, either an X-point or the magnetic axis.
+    The point can move, so it is a time trace, on the constraint's own timebase, `time`; a time where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Short string identifier, unique within the stationary point constraints, e.g. `"MAGNETIC_AXIS"` or `"X_POINT_LOWER"`, matching its fit settings, `equilibrium_settings/constraints/stationary_point/stationary_point(i1)/name`"""
+    @property
+    def description(self) -> Path[str]:
+        """Description, e.g. whether the point is the magnetic axis or an X-point, and where it is read from"""
+    @property
+    def position(self) -> _MagneticsPositionDynamicItem:
+        """The point, at each `time`"""
+    @property
+    def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+        A time with a negative value is not fitted. Empty when every time is valid
+        """
+    @property
+    def validity(self) -> Path[int]:
+        """Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.
+        A negative value means the constraint is not fitted at all. Unset when the point is valid
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """The constraint's timebase, which `position` and `validity_timed` are on
+
+        Units: s
+        """
+
+class _MagneticsStationaryPointMany:
+    """A stationary point constraint: a point, `position`, where both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, are zero, either an X-point or the magnetic axis.
+    The point can move, so it is a time trace, on the constraint's own timebase, `time`; a time where it is NaN is not fitted
+    Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Short string identifier, unique within the stationary point constraints, e.g. `"MAGNETIC_AXIS"` or `"X_POINT_LOWER"`, matching its fit settings, `equilibrium_settings/constraints/stationary_point/stationary_point(i1)/name`"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Description, e.g. whether the point is the magnetic axis or an X-point, and where it is read from"""
+    @property
+    def position(self) -> _MagneticsPositionDynamicMany:
+        """The point, at each `time`"""
+    @property
+    def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+        A time with a negative value is not fitted. Empty when every time is valid
+        """
+    @property
+    def validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.
+        A negative value means the constraint is not fitted at all. Unset when the point is valid
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """The constraint's timebase, which `position` and `validity_timed` are on
+
+        Units: s
         """
 
 class _MagneticsRphiz0dStaticItem:
-    """Structure for R, Z, Phi positions (0D, static)
-    """
+    """Structure for R, Z, Phi positions (0D, static)"""
 
     @property
     def r(self) -> Path[float]:
@@ -16686,8 +15273,7 @@ class _MagneticsRphiz0dStaticItem:
         """
 
 class _MagneticsRphiz0dStaticMany:
-    """Structure for R, Z, Phi positions (0D, static)
-    """
+    """Structure for R, Z, Phi positions (0D, static)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -16709,8 +15295,7 @@ class _MagneticsRphiz0dStaticMany:
         """
 
 class _MagneticsRz0dStaticItem:
-    """Structure for a single R, Z position (0D, static)
-    """
+    """Structure for a single R, Z position (0D, static)"""
 
     @property
     def r(self) -> Path[float]:
@@ -16726,8 +15311,7 @@ class _MagneticsRz0dStaticItem:
         """
 
 class _MagneticsRz0dStaticMany:
-    """Structure for a single R, Z position (0D, static)
-    """
+    """Structure for a single R, Z position (0D, static)"""
 
     @property
     def r(self) -> Path[npt.NDArray[np.float64]]:
@@ -16743,8 +15327,7 @@ class _MagneticsRz0dStaticMany:
         """
 
 class _MagneticsSignalFlt1dValidityItem:
-    """Signal (FLT_1D) with its time base and validity flags
-    """
+    """Signal (FLT_1D) with its time base and validity flags"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -16754,12 +15337,10 @@ class _MagneticsSignalFlt1dValidityItem:
         """
     @property
     def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
-        """Indicator of the validity of the data for each time slice. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)
-        """
+        """Indicator of the validity of the data for each time slice. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)"""
     @property
     def validity(self) -> Path[int]:
-        """Indicator of the validity of the data for the whole acquisition period. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)
-        """
+        """Indicator of the validity of the data for the whole acquisition period. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -16768,8 +15349,7 @@ class _MagneticsSignalFlt1dValidityItem:
         """
 
 class _MagneticsSignalFlt1dValidityMany:
-    """Signal (FLT_1D) with its time base and validity flags
-    """
+    """Signal (FLT_1D) with its time base and validity flags"""
 
     @property
     def data(self) -> Path[npt.NDArray[np.float64]]:
@@ -16779,12 +15359,10 @@ class _MagneticsSignalFlt1dValidityMany:
         """
     @property
     def validity_timed(self) -> Path[npt.NDArray[np.int32]]:
-        """Indicator of the validity of the data for each time slice. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)
-        """
+        """Indicator of the validity of the data for each time slice. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)"""
     @property
     def validity(self) -> Path[npt.NDArray[np.int32]]:
-        """Indicator of the validity of the data for the whole acquisition period. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)
-        """
+        """Indicator of the validity of the data for the whole acquisition period. 0: valid from automated processing, 1: valid and certified by the diagnostic RO; - 1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity)"""
     @property
     def time(self) -> Path[npt.NDArray[np.float64]]:
         """Time
@@ -16798,47 +15376,58 @@ class _MagneticsSignalFlt1dValidityMany:
 
 class _MagneticsLibraryArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _MagneticsLibraryItem: ...
+    def __getitem__(self, index: int | str) -> _MagneticsLibraryItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _MagneticsLibraryMany: ...
 
 class _MagneticsLibraryArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _MagneticsLibraryMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsLibraryMany: ...
 
 class _MagneticsBpolProbeArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _MagneticsBpolProbeItem: ...
+    def __getitem__(self, index: int | str) -> _MagneticsBpolProbeItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _MagneticsBpolProbeMany: ...
 
 class _MagneticsBpolProbeArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _MagneticsBpolProbeMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsBpolProbeMany: ...
 
 class _MagneticsFluxLoopArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _MagneticsFluxLoopItem: ...
+    def __getitem__(self, index: int | str) -> _MagneticsFluxLoopItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _MagneticsFluxLoopMany: ...
 
 class _MagneticsFluxLoopArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _MagneticsFluxLoopMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsFluxLoopMany: ...
 
-class _MagneticsFluxLoopGreensPfActiveArrayFromItem:
+class _MagneticsIsofluxArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _MagneticsFluxLoopGreensPfActiveItem: ...
+    def __getitem__(self, index: int | str) -> _MagneticsIsofluxItem: ...
     @overload
-    def __getitem__(self, index: slice | list[int]) -> _MagneticsFluxLoopGreensPfActiveMany: ...
+    def __getitem__(self, index: slice | list[int]) -> _MagneticsIsofluxMany: ...
 
-class _MagneticsFluxLoopGreensPfActiveArrayFromMany:
+class _MagneticsIsofluxArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _MagneticsFluxLoopGreensPfActiveMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsIsofluxMany: ...
+
+class _MagneticsIsofluxBoundaryArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _MagneticsIsofluxBoundaryItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _MagneticsIsofluxBoundaryMany: ...
+
+class _MagneticsIsofluxBoundaryArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsIsofluxBoundaryMany: ...
 
 class _MagneticsMethodDistinctArrayFromItem:
     @overload
@@ -16853,25 +15442,36 @@ class _MagneticsMethodDistinctArrayFromMany:
 
 class _MagneticsRogowskiArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _MagneticsRogowskiItem: ...
+    def __getitem__(self, index: int | str) -> _MagneticsRogowskiItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _MagneticsRogowskiMany: ...
 
 class _MagneticsRogowskiArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _MagneticsRogowskiMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsRogowskiMany: ...
 
 class _MagneticsShuntArrayFromItem:
     @overload
-    def __getitem__(self, index: int) -> _MagneticsShuntItem: ...
+    def __getitem__(self, index: int | str) -> _MagneticsShuntItem: ...
     @overload
     def __getitem__(self, index: slice | list[int]) -> _MagneticsShuntMany: ...
 
 class _MagneticsShuntArrayFromMany:
     # A level above has already been sliced, so whatever this one is indexed with,
     # the values are still gathered.
-    def __getitem__(self, index: int | slice | list[int]) -> _MagneticsShuntMany: ...
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsShuntMany: ...
+
+class _MagneticsStationaryPointArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _MagneticsStationaryPointItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _MagneticsStationaryPointMany: ...
+
+class _MagneticsStationaryPointArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _MagneticsStationaryPointMany: ...
 
 class _MagneticsRphiz0dStaticArrayFromItem:
     @overload
@@ -16889,33 +15489,26 @@ class _MagneticsRphiz0dStaticArrayFromMany:
 # --------------------------------------------------------------------------
 
 class _MagneticsPaths:
-    """Magnetic diagnostics for equilibrium identification and plasma shape control.
-    """
+    """Magnetic diagnostics for equilibrium identification and plasma shape control."""
 
     @property
     def flux_loop(self) -> _MagneticsFluxLoopArrayFromItem:
-        """Flux loops; partial flux loops can be described. In case of differential loops, the geometry of differential flux loops is stored in the flux_loop indices of the primitive loops. Signals may be stored on the primitive loop indices but this is optional if the index of the primitive loop is referenced by a differential loop index
-        """
+        """Flux loops; partial flux loops can be described. In case of differential loops, the geometry of differential flux loops is stored in the flux_loop indices of the primitive loops. Signals may be stored on the primitive loop indices but this is optional if the index of the primitive loop is referenced by a differential loop index"""
     @property
     def b_field_pol_probe(self) -> _MagneticsBpolProbeArrayFromItem:
-        """Poloidal field probes
-        """
+        """Poloidal field probes"""
     @property
     def b_field_pol_probe_equivalent(self) -> Path[npt.NDArray[np.int32]]:
-        """Indices of equivalent poloidal field probes (from the b_field_pol_probe array) that differ only by their toroidal position and have the same (R,Z) position and the same coil orientation (poloidal and toroidal angles). Sets of equivalent probes (i.e. sets of (R, Z, poloidal_angle and toroidal_angle) values) are grouped by the first coordinate and the coils belonging to a given set are listed along the second coordinate. As an example, if there are N probes in a poloidal cross section that are replicated at the same poloidal positions and with the same orientation at 8 toroidal positions, the matrix will be of size Nx8.
-        """
+        """Indices of equivalent poloidal field probes (from the b_field_pol_probe array) that differ only by their toroidal position and have the same (R,Z) position and the same coil orientation (poloidal and toroidal angles). Sets of equivalent probes (i.e. sets of (R, Z, poloidal_angle and toroidal_angle) values) are grouped by the first coordinate and the coils belonging to a given set are listed along the second coordinate. As an example, if there are N probes in a poloidal cross section that are replicated at the same poloidal positions and with the same orientation at 8 toroidal positions, the matrix will be of size Nx8."""
     @property
     def b_field_phi_probe(self) -> _MagneticsBpolProbeArrayFromItem:
-        """Toroidal field probes
-        """
+        """Toroidal field probes"""
     @property
     def rogowski_coil(self) -> _MagneticsRogowskiArrayFromItem:
-        """Set of Rogowski coils. If some of the coils form a compound Rogowski sensor, they must be entered in contiguous order
-        """
+        """Set of Rogowski coils. If some of the coils form a compound Rogowski sensor, they must be entered in contiguous order"""
     @property
     def shunt(self) -> _MagneticsShuntArrayFromItem:
-        """Set of shunt resistances through which currents in the divertor structure are measured. Shunts are modelled as piecewise straight line segments in the poloidal plane.
-        """
+        """Set of shunt resistances through which currents in the divertor structure are measured. Shunts are modelled as piecewise straight line segments in the poloidal plane."""
     @property
     def ip(self) -> _MagneticsMethodDistinctArrayFromItem:
         """Plasma current. Positive sign means counter-clockwise when viewed from above. The array of structure corresponds to a set of calculation methods (starting with the generally recommended method).
@@ -16936,5 +15529,6244 @@ class _MagneticsPaths:
         """
     @property
     def code(self) -> _MagneticsCodeItem: ...
+    @property
+    def isoflux(self) -> _MagneticsIsofluxArrayFromItem:
+        """Set of isoflux constraints, each a pair of points which lie on the same flux surface.
+        The data dictionary has no node for them
+        """
+    @property
+    def isoflux_boundary(self) -> _MagneticsIsofluxBoundaryArrayFromItem:
+        """Set of isoflux boundary constraints, each a point which lies on the plasma boundary.
+        The data dictionary has no node for them
+        """
+    @property
+    def stationary_point(self) -> _MagneticsStationaryPointArrayFromItem:
+        """Set of stationary point constraints, each a point where both derivatives of the poloidal flux are zero: an X-point or the magnetic axis.
+        The data dictionary has no node for them
+        """
 
 magnetics_paths: _MagneticsPaths
+
+class CoreProfiles:
+    """Core plasma profiles"""
+
+    def get(self, path: Path[_T]) -> _T:
+        """Read the data at `path` out of this IDS.
+
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
+
+        An unset leaf reads back as the IMAS empty value: NaN for a float,
+        -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
+        """
+    def __len__(self) -> int:
+        """The number of time slices held by this IDS."""
+    def __repr__(self) -> str: ...
+
+# ==========================================================================
+# core_profiles path nodes
+# ==========================================================================
+
+class _CoreProfilesBTorVacuum1Item:
+    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS"""
+
+    @property
+    def r0(self) -> Path[float]:
+        """Reference major radius where the vacuum toroidal magnetic field is given (usually a fixed position such as the middle of the vessel at the equatorial midplane)
+
+        Units: m
+        """
+    @property
+    def b0(self) -> Path[npt.NDArray[np.float64]]:
+        """Vacuum toroidal field at R0 [T]; Positive sign means counter-clockwise when viewed from above. The product R0B0 must be consistent with the b_tor_vacuum_r field of the tf IDS.
+
+        Units: T
+        """
+
+class _CoreProfilesBTorVacuum1Many:
+    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS"""
+
+    @property
+    def r0(self) -> Path[npt.NDArray[np.float64]]:
+        """Reference major radius where the vacuum toroidal magnetic field is given (usually a fixed position such as the middle of the vessel at the equatorial midplane)
+
+        Units: m
+        """
+    @property
+    def b0(self) -> Path[npt.NDArray[np.float64]]:
+        """Vacuum toroidal field at R0 [T]; Positive sign means counter-clockwise when viewed from above. The product R0B0 must be consistent with the b_tor_vacuum_r field of the tf IDS.
+
+        Units: T
+        """
+
+class _CoreProfilesCodeItem:
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of software generating IDS"""
+    @property
+    def description(self) -> Path[str]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[str]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[str]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[str]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[str]:
+        """List of the code specific parameters in XML format"""
+    @property
+    def output_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
+    @property
+    def library(self) -> _CoreProfilesLibraryArrayFromItem:
+        """List of external libraries used by the code that has produced this IDS"""
+
+class _CoreProfilesCodeMany:
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of software generating IDS"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[npt.NDArray[np.str_]]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[npt.NDArray[np.str_]]:
+        """List of the code specific parameters in XML format"""
+    @property
+    def output_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
+    @property
+    def library(self) -> _CoreProfilesLibraryArrayFromMany:
+        """List of external libraries used by the code that has produced this IDS"""
+
+class _CoreProfilesCoreProfile2dIonsItem:
+    """2D quantities related to a given ion species"""
+
+    @property
+    def element(self) -> _CoreProfilesPlasmaCompositionNeutralElementArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[float]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed), volume averaged over plasma radius
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
+    @property
+    def ion_index(self) -> Path[int]:
+        """Index of the corresponding ion species in the ../../../profiles_1d/ion array"""
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature (average over charge states when multiple charge states are considered)
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency  (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken) (average over charge states when multiple charge states are considered)
+
+        Units: rad.s^-1
+        """
+    @property
+    def velocity(self) -> _CoreProfiles2dVectorComponents2Item:
+        """Velocity (average over charge states when multiple charge states are considered) at the position of maximum major radius on every flux surface
+
+        Units: m.s^-1
+        """
+    @property
+    def multiple_states_flag(self) -> Path[int]:
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
+    @property
+    def state(self) -> _CoreProfiles2dIonsStatesArrayFromItem:
+        """Quantities related to the different states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreProfilesCoreProfile2dIonsMany:
+    """2D quantities related to a given ion species"""
+
+    @property
+    def element(self) -> _CoreProfilesPlasmaCompositionNeutralElementArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed), volume averaged over plasma radius
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
+    @property
+    def ion_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Index of the corresponding ion species in the ../../../profiles_1d/ion array"""
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature (average over charge states when multiple charge states are considered)
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency  (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken) (average over charge states when multiple charge states are considered)
+
+        Units: rad.s^-1
+        """
+    @property
+    def velocity(self) -> _CoreProfiles2dVectorComponents2Many:
+        """Velocity (average over charge states when multiple charge states are considered) at the position of maximum major radius on every flux surface
+
+        Units: m.s^-1
+        """
+    @property
+    def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
+    @property
+    def state(self) -> _CoreProfiles2dIonsStatesArrayFromMany:
+        """Quantities related to the different states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreProfilesCoreProfileIonsItem:
+    """Quantities related to a given ion species"""
+
+    @property
+    def element(self) -> _CoreProfilesPlasmaCompositionNeutralElementArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[float]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed), volume averaged over plasma radius
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
+    @property
+    def neutral_index(self) -> Path[int]:
+        """Index of the corresponding neutral species in the ../../neutral array"""
+    @property
+    def z_ion_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average charge of the ion species (sum of states charge weighted by state density and divided by ion density)
+
+        Units: 1
+        """
+    @property
+    def z_ion_square_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average square charge of the ion species (sum of states square charge weighted by state density and divided by ion density)
+
+        Units: 1
+        """
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature (average over charge states when multiple charge states are considered)
+
+        Units: eV
+        """
+    @property
+    def temperature_validity(self) -> Path[int]:
+        """Indicator of the validity of the temperature profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def temperature_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the temperature profile
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_validity(self) -> Path[int]:
+        """Indicator of the validity of the density profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def density_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the density profile
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency  (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken) (average over charge states when multiple charge states are considered)
+
+        Units: rad.s^-1
+        """
+    @property
+    def velocity(self) -> _CoreProfilesVectorComponents2Item:
+        """Velocity (average over charge states when multiple charge states are considered) at the position of maximum major radius on every flux surface
+
+        Units: m.s^-1
+        """
+    @property
+    def multiple_states_flag(self) -> Path[int]:
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
+    @property
+    def state(self) -> _CoreProfilesIonsChargeStates2ArrayFromItem:
+        """Quantities related to the different states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreProfilesCoreProfileIonsMany:
+    """Quantities related to a given ion species"""
+
+    @property
+    def element(self) -> _CoreProfilesPlasmaCompositionNeutralElementArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed), volume averaged over plasma radius
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
+    @property
+    def neutral_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Index of the corresponding neutral species in the ../../neutral array"""
+    @property
+    def z_ion_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average charge of the ion species (sum of states charge weighted by state density and divided by ion density)
+
+        Units: 1
+        """
+    @property
+    def z_ion_square_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average square charge of the ion species (sum of states square charge weighted by state density and divided by ion density)
+
+        Units: 1
+        """
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature (average over charge states when multiple charge states are considered)
+
+        Units: eV
+        """
+    @property
+    def temperature_validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the temperature profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def temperature_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the temperature profile
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the density profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def density_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the density profile
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency  (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken) (average over charge states when multiple charge states are considered)
+
+        Units: rad.s^-1
+        """
+    @property
+    def velocity(self) -> _CoreProfilesVectorComponents2Many:
+        """Velocity (average over charge states when multiple charge states are considered) at the position of maximum major radius on every flux surface
+
+        Units: m.s^-1
+        """
+    @property
+    def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
+    @property
+    def state(self) -> _CoreProfilesIonsChargeStates2ArrayFromMany:
+        """Quantities related to the different states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreProfilesCoreProfileNeutralItem:
+    """Quantities related to a given neutral species"""
+
+    @property
+    def element(self) -> _CoreProfilesPlasmaCompositionNeutralElementArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def name(self) -> Path[str]:
+        """String identifying the species (e.g. H, D, T, He, C, D2, DT, CD4, ...)"""
+    @property
+    def ion_index(self) -> Path[int]:
+        """Index of the corresponding ion species in the ../../ion array"""
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature (average over charge states when multiple charge states are considered)
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def multiple_states_flag(self) -> Path[int]:
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
+    @property
+    def state(self) -> _CoreProfilesNeutralStateArrayFromItem:
+        """Quantities related to the different states of the species (energy, excitation, ...)"""
+
+class _CoreProfilesCoreProfileNeutralMany:
+    """Quantities related to a given neutral species"""
+
+    @property
+    def element(self) -> _CoreProfilesPlasmaCompositionNeutralElementArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying the species (e.g. H, D, T, He, C, D2, DT, CD4, ...)"""
+    @property
+    def ion_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Index of the corresponding ion species in the ../../ion array"""
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature (average over charge states when multiple charge states are considered)
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles (sum over charge states when multiple charge states are considered)
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2) (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure  (sum over charge states when multiple charge states are considered)
+
+        Units: Pa
+        """
+    @property
+    def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
+    @property
+    def state(self) -> _CoreProfilesNeutralStateArrayFromMany:
+        """Quantities related to the different states of the species (energy, excitation, ...)"""
+
+class _CoreProfiles1dFitItem:
+    """Core profile fit information"""
+
+    @property
+    def measured(self) -> Path[npt.NDArray[np.float64]]:
+        """Measured values
+
+        Units: mixed
+        """
+    @property
+    def source(self) -> Path[list[str]]:
+        """Path to the source data for each measurement in the IMAS data dictionary, e.g. ece/channel(i)/t_e for the electron temperature on the i-th channel in the ECE IDS"""
+    @property
+    def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
+        """Exact time slices used from the time array of the measurement source data. The time slice is indicated for each measurement point considered in the fit since measurements may come from different and thus asynchronous diagnostics. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def time_measurement_slice_method(self) -> _CoreProfilesIdentifierDynamicAos3Item:
+        """Method used to slice the data : index = 0 means using exact time slice of the measurement, 1 means linear interpolation, ..."""
+    @property
+    def time_measurement_width(self) -> Path[npt.NDArray[np.float64]]:
+        """In case the measurements are averaged over a time interval, this node is the full width of this time interval (empty otherwise). In case the slicing/averaging method doesn't use a hard time interval cutoff, this width is the characteristic time span of the slicing/averaging method. By convention, the time interval starts at time_measurement-time_width and ends at time_measurement.
+
+        Units: s
+        """
+    @property
+    def local(self) -> Path[npt.NDArray[np.int32]]:
+        """Integer flag : 1 means local measurement, 0 means line-integrated measurement"""
+    @property
+    def rho_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal flux coordinate of each measurement (local value for a local measurement, minimum value reached by the line of sight for a line measurement)
+
+        Units: 1
+        """
+    @property
+    def rho_pol_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized poloidal flux coordinate of each measurement (local value for a local measurement, minimum value reached by the line of sight for a line measurement)
+
+        Units: 1
+        """
+    @property
+    def weight(self) -> Path[npt.NDArray[np.float64]]:
+        """Weight given to each measured value
+
+        Units: 1
+        """
+    @property
+    def sigma(self) -> Path[npt.NDArray[np.float64]]:
+        """Standard deviation of the measurement error
+
+        Units: mixed
+        """
+    @property
+    def reconstructed(self) -> Path[npt.NDArray[np.float64]]:
+        """Value reconstructed from the fit
+
+        Units: mixed
+        """
+    @property
+    def chi_squared(self) -> Path[npt.NDArray[np.float64]]:
+        """Squared error normalized by the weighted standard deviation considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
+
+        Units: 1
+        """
+    @property
+    def parameters(self) -> Path[str]:
+        """List of the fit specific parameters in XML format"""
+
+class _CoreProfiles1dFitMany:
+    """Core profile fit information"""
+
+    @property
+    def measured(self) -> Path[npt.NDArray[np.float64]]:
+        """Measured values
+
+        Units: mixed
+        """
+    @property
+    def source(self) -> Path[npt.NDArray[np.str_]]:
+        """Path to the source data for each measurement in the IMAS data dictionary, e.g. ece/channel(i)/t_e for the electron temperature on the i-th channel in the ECE IDS"""
+    @property
+    def time_measurement(self) -> Path[npt.NDArray[np.float64]]:
+        """Exact time slices used from the time array of the measurement source data. The time slice is indicated for each measurement point considered in the fit since measurements may come from different and thus asynchronous diagnostics. If the time slice does not exist in the time array of the source data, it means linear interpolation has been used
+
+        Units: s
+        """
+    @property
+    def time_measurement_slice_method(self) -> _CoreProfilesIdentifierDynamicAos3Many:
+        """Method used to slice the data : index = 0 means using exact time slice of the measurement, 1 means linear interpolation, ..."""
+    @property
+    def time_measurement_width(self) -> Path[npt.NDArray[np.float64]]:
+        """In case the measurements are averaged over a time interval, this node is the full width of this time interval (empty otherwise). In case the slicing/averaging method doesn't use a hard time interval cutoff, this width is the characteristic time span of the slicing/averaging method. By convention, the time interval starts at time_measurement-time_width and ends at time_measurement.
+
+        Units: s
+        """
+    @property
+    def local(self) -> Path[npt.NDArray[np.int32]]:
+        """Integer flag : 1 means local measurement, 0 means line-integrated measurement"""
+    @property
+    def rho_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal flux coordinate of each measurement (local value for a local measurement, minimum value reached by the line of sight for a line measurement)
+
+        Units: 1
+        """
+    @property
+    def rho_pol_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized poloidal flux coordinate of each measurement (local value for a local measurement, minimum value reached by the line of sight for a line measurement)
+
+        Units: 1
+        """
+    @property
+    def weight(self) -> Path[npt.NDArray[np.float64]]:
+        """Weight given to each measured value
+
+        Units: 1
+        """
+    @property
+    def sigma(self) -> Path[npt.NDArray[np.float64]]:
+        """Standard deviation of the measurement error
+
+        Units: mixed
+        """
+    @property
+    def reconstructed(self) -> Path[npt.NDArray[np.float64]]:
+        """Value reconstructed from the fit
+
+        Units: mixed
+        """
+    @property
+    def chi_squared(self) -> Path[npt.NDArray[np.float64]]:
+        """Squared error normalized by the weighted standard deviation considered in the minimization process : chi_squared = weight^2 *(reconstructed - measured)^2 / sigma^2, where sigma is the standard deviation of the measurement error
+
+        Units: 1
+        """
+    @property
+    def parameters(self) -> Path[npt.NDArray[np.str_]]:
+        """List of the fit specific parameters in XML format"""
+
+class _CoreProfiles2dIonsStatesItem:
+    """Quantities related to the a given state of the ion species"""
+
+    @property
+    def z_min(self) -> Path[float]:
+        """Minimum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[float]:
+        """Maximum Z of the charge state bundle (equal to z_min if no bundle)
+
+        Units: e
+        """
+    @property
+    def z_average(self) -> Path[float]:
+        """Average Z of the charge state bundle, volume averaged over the plasma radius (equal to z_min if no bundle), = sum (Z*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def z_square_average(self) -> Path[float]:
+        """Average Z square of the charge state bundle, volume averaged over the plasma radius (equal to z_min squared if no bundle), = sum (Z^2*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def ionization_potential(self) -> Path[float]:
+        """Cumulative and average ionization potential to reach a given bundle. Defined as sum (x_z* (sum of Epot from z'=0 to z-1)), where Epot is the ionization potential of ion Xz’+, and x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: eV
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken)
+
+        Units: rad.s^-1
+        """
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+
+class _CoreProfiles2dIonsStatesMany:
+    """Quantities related to the a given state of the ion species"""
+
+    @property
+    def z_min(self) -> Path[npt.NDArray[np.float64]]:
+        """Minimum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[npt.NDArray[np.float64]]:
+        """Maximum Z of the charge state bundle (equal to z_min if no bundle)
+
+        Units: e
+        """
+    @property
+    def z_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Average Z of the charge state bundle, volume averaged over the plasma radius (equal to z_min if no bundle), = sum (Z*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def z_square_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Average Z square of the charge state bundle, volume averaged over the plasma radius (equal to z_min squared if no bundle), = sum (Z^2*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def ionization_potential(self) -> Path[npt.NDArray[np.float64]]:
+        """Cumulative and average ionization potential to reach a given bundle. Defined as sum (x_z* (sum of Epot from z'=0 to z-1)), where Epot is the ionization potential of ion Xz’+, and x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: eV
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken)
+
+        Units: rad.s^-1
+        """
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+
+class _CoreProfiles2dVectorComponents2Item:
+    """Vector components in predefined directions for 2D profiles, assuming 2D grid two levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfiles2dVectorComponents2Many:
+    """Vector components in predefined directions for 2D profiles, assuming 2D grid two levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesGlobalQuantitiesItem:
+    """Various global quantities calculated from the fields solved in the transport equations and from the Derived Profiles"""
+
+    @property
+    def ip(self) -> Path[npt.NDArray[np.float64]]:
+        """Total plasma current (toroidal component). Positive sign means counter-clockwise when viewed from above.
+
+        Units: A
+        """
+    @property
+    def current_non_inductive(self) -> Path[npt.NDArray[np.float64]]:
+        """Total non-inductive current (toroidal component). Positive sign means counter-clockwise when viewed from above.
+
+        Units: A
+        """
+    @property
+    def current_bootstrap(self) -> Path[npt.NDArray[np.float64]]:
+        """Bootstrap current (toroidal component). Positive sign means counter-clockwise when viewed from above.
+
+        Units: A
+        """
+    @property
+    def v_loop(self) -> Path[npt.NDArray[np.float64]]:
+        """LCFS loop voltage (positive value drives positive ohmic current that flows counter-clockwise when viewed from above)
+
+        Units: V
+        """
+    @property
+    def li_3(self) -> Path[npt.NDArray[np.float64]]:
+        """Internal inductance. The li_3 definition is used, i.e. li_3 = 2/R0/mu0^2/Ip^2 * int(Bp^2 dV).
+
+        Units: 1
+        """
+    @property
+    def beta_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal beta, defined as the volume-averaged total perpendicular pressure divided by (B0^2/(2*mu0)), i.e. beta_toroidal = 2 mu0 int(p dV) / V / B0^2
+
+        Units: 1
+        """
+    @property
+    def beta_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal beta, defined as 100 * beta_tor * a[m] * B0 [T] / ip [MA]
+
+        Units: 1
+        """
+    @property
+    def beta_pol(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal beta. Defined as betap = 4 int(p dV) / [R_0 * mu_0 * Ip^2]
+
+        Units: 1
+        """
+    @property
+    def energy_diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Plasma energy content = 3/2 * integral over the plasma volume of the total perpendicular pressure
+
+        Units: J
+        """
+    @property
+    def z_eff_resistive(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume average plasma effective charge, estimated from the flux consumption in the ohmic phase
+
+        Units: 1
+        """
+    @property
+    def t_e_peaking(self) -> Path[npt.NDArray[np.float64]]:
+        """Electron temperature peaking factor, defined as the Te value at the magnetic axis divided by the volume averaged Te (average over the plasma volume up to the LCFS)
+
+        Units: 1
+        """
+    @property
+    def t_i_average_peaking(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion temperature (averaged over ion species and states) peaking factor, defined as the Ti value at the magnetic axis divided by the volume averaged Ti (average over the plasma volume up to the LCFS)
+
+        Units: 1
+        """
+    @property
+    def resistive_psi_losses(self) -> Path[npt.NDArray[np.float64]]:
+        """Resistive part of the poloidal flux losses, defined as the volume-averaged scalar product of the electric field and the ohmic current density, normalized by the plasma current and integrated in time from the beginning of the plasma discharge: int ( (int(E_field_tor.j_ohm_tor) dV) / Ip ) dt). Positive when the plasma current flows counter-clockwise when viewed from above
+
+        Units: Wb
+        """
+    @property
+    def ejima(self) -> Path[npt.NDArray[np.float64]]:
+        """Ejima coefficient : resistive psi losses divided by (mu0*R*Ip). See S. Ejima et al, Nuclear Fusion, Vol.22, No.10 (1982), 1313
+
+        Units: 1
+        """
+    @property
+    def t_e_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged electron temperature (average over the plasma volume up to the LCFS)
+
+        Units: eV
+        """
+    @property
+    def n_e_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged electron density (average over the plasma volume up to the LCFS)
+
+        Units: m^-3
+        """
+    @property
+    def ion(self) -> _CoreProfilesGlobalQuantitiesIonArrayFromItem:
+        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences. The set of ion species of this array must be the same as the one defined in profiles_1d/ion, at the time slice indicated in ion_time_slice"""
+    @property
+    def ion_time_slice(self) -> Path[float]:
+        """Time slice of the profiles_1d array used to define the ion composition of the global_quantities/ion array.
+
+        Units: s
+        """
+
+class _CoreProfilesGlobalQuantitiesMany:
+    """Various global quantities calculated from the fields solved in the transport equations and from the Derived Profiles"""
+
+    @property
+    def ip(self) -> Path[npt.NDArray[np.float64]]:
+        """Total plasma current (toroidal component). Positive sign means counter-clockwise when viewed from above.
+
+        Units: A
+        """
+    @property
+    def current_non_inductive(self) -> Path[npt.NDArray[np.float64]]:
+        """Total non-inductive current (toroidal component). Positive sign means counter-clockwise when viewed from above.
+
+        Units: A
+        """
+    @property
+    def current_bootstrap(self) -> Path[npt.NDArray[np.float64]]:
+        """Bootstrap current (toroidal component). Positive sign means counter-clockwise when viewed from above.
+
+        Units: A
+        """
+    @property
+    def v_loop(self) -> Path[npt.NDArray[np.float64]]:
+        """LCFS loop voltage (positive value drives positive ohmic current that flows counter-clockwise when viewed from above)
+
+        Units: V
+        """
+    @property
+    def li_3(self) -> Path[npt.NDArray[np.float64]]:
+        """Internal inductance. The li_3 definition is used, i.e. li_3 = 2/R0/mu0^2/Ip^2 * int(Bp^2 dV).
+
+        Units: 1
+        """
+    @property
+    def beta_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal beta, defined as the volume-averaged total perpendicular pressure divided by (B0^2/(2*mu0)), i.e. beta_toroidal = 2 mu0 int(p dV) / V / B0^2
+
+        Units: 1
+        """
+    @property
+    def beta_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal beta, defined as 100 * beta_tor * a[m] * B0 [T] / ip [MA]
+
+        Units: 1
+        """
+    @property
+    def beta_pol(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal beta. Defined as betap = 4 int(p dV) / [R_0 * mu_0 * Ip^2]
+
+        Units: 1
+        """
+    @property
+    def energy_diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Plasma energy content = 3/2 * integral over the plasma volume of the total perpendicular pressure
+
+        Units: J
+        """
+    @property
+    def z_eff_resistive(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume average plasma effective charge, estimated from the flux consumption in the ohmic phase
+
+        Units: 1
+        """
+    @property
+    def t_e_peaking(self) -> Path[npt.NDArray[np.float64]]:
+        """Electron temperature peaking factor, defined as the Te value at the magnetic axis divided by the volume averaged Te (average over the plasma volume up to the LCFS)
+
+        Units: 1
+        """
+    @property
+    def t_i_average_peaking(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion temperature (averaged over ion species and states) peaking factor, defined as the Ti value at the magnetic axis divided by the volume averaged Ti (average over the plasma volume up to the LCFS)
+
+        Units: 1
+        """
+    @property
+    def resistive_psi_losses(self) -> Path[npt.NDArray[np.float64]]:
+        """Resistive part of the poloidal flux losses, defined as the volume-averaged scalar product of the electric field and the ohmic current density, normalized by the plasma current and integrated in time from the beginning of the plasma discharge: int ( (int(E_field_tor.j_ohm_tor) dV) / Ip ) dt). Positive when the plasma current flows counter-clockwise when viewed from above
+
+        Units: Wb
+        """
+    @property
+    def ejima(self) -> Path[npt.NDArray[np.float64]]:
+        """Ejima coefficient : resistive psi losses divided by (mu0*R*Ip). See S. Ejima et al, Nuclear Fusion, Vol.22, No.10 (1982), 1313
+
+        Units: 1
+        """
+    @property
+    def t_e_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged electron temperature (average over the plasma volume up to the LCFS)
+
+        Units: eV
+        """
+    @property
+    def n_e_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged electron density (average over the plasma volume up to the LCFS)
+
+        Units: m^-3
+        """
+    @property
+    def ion(self) -> _CoreProfilesGlobalQuantitiesIonArrayFromMany:
+        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences. The set of ion species of this array must be the same as the one defined in profiles_1d/ion, at the time slice indicated in ion_time_slice"""
+    @property
+    def ion_time_slice(self) -> Path[npt.NDArray[np.float64]]:
+        """Time slice of the profiles_1d array used to define the ion composition of the global_quantities/ion array.
+
+        Units: s
+        """
+
+class _CoreProfilesGlobalQuantitiesIonItem:
+    """Various ion global quantities"""
+
+    @property
+    def t_i_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged temperature of this ion species (averaged over the plasma volume up to the LCFS)
+
+        Units: eV
+        """
+    @property
+    def n_i_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged density of this ion species (averaged over the plasma volume up to the LCFS)
+
+        Units: m^-3
+        """
+
+class _CoreProfilesGlobalQuantitiesIonMany:
+    """Various ion global quantities"""
+
+    @property
+    def t_i_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged temperature of this ion species (averaged over the plasma volume up to the LCFS)
+
+        Units: eV
+        """
+    @property
+    def n_i_volume_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume averaged density of this ion species (averaged over the plasma volume up to the LCFS)
+
+        Units: m^-3
+        """
+
+class _CoreProfilesIonsChargeStates2Item:
+    """Quantities related to the a given state of the ion species"""
+
+    @property
+    def z_min(self) -> Path[float]:
+        """Minimum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[float]:
+        """Maximum Z of the charge state bundle (equal to z_min if no bundle)
+
+        Units: e
+        """
+    @property
+    def z_average(self) -> Path[float]:
+        """Average Z of the charge state bundle, volume averaged over the plasma radius (equal to z_min if no bundle), = sum (Z*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def z_square_average(self) -> Path[float]:
+        """Average Z square of the charge state bundle, volume averaged over the plasma radius (equal to z_min squared if no bundle), = sum (Z^2*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def z_average_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average charge profile of the charge state bundle (equal to z_min if no bundle), = sum (Z*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: 1
+        """
+    @property
+    def z_average_square_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average square charge profile of the charge state bundle (equal to z_min squared if no bundle), = sum (Z^2*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: 1
+        """
+    @property
+    def ionization_potential(self) -> Path[float]:
+        """Cumulative and average ionization potential to reach a given bundle. Defined as sum (x_z* (sum of Epot from z'=0 to z-1)), where Epot is the ionization potential of ion Xz’+, and x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: eV
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken)
+
+        Units: rad.s^-1
+        """
+    @property
+    def velocity(self) -> _CoreProfilesVectorComponents3Item:
+        """Velocity at the position of maximum major radius on every flux surface
+
+        Units: m.s^-1
+        """
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the density profile
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+
+class _CoreProfilesIonsChargeStates2Many:
+    """Quantities related to the a given state of the ion species"""
+
+    @property
+    def z_min(self) -> Path[npt.NDArray[np.float64]]:
+        """Minimum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[npt.NDArray[np.float64]]:
+        """Maximum Z of the charge state bundle (equal to z_min if no bundle)
+
+        Units: e
+        """
+    @property
+    def z_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Average Z of the charge state bundle, volume averaged over the plasma radius (equal to z_min if no bundle), = sum (Z*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def z_square_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Average Z square of the charge state bundle, volume averaged over the plasma radius (equal to z_min squared if no bundle), = sum (Z^2*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: e
+        """
+    @property
+    def z_average_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average charge profile of the charge state bundle (equal to z_min if no bundle), = sum (Z*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: 1
+        """
+    @property
+    def z_average_square_1d(self) -> Path[npt.NDArray[np.float64]]:
+        """Average square charge profile of the charge state bundle (equal to z_min squared if no bundle), = sum (Z^2*x_z) where x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: 1
+        """
+    @property
+    def ionization_potential(self) -> Path[npt.NDArray[np.float64]]:
+        """Cumulative and average ionization potential to reach a given bundle. Defined as sum (x_z* (sum of Epot from z'=0 to z-1)), where Epot is the ionization potential of ion Xz’+, and x_z is the relative concentration of a given charge state in the bundle, i.e. sum(x_z) = 1 over the bundle.
+
+        Units: eV
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def rotation_frequency_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal rotation frequency (i.e. toroidal velocity divided by the major radius at which the toroidal velocity is taken)
+
+        Units: rad.s^-1
+        """
+    @property
+    def velocity(self) -> _CoreProfilesVectorComponents3Many:
+        """Velocity at the position of maximum major radius on every flux surface
+
+        Units: m.s^-1
+        """
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the density profile
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+
+class _CoreProfilesNeutralStateItem:
+    """Quantities related to the a given state of the neutral species"""
+
+    @property
+    def name(self) -> Path[str]:
+        """String identifying state"""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def neutral_type(self) -> _CoreProfilesIdentifierDynamicAos3Item:
+        """Neutral type (if the considered state is a neutral), in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+
+class _CoreProfilesNeutralStateMany:
+    """Quantities related to the a given state of the neutral species"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying state"""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def neutral_type(self) -> _CoreProfilesIdentifierDynamicAos3Many:
+        """Neutral type (if the considered state is a neutral), in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+
+class _CoreProfilesProfiles1dItem:
+    """1D radial profiles for core and edge"""
+
+    @property
+    def grid(self) -> _CoreProfilesCoreRadialGridItem:
+        """Radial grid"""
+    @property
+    def electrons(self) -> _CoreProfilesProfiles1dElectronsItem:
+        """Quantities related to the electrons"""
+    @property
+    def ion(self) -> _CoreProfilesCoreProfileIonsArrayFromItem:
+        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (or other types of states) must be differentiated at the state level below"""
+    @property
+    def neutral(self) -> _CoreProfilesCoreProfileNeutralArrayFromItem:
+        """Quantities related to the different neutral species"""
+    @property
+    def t_i_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion temperature (averaged on charge states and ion species)
+
+        Units: eV
+        """
+    @property
+    def t_i_average_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the t_i_average profile
+
+        Units: eV
+        """
+    @property
+    def n_i_total_over_n_e(self) -> Path[npt.NDArray[np.float64]]:
+        """Ratio of total ion density (sum over species and charge states) over electron density. (thermal+non-thermal)
+
+        Units: 1
+        """
+    @property
+    def n_i_thermal_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion thermal density (sum over species and charge states)
+
+        Units: m^-3
+        """
+    @property
+    def momentum_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Total plasma toroidal momentum, summed over ion species and electrons weighted by their density and major radius, i.e. sum_over_species(n*R*m*Vphi)
+
+        Units: kg.m^-1.s^-1
+        """
+    @property
+    def zeff(self) -> Path[npt.NDArray[np.float64]]:
+        """Effective charge
+
+        Units: 1
+        """
+    @property
+    def zeff_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the zeff profile
+
+        Units: 1
+        """
+    @property
+    def pressure_ion_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total (sum over ion species) thermal ion pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Thermal pressure (electrons+ions)
+
+        Units: Pa
+        """
+    @property
+    def pressure_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Total perpendicular pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Total parallel pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def j_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total parallel current density = average(jtot.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def current_parallel_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current driven inside the flux surface. Cumulative surface integral of j_total
+
+        Units: A
+        """
+    @property
+    def j_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Total toroidal current density = average(J_phi/R) / average(1/R)
+
+        Units: A.m^-2
+        """
+    @property
+    def j_ohmic(self) -> Path[npt.NDArray[np.float64]]:
+        """Ohmic parallel current density = average(J_Ohmic.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def j_non_inductive(self) -> Path[npt.NDArray[np.float64]]:
+        """Non-inductive (includes bootstrap) parallel current density = average(jni.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def j_bootstrap(self) -> Path[npt.NDArray[np.float64]]:
+        """Bootstrap current density = average(J_Bootstrap.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def conductivity_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel conductivity
+
+        Units: ohm^-1.m^-1
+        """
+    @property
+    def e_field(self) -> _CoreProfilesVectorComponents1Item:
+        """Electric field, averaged on the magnetic surface. E.g for the parallel component, average(E.B) / B0, using core_profiles/vacuum_toroidal_field/b0
+
+        Units: V.m^-1
+        """
+    @property
+    def phi_potential(self) -> Path[npt.NDArray[np.float64]]:
+        """Electrostatic potential, averaged on the magnetic flux surface
+
+        Units: V
+        """
+    @property
+    def rotation_frequency_tor_sonic(self) -> Path[npt.NDArray[np.float64]]:
+        """Derivative of the flux surface averaged electrostatic potential with respect to the poloidal flux, multiplied by (1/2pi). This quantity is the toroidal angular rotation frequency due to the ExB drift, introduced in formula (43) of Hinton and Wong, Physics of Fluids 3082 (1985), also referred to as sonic flow in regimes in which the toroidal velocity is dominant over the poloidal velocity
+
+        Units: s^-1
+        """
+    @property
+    def q(self) -> Path[npt.NDArray[np.float64]]:
+        """Safety factor (only positive when toroidal current and magnetic field are in same direction)
+
+        Units: 1
+        """
+    @property
+    def magnetic_shear(self) -> Path[npt.NDArray[np.float64]]:
+        """Magnetic shear, defined as rho_tor/q . dq/drho_tor
+
+        Units: 1
+        """
+    @property
+    def time(self) -> Path[float]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreProfilesProfiles1dMany:
+    """1D radial profiles for core and edge"""
+
+    @property
+    def grid(self) -> _CoreProfilesCoreRadialGridMany:
+        """Radial grid"""
+    @property
+    def electrons(self) -> _CoreProfilesProfiles1dElectronsMany:
+        """Quantities related to the electrons"""
+    @property
+    def ion(self) -> _CoreProfilesCoreProfileIonsArrayFromMany:
+        """Quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (or other types of states) must be differentiated at the state level below"""
+    @property
+    def neutral(self) -> _CoreProfilesCoreProfileNeutralArrayFromMany:
+        """Quantities related to the different neutral species"""
+    @property
+    def t_i_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion temperature (averaged on charge states and ion species)
+
+        Units: eV
+        """
+    @property
+    def t_i_average_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the t_i_average profile
+
+        Units: eV
+        """
+    @property
+    def n_i_total_over_n_e(self) -> Path[npt.NDArray[np.float64]]:
+        """Ratio of total ion density (sum over species and charge states) over electron density. (thermal+non-thermal)
+
+        Units: 1
+        """
+    @property
+    def n_i_thermal_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion thermal density (sum over species and charge states)
+
+        Units: m^-3
+        """
+    @property
+    def momentum_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Total plasma toroidal momentum, summed over ion species and electrons weighted by their density and major radius, i.e. sum_over_species(n*R*m*Vphi)
+
+        Units: kg.m^-1.s^-1
+        """
+    @property
+    def zeff(self) -> Path[npt.NDArray[np.float64]]:
+        """Effective charge
+
+        Units: 1
+        """
+    @property
+    def zeff_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the zeff profile
+
+        Units: 1
+        """
+    @property
+    def pressure_ion_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total (sum over ion species) thermal ion pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Thermal pressure (electrons+ions)
+
+        Units: Pa
+        """
+    @property
+    def pressure_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Total perpendicular pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Total parallel pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def j_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total parallel current density = average(jtot.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def current_parallel_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current driven inside the flux surface. Cumulative surface integral of j_total
+
+        Units: A
+        """
+    @property
+    def j_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Total toroidal current density = average(J_phi/R) / average(1/R)
+
+        Units: A.m^-2
+        """
+    @property
+    def j_ohmic(self) -> Path[npt.NDArray[np.float64]]:
+        """Ohmic parallel current density = average(J_Ohmic.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def j_non_inductive(self) -> Path[npt.NDArray[np.float64]]:
+        """Non-inductive (includes bootstrap) parallel current density = average(jni.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def j_bootstrap(self) -> Path[npt.NDArray[np.float64]]:
+        """Bootstrap current density = average(J_Bootstrap.B) / B0, where B0 = Core_Profiles/Vacuum_Toroidal_Field/ B0
+
+        Units: A.m^-2
+        """
+    @property
+    def conductivity_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel conductivity
+
+        Units: ohm^-1.m^-1
+        """
+    @property
+    def e_field(self) -> _CoreProfilesVectorComponents1Many:
+        """Electric field, averaged on the magnetic surface. E.g for the parallel component, average(E.B) / B0, using core_profiles/vacuum_toroidal_field/b0
+
+        Units: V.m^-1
+        """
+    @property
+    def phi_potential(self) -> Path[npt.NDArray[np.float64]]:
+        """Electrostatic potential, averaged on the magnetic flux surface
+
+        Units: V
+        """
+    @property
+    def rotation_frequency_tor_sonic(self) -> Path[npt.NDArray[np.float64]]:
+        """Derivative of the flux surface averaged electrostatic potential with respect to the poloidal flux, multiplied by (1/2pi). This quantity is the toroidal angular rotation frequency due to the ExB drift, introduced in formula (43) of Hinton and Wong, Physics of Fluids 3082 (1985), also referred to as sonic flow in regimes in which the toroidal velocity is dominant over the poloidal velocity
+
+        Units: s^-1
+        """
+    @property
+    def q(self) -> Path[npt.NDArray[np.float64]]:
+        """Safety factor (only positive when toroidal current and magnetic field are in same direction)
+
+        Units: 1
+        """
+    @property
+    def magnetic_shear(self) -> Path[npt.NDArray[np.float64]]:
+        """Magnetic shear, defined as rho_tor/q . dq/drho_tor
+
+        Units: 1
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreProfilesProfiles1dElectronsItem:
+    """Quantities related to electrons"""
+
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def temperature_validity(self) -> Path[int]:
+        """Indicator of the validity of the temperature profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def temperature_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the temperature profile
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_validity(self) -> Path[int]:
+        """Indicator of the validity of the density profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def density_fit(self) -> _CoreProfiles1dFitItem:
+        """Information on the fit used to obtain the density profile
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+    @property
+    def collisionality_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Collisionality normalized to the bounce frequency
+
+        Units: 1
+        """
+
+class _CoreProfilesProfiles1dElectronsMany:
+    """Quantities related to electrons"""
+
+    @property
+    def temperature(self) -> Path[npt.NDArray[np.float64]]:
+        """Temperature
+
+        Units: eV
+        """
+    @property
+    def temperature_validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the temperature profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def temperature_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the temperature profile
+
+        Units: eV
+        """
+    @property
+    def density(self) -> Path[npt.NDArray[np.float64]]:
+        """Density (thermal+non-thermal)
+
+        Units: m^-3
+        """
+    @property
+    def density_validity(self) -> Path[npt.NDArray[np.int32]]:
+        """Indicator of the validity of the density profile. 0: valid from automated processing, 1: valid and certified by the RO; -1 means problem identified in the data processing (request verification by the RO), -2: invalid data, should not be used"""
+    @property
+    def density_fit(self) -> _CoreProfiles1dFitMany:
+        """Information on the fit used to obtain the density profile
+
+        Units: m^-3
+        """
+    @property
+    def density_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of thermal particles
+
+        Units: m^-3
+        """
+    @property
+    def density_fast(self) -> Path[npt.NDArray[np.float64]]:
+        """Density of fast (non-thermal) particles
+
+        Units: m^-3
+        """
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal) associated with random motion ~average((v-average(v))^2)
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) perpendicular pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_fast_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Fast (non-thermal) parallel pressure
+
+        Units: Pa
+        """
+    @property
+    def collisionality_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Collisionality normalized to the bounce frequency
+
+        Units: 1
+        """
+
+class _CoreProfilesProfiles2dItem:
+    """2D core plasma quantities"""
+
+    @property
+    def grid_type(self) -> _CoreProfilesIdentifierDynamicAos3Item:
+        """Selection of one of a set of grid types"""
+    @property
+    def grid(self) -> _CoreProfilesEquilibriumProfiles2dGridItem:
+        """Definition of the 2D grid (the content of dim1 and dim2 is defined by the selected grid_type)"""
+    @property
+    def ion(self) -> _CoreProfilesCoreProfile2dIonsArrayFromItem:
+        """2D quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (or other types of states) must be differentiated at the state level below. This array doesn't necessarily have the same size as the profiles_1d/ion array, since 2D data may be relevant only for a subset of ion species."""
+    @property
+    def t_i_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion temperature (averaged on states and ion species)
+
+        Units: eV
+        """
+    @property
+    def n_i_total_over_n_e(self) -> Path[npt.NDArray[np.float64]]:
+        """Ratio of total ion density (sum over species and charge states) over electron density. (thermal+non-thermal)
+
+        Units: 1
+        """
+    @property
+    def n_i_thermal_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion thermal density (sum over species and charge states)
+
+        Units: m^-3
+        """
+    @property
+    def momentum_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Total plasma toroidal momentum, summed over ion species and electrons weighted by their density and major radius, i.e. sum_over_species(n*R*m*Vphi)
+
+        Units: kg.m^-1.s^-1
+        """
+    @property
+    def zeff(self) -> Path[npt.NDArray[np.float64]]:
+        """Effective charge
+
+        Units: 1
+        """
+    @property
+    def pressure_ion_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total (sum over ion species) thermal ion pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Thermal pressure (electrons+ions)
+
+        Units: Pa
+        """
+    @property
+    def pressure_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Total perpendicular pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Total parallel pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def time(self) -> Path[float]:
+        """Time
+
+        Units: s
+        """
+    @property
+    def electrons(self) -> _CoreProfilesProfiles2dElectronsItem:
+        """Quantities related to the electrons"""
+
+class _CoreProfilesProfiles2dMany:
+    """2D core plasma quantities"""
+
+    @property
+    def grid_type(self) -> _CoreProfilesIdentifierDynamicAos3Many:
+        """Selection of one of a set of grid types"""
+    @property
+    def grid(self) -> _CoreProfilesEquilibriumProfiles2dGridMany:
+        """Definition of the 2D grid (the content of dim1 and dim2 is defined by the selected grid_type)"""
+    @property
+    def ion(self) -> _CoreProfilesCoreProfile2dIonsArrayFromMany:
+        """2D quantities related to the different ion species, in the sense of isonuclear or isomolecular sequences. Ionization states (or other types of states) must be differentiated at the state level below. This array doesn't necessarily have the same size as the profiles_1d/ion array, since 2D data may be relevant only for a subset of ion species."""
+    @property
+    def t_i_average(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion temperature (averaged on states and ion species)
+
+        Units: eV
+        """
+    @property
+    def n_i_total_over_n_e(self) -> Path[npt.NDArray[np.float64]]:
+        """Ratio of total ion density (sum over species and charge states) over electron density. (thermal+non-thermal)
+
+        Units: 1
+        """
+    @property
+    def n_i_thermal_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion thermal density (sum over species and charge states)
+
+        Units: m^-3
+        """
+    @property
+    def momentum_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Total plasma toroidal momentum, summed over ion species and electrons weighted by their density and major radius, i.e. sum_over_species(n*R*m*Vphi)
+
+        Units: kg.m^-1.s^-1
+        """
+    @property
+    def zeff(self) -> Path[npt.NDArray[np.float64]]:
+        """Effective charge
+
+        Units: 1
+        """
+    @property
+    def pressure_ion_total(self) -> Path[npt.NDArray[np.float64]]:
+        """Total (sum over ion species) thermal ion pressure
+
+        Units: Pa
+        """
+    @property
+    def pressure_thermal(self) -> Path[npt.NDArray[np.float64]]:
+        """Thermal pressure (electrons+ions)
+
+        Units: Pa
+        """
+    @property
+    def pressure_perpendicular(self) -> Path[npt.NDArray[np.float64]]:
+        """Total perpendicular pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def pressure_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Total parallel pressure (electrons+ions, thermal+non-thermal)
+
+        Units: Pa
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+    @property
+    def electrons(self) -> _CoreProfilesProfiles2dElectronsMany:
+        """Quantities related to the electrons"""
+
+class _CoreProfilesProfiles2dElectronsItem:
+    """Quantities related to the electrons, in a poloidal cross-section, as `profiles_1d(itime)/electrons`
+    Custom (non-IMAS) structure, declared in custom_core_profiles_keys.xsd
+    """
+
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal), as `profiles_1d(itime)/electrons/pressure`
+
+        Units: Pa
+        """
+
+class _CoreProfilesProfiles2dElectronsMany:
+    """Quantities related to the electrons, in a poloidal cross-section, as `profiles_1d(itime)/electrons`
+    Custom (non-IMAS) structure, declared in custom_core_profiles_keys.xsd
+    """
+
+    @property
+    def pressure(self) -> Path[npt.NDArray[np.float64]]:
+        """Pressure (thermal), as `profiles_1d(itime)/electrons/pressure`
+
+        Units: Pa
+        """
+
+class _CoreProfilesVectorComponents1Item:
+    """Vector components in predefined directions for 1D profiles, assuming core_radial_grid one level above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesVectorComponents1Many:
+    """Vector components in predefined directions for 1D profiles, assuming core_radial_grid one level above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesVectorComponents2Item:
+    """Vector components in predefined directions for 1D profiles, assuming core_radial_grid two levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesVectorComponents2Many:
+    """Vector components in predefined directions for 1D profiles, assuming core_radial_grid two levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesVectorComponents3Item:
+    """Vector components in predefined directions for 1D profiles, assuming core_radial_grid 3 levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesVectorComponents3Many:
+    """Vector components in predefined directions for 1D profiles, assuming core_radial_grid 3 levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: as_parent
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: as_parent
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: as_parent
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: as_parent
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: as_parent
+        """
+
+class _CoreProfilesCoreRadialGridItem:
+    """1D radial grid for core* IDSs"""
+
+    @property
+    def rho_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal flux coordinate. The normalizing value for rho_tor_norm, is the toroidal flux coordinate at the equilibrium boundary (LCFS or 99.x % of the LCFS in case of a fixed boundary equilibium calculation, see time_slice/boundary/b_flux_pol_norm in the equilibrium IDS)
+
+        Units: 1
+        """
+    @property
+    def rho_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal flux coordinate = sqrt(phi/(pi*b0)), where the toroidal magnetic field, b0, corresponds to that stored in vacuum_toroidal_field/b0 and pi can be found in the IMAS constants
+
+        Units: m
+        """
+    @property
+    def rho_pol_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized poloidal flux coordinate = sqrt((psi(rho)-psi(magnetic_axis)) / (psi(LCFS)-psi(magnetic_axis)))
+
+        Units: 1
+        """
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal magnetic flux. Integral of magnetic field passing through a contour defined by the intersection of a flux surface passing through the point of interest and a Z=constant plane. If the integration surface is flat, the surface normal vector is in the increasing vertical coordinate direction, Z, namely upwards.
+
+        Units: Wb
+        """
+    @property
+    def volume(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume enclosed inside the magnetic surface
+
+        Units: m^3
+        """
+    @property
+    def area(self) -> Path[npt.NDArray[np.float64]]:
+        """Cross-sectional area of the flux surface
+
+        Units: m^2
+        """
+    @property
+    def surface(self) -> Path[npt.NDArray[np.float64]]:
+        """Surface area of the toroidal flux surface
+
+        Units: m^2
+        """
+    @property
+    def psi_magnetic_axis(self) -> Path[float]:
+        """Value of the poloidal magnetic flux at the magnetic axis (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+    @property
+    def psi_boundary(self) -> Path[float]:
+        """Value of the poloidal magnetic flux at the plasma boundary (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+
+class _CoreProfilesCoreRadialGridMany:
+    """1D radial grid for core* IDSs"""
+
+    @property
+    def rho_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal flux coordinate. The normalizing value for rho_tor_norm, is the toroidal flux coordinate at the equilibrium boundary (LCFS or 99.x % of the LCFS in case of a fixed boundary equilibium calculation, see time_slice/boundary/b_flux_pol_norm in the equilibrium IDS)
+
+        Units: 1
+        """
+    @property
+    def rho_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal flux coordinate = sqrt(phi/(pi*b0)), where the toroidal magnetic field, b0, corresponds to that stored in vacuum_toroidal_field/b0 and pi can be found in the IMAS constants
+
+        Units: m
+        """
+    @property
+    def rho_pol_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized poloidal flux coordinate = sqrt((psi(rho)-psi(magnetic_axis)) / (psi(LCFS)-psi(magnetic_axis)))
+
+        Units: 1
+        """
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal magnetic flux. Integral of magnetic field passing through a contour defined by the intersection of a flux surface passing through the point of interest and a Z=constant plane. If the integration surface is flat, the surface normal vector is in the increasing vertical coordinate direction, Z, namely upwards.
+
+        Units: Wb
+        """
+    @property
+    def volume(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume enclosed inside the magnetic surface
+
+        Units: m^3
+        """
+    @property
+    def area(self) -> Path[npt.NDArray[np.float64]]:
+        """Cross-sectional area of the flux surface
+
+        Units: m^2
+        """
+    @property
+    def surface(self) -> Path[npt.NDArray[np.float64]]:
+        """Surface area of the toroidal flux surface
+
+        Units: m^2
+        """
+    @property
+    def psi_magnetic_axis(self) -> Path[npt.NDArray[np.float64]]:
+        """Value of the poloidal magnetic flux at the magnetic axis (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+    @property
+    def psi_boundary(self) -> Path[npt.NDArray[np.float64]]:
+        """Value of the poloidal magnetic flux at the plasma boundary (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+
+class _CoreProfilesCovarianceMatrixItem:
+    """User-defined covariance matrix"""
+
+    @property
+    def description(self) -> Path[str]:
+        """Description of this covariance matrix"""
+    @property
+    def rows_uri(self) -> Path[list[str]]:
+        """List of URIs corresponding to the rows (1st dimension) of the covariance matrix. If not all indices of a given node are used, they must be listed explicitly e.g. rows_uri(i) = pf_active:1/coil(i) will refer to a list of indices of the occurrence 1 of the pf_active IDS of this data entry. If the rows correspond to all indices of a given vector it is sufficient to give a single URI where this vector is denoted using the (:) implicit notation, e.g. rows_uri(1) = /grid_ggd(3)/grid_subset(2)/elements(:)."""
+    @property
+    def data(self) -> Path[npt.NDArray[np.float64]]:
+        """Covariance matrix
+
+        Units: mixed
+        """
+
+class _CoreProfilesCovarianceMatrixMany:
+    """User-defined covariance matrix"""
+
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Description of this covariance matrix"""
+    @property
+    def rows_uri(self) -> Path[npt.NDArray[np.str_]]:
+        """List of URIs corresponding to the rows (1st dimension) of the covariance matrix. If not all indices of a given node are used, they must be listed explicitly e.g. rows_uri(i) = pf_active:1/coil(i) will refer to a list of indices of the occurrence 1 of the pf_active IDS of this data entry. If the rows correspond to all indices of a given vector it is sufficient to give a single URI where this vector is denoted using the (:) implicit notation, e.g. rows_uri(1) = /grid_ggd(3)/grid_subset(2)/elements(:)."""
+    @property
+    def data(self) -> Path[npt.NDArray[np.float64]]:
+        """Covariance matrix
+
+        Units: mixed
+        """
+
+class _CoreProfilesEquilibriumProfiles2dGridItem:
+    """Definition of the 2D grid"""
+
+    @property
+    def dim1(self) -> Path[npt.NDArray[np.float64]]:
+        """First dimension values
+
+        Units: mixed
+        """
+    @property
+    def dim2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second dimension values
+
+        Units: mixed
+        """
+    @property
+    def volume_element(self) -> Path[npt.NDArray[np.float64]]:
+        """Elementary plasma volume of plasma enclosed in the cell formed by the nodes [dim1(i) dim2(j)], [dim1(i+1) dim2(j)], [dim1(i) dim2(j+1)] and [dim1(i+1) dim2(j+1)]
+
+        Units: m^3
+        """
+
+class _CoreProfilesEquilibriumProfiles2dGridMany:
+    """Definition of the 2D grid"""
+
+    @property
+    def dim1(self) -> Path[npt.NDArray[np.float64]]:
+        """First dimension values
+
+        Units: mixed
+        """
+    @property
+    def dim2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second dimension values
+
+        Units: mixed
+        """
+    @property
+    def volume_element(self) -> Path[npt.NDArray[np.float64]]:
+        """Elementary plasma volume of plasma enclosed in the cell formed by the nodes [dim1(i) dim2(j)], [dim1(i+1) dim2(j)], [dim1(i) dim2(j+1)] and [dim1(i+1) dim2(j+1)]
+
+        Units: m^3
+        """
+
+class _CoreProfilesIdentifierDynamicAos3Item:
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
+
+    @property
+    def name(self) -> Path[str]:
+        """Short string identifier"""
+    @property
+    def index(self) -> Path[int]:
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
+    @property
+    def description(self) -> Path[str]:
+        """Verbose description"""
+
+class _CoreProfilesIdentifierDynamicAos3Many:
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Short string identifier"""
+    @property
+    def index(self) -> Path[npt.NDArray[np.int32]]:
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Verbose description"""
+
+class _CoreProfilesLibraryItem:
+    """Library used by the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of software"""
+    @property
+    def description(self) -> Path[str]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[str]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[str]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[str]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[str]:
+        """List of the code specific parameters in XML format"""
+
+class _CoreProfilesLibraryMany:
+    """Library used by the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of software"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[npt.NDArray[np.str_]]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[npt.NDArray[np.str_]]:
+        """List of the code specific parameters in XML format"""
+
+class _CoreProfilesPlasmaCompositionNeutralElementItem:
+    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)"""
+
+    @property
+    def a(self) -> Path[float]:
+        """Mass of atom
+
+        Units: u
+        """
+    @property
+    def z_n(self) -> Path[int]:
+        """Nuclear charge
+
+        Units: e
+        """
+    @property
+    def atoms_n(self) -> Path[int]:
+        """Number of atoms of this element in the molecule"""
+
+class _CoreProfilesPlasmaCompositionNeutralElementMany:
+    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)"""
+
+    @property
+    def a(self) -> Path[npt.NDArray[np.float64]]:
+        """Mass of atom
+
+        Units: u
+        """
+    @property
+    def z_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Nuclear charge
+
+        Units: e
+        """
+    @property
+    def atoms_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Number of atoms of this element in the molecule"""
+
+class _CoreProfilesStatisticsItem:
+    """Statistics over time"""
+
+    @property
+    def quantity_2d(self) -> _CoreProfilesStatisticsQuantity2dArrayFromItem:
+        """Set of 2D quantities on which statistics are provided. 2D means 1D+time dimension, so either a 1D quantity within a dynamic array of structure, or a 2D dynamic quantity outside of an array of structure. Therefore the resulting statistical value is 1D for a given statistics time slice."""
+    @property
+    def uq_input_2d(self) -> _CoreProfilesStatisticsInput2dArrayFromItem:
+        """If the statistics are based on an uncertainty quantification process, set of 2D input quantities that are varied"""
+    @property
+    def time_width(self) -> Path[float]:
+        """Width of the time interval over which the statistics have been calculated. By convention, the time interval starts at time-time_width and ends at time.
+
+        Units: s
+        """
+    @property
+    def time(self) -> Path[float]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreProfilesStatisticsMany:
+    """Statistics over time"""
+
+    @property
+    def quantity_2d(self) -> _CoreProfilesStatisticsQuantity2dArrayFromMany:
+        """Set of 2D quantities on which statistics are provided. 2D means 1D+time dimension, so either a 1D quantity within a dynamic array of structure, or a 2D dynamic quantity outside of an array of structure. Therefore the resulting statistical value is 1D for a given statistics time slice."""
+    @property
+    def uq_input_2d(self) -> _CoreProfilesStatisticsInput2dArrayFromMany:
+        """If the statistics are based on an uncertainty quantification process, set of 2D input quantities that are varied"""
+    @property
+    def time_width(self) -> Path[npt.NDArray[np.float64]]:
+        """Width of the time interval over which the statistics have been calculated. By convention, the time interval starts at time-time_width and ends at time.
+
+        Units: s
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreProfilesStatisticsDistribution2dItem:
+    """Distribution function of a 2D physical quantity"""
+
+    @property
+    def bins(self) -> Path[npt.NDArray[np.float64]]:
+        """Bins of quantitiy values, defined for each element (first dimension) corresponding to the first dimension of the original 2D quantity
+
+        Units: mixed
+        """
+    @property
+    def probability(self) -> Path[npt.NDArray[np.float64]]:
+        """Probability to have a value of the quantity between bins(n) and bins(n+1) (thus the size of its second dimension is the size of the second dimension of the bins array - 1). The first dimension correspond to the first dimension of the original 2D quantity
+
+        Units: 1
+        """
+
+class _CoreProfilesStatisticsDistribution2dMany:
+    """Distribution function of a 2D physical quantity"""
+
+    @property
+    def bins(self) -> Path[npt.NDArray[np.float64]]:
+        """Bins of quantitiy values, defined for each element (first dimension) corresponding to the first dimension of the original 2D quantity
+
+        Units: mixed
+        """
+    @property
+    def probability(self) -> Path[npt.NDArray[np.float64]]:
+        """Probability to have a value of the quantity between bins(n) and bins(n+1) (thus the size of its second dimension is the size of the second dimension of the bins array - 1). The first dimension correspond to the first dimension of the original 2D quantity
+
+        Units: 1
+        """
+
+class _CoreProfilesStatisticsInput2dItem:
+    """Statistics input 2D quantity"""
+
+    @property
+    def path(self) -> Path[str]:
+        """Path of the quantity within the IDS, following the syntax given in the link below"""
+    @property
+    def distribution(self) -> _CoreProfilesStatisticsDistribution2dItem:
+        """Probability distribution function of the quantity"""
+
+class _CoreProfilesStatisticsInput2dMany:
+    """Statistics input 2D quantity"""
+
+    @property
+    def path(self) -> Path[npt.NDArray[np.str_]]:
+        """Path of the quantity within the IDS, following the syntax given in the link below"""
+    @property
+    def distribution(self) -> _CoreProfilesStatisticsDistribution2dMany:
+        """Probability distribution function of the quantity"""
+
+class _CoreProfilesStatisticsQuantity2dItem:
+    """Statistics over time for a given 2D quantity"""
+
+    @property
+    def path(self) -> Path[str]:
+        """Path of the quantity within the IDS, following the syntax given in the link below"""
+    @property
+    def statistics_type(self) -> _CoreProfilesStatisticsQuantity2dTypeArrayFromItem:
+        """Set of statistics types applied to the quantity"""
+    @property
+    def distribution(self) -> _CoreProfilesStatisticsDistribution2dItem:
+        """Probability distribution function of the quantity"""
+
+class _CoreProfilesStatisticsQuantity2dMany:
+    """Statistics over time for a given 2D quantity"""
+
+    @property
+    def path(self) -> Path[npt.NDArray[np.str_]]:
+        """Path of the quantity within the IDS, following the syntax given in the link below"""
+    @property
+    def statistics_type(self) -> _CoreProfilesStatisticsQuantity2dTypeArrayFromMany:
+        """Set of statistics types applied to the quantity"""
+    @property
+    def distribution(self) -> _CoreProfilesStatisticsDistribution2dMany:
+        """Probability distribution function of the quantity"""
+
+class _CoreProfilesStatisticsQuantity2dTypeItem:
+    """Statistics over time for a given 2D quantity and a given statistics type"""
+
+    @property
+    def identifier(self) -> _CoreProfilesIdentifierDynamicAos3Item:
+        """Identifier of the statistics type"""
+    @property
+    def value(self) -> Path[npt.NDArray[np.float64]]:
+        """Value of the statistics for that quantity, the array corresponding to the first dimension of the original 2D quantity
+
+        Units: mixed
+        """
+    @property
+    def grid_subset_index(self) -> Path[int]:
+        """Only if the statistics value is given on a different GGD grid subset than the original quantity (e.g. if the statistics has worked over a dimension of the GGD), index of the new grid subset the statistics value is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
+    @property
+    def grid_index(self) -> Path[int]:
+        """Only if the statistics value is given on a different GGD grid subset than the original quantity (e.g. if the statistics has worked over a dimension of the GGD), index of the grid used to represent the statistics value"""
+    @property
+    def uq_input_path(self) -> Path[int]:
+        """For Sobol index only, path to the related the uq_input quantity, e.g. ../../../uq_input_2d(3)"""
+
+class _CoreProfilesStatisticsQuantity2dTypeMany:
+    """Statistics over time for a given 2D quantity and a given statistics type"""
+
+    @property
+    def identifier(self) -> _CoreProfilesIdentifierDynamicAos3Many:
+        """Identifier of the statistics type"""
+    @property
+    def value(self) -> Path[npt.NDArray[np.float64]]:
+        """Value of the statistics for that quantity, the array corresponding to the first dimension of the original 2D quantity
+
+        Units: mixed
+        """
+    @property
+    def grid_subset_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Only if the statistics value is given on a different GGD grid subset than the original quantity (e.g. if the statistics has worked over a dimension of the GGD), index of the new grid subset the statistics value is provided on. Corresponds to the index used in the grid subset definition: grid_subset(:)/identifier/index"""
+    @property
+    def grid_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Only if the statistics value is given on a different GGD grid subset than the original quantity (e.g. if the statistics has worked over a dimension of the GGD), index of the grid used to represent the statistics value"""
+    @property
+    def uq_input_path(self) -> Path[npt.NDArray[np.int32]]:
+        """For Sobol index only, path to the related the uq_input quantity, e.g. ../../../uq_input_2d(3)"""
+
+# --------------------------------------------------------------------------
+# core_profiles arrays of structures
+# --------------------------------------------------------------------------
+
+class _CoreProfilesCoreProfile2dIonsArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfilesCoreProfile2dIonsItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesCoreProfile2dIonsMany: ...
+
+class _CoreProfilesCoreProfile2dIonsArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfilesCoreProfile2dIonsMany: ...
+
+class _CoreProfilesCoreProfileIonsArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfilesCoreProfileIonsItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesCoreProfileIonsMany: ...
+
+class _CoreProfilesCoreProfileIonsArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfilesCoreProfileIonsMany: ...
+
+class _CoreProfilesCoreProfileNeutralArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfilesCoreProfileNeutralItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesCoreProfileNeutralMany: ...
+
+class _CoreProfilesCoreProfileNeutralArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfilesCoreProfileNeutralMany: ...
+
+class _CoreProfiles2dIonsStatesArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfiles2dIonsStatesItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfiles2dIonsStatesMany: ...
+
+class _CoreProfiles2dIonsStatesArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfiles2dIonsStatesMany: ...
+
+class _CoreProfilesGlobalQuantitiesIonArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesGlobalQuantitiesIonItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesGlobalQuantitiesIonMany: ...
+
+class _CoreProfilesGlobalQuantitiesIonArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesGlobalQuantitiesIonMany: ...
+
+class _CoreProfilesIonsChargeStates2ArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfilesIonsChargeStates2Item: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesIonsChargeStates2Many: ...
+
+class _CoreProfilesIonsChargeStates2ArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfilesIonsChargeStates2Many: ...
+
+class _CoreProfilesNeutralStateArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfilesNeutralStateItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesNeutralStateMany: ...
+
+class _CoreProfilesNeutralStateArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfilesNeutralStateMany: ...
+
+class _CoreProfilesProfiles1dArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesProfiles1dItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesProfiles1dMany: ...
+
+class _CoreProfilesProfiles1dArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesProfiles1dMany: ...
+
+class _CoreProfilesProfiles2dArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesProfiles2dItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesProfiles2dMany: ...
+
+class _CoreProfilesProfiles2dArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesProfiles2dMany: ...
+
+class _CoreProfilesLibraryArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreProfilesLibraryItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesLibraryMany: ...
+
+class _CoreProfilesLibraryArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreProfilesLibraryMany: ...
+
+class _CoreProfilesPlasmaCompositionNeutralElementArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesPlasmaCompositionNeutralElementItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesPlasmaCompositionNeutralElementMany: ...
+
+class _CoreProfilesPlasmaCompositionNeutralElementArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesPlasmaCompositionNeutralElementMany: ...
+
+class _CoreProfilesStatisticsArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesStatisticsItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesStatisticsMany: ...
+
+class _CoreProfilesStatisticsArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesStatisticsMany: ...
+
+class _CoreProfilesStatisticsInput2dArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesStatisticsInput2dItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesStatisticsInput2dMany: ...
+
+class _CoreProfilesStatisticsInput2dArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesStatisticsInput2dMany: ...
+
+class _CoreProfilesStatisticsQuantity2dArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesStatisticsQuantity2dItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesStatisticsQuantity2dMany: ...
+
+class _CoreProfilesStatisticsQuantity2dArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesStatisticsQuantity2dMany: ...
+
+class _CoreProfilesStatisticsQuantity2dTypeArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreProfilesStatisticsQuantity2dTypeItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreProfilesStatisticsQuantity2dTypeMany: ...
+
+class _CoreProfilesStatisticsQuantity2dTypeArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreProfilesStatisticsQuantity2dTypeMany: ...
+
+# --------------------------------------------------------------------------
+# core_profiles root
+# --------------------------------------------------------------------------
+
+class _CoreProfilesPaths:
+    """Core plasma profiles"""
+
+    @property
+    def profiles_1d(self) -> _CoreProfilesProfiles1dArrayFromItem:
+        """Core plasma radial profiles for various time slices"""
+    @property
+    def profiles_2d(self) -> _CoreProfilesProfiles2dArrayFromItem:
+        """Core plasma quantities in a poloidal cross section, for various time slices"""
+    @property
+    def global_quantities(self) -> _CoreProfilesGlobalQuantitiesItem:
+        """Various global quantities derived from the profiles"""
+    @property
+    def vacuum_toroidal_field(self) -> _CoreProfilesBTorVacuum1Item:
+        """Characteristics of the vacuum toroidal field (used in rho_tor definition and in the normalization of current densities)"""
+    @property
+    def covariance(self) -> _CoreProfilesCovarianceMatrixItem:
+        """User defined covariance matrix. The covariance of various quantities can be stored here, these quantities are referred to by giving their IDS path in the rows_uri list"""
+    @property
+    def statistics(self) -> _CoreProfilesStatisticsArrayFromItem:
+        """Statistics for various time slices"""
+    @property
+    def code(self) -> _CoreProfilesCodeItem: ...
+
+core_profiles_paths: _CoreProfilesPaths
+
+class CoreSources:
+    """Core plasma thermal source terms (for the transport equations of the thermal species). Energy terms correspond to the full kinetic energy equation (i.e. the energy flux takes into account the energy transported by the particle flux)"""
+
+    def get(self, path: Path[_T]) -> _T:
+        """Read the data at `path` out of this IDS.
+
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
+
+        An unset leaf reads back as the IMAS empty value: NaN for a float,
+        -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
+        """
+    def __len__(self) -> int:
+        """The number of time slices held by this IDS."""
+    def __repr__(self) -> str: ...
+
+# ==========================================================================
+# core_sources path nodes
+# ==========================================================================
+
+class _CoreSourcesBTorVacuum1Item:
+    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS"""
+
+    @property
+    def r0(self) -> Path[float]:
+        """Reference major radius where the vacuum toroidal magnetic field is given (usually a fixed position such as the middle of the vessel at the equatorial midplane)
+
+        Units: m
+        """
+    @property
+    def b0(self) -> Path[npt.NDArray[np.float64]]:
+        """Vacuum toroidal field at R0 [T]; Positive sign means counter-clockwise when viewed from above. The product R0B0 must be consistent with the b_tor_vacuum_r field of the tf IDS.
+
+        Units: T
+        """
+
+class _CoreSourcesBTorVacuum1Many:
+    """Characteristics of the vacuum toroidal field. Time coordinate at the root of the IDS"""
+
+    @property
+    def r0(self) -> Path[npt.NDArray[np.float64]]:
+        """Reference major radius where the vacuum toroidal magnetic field is given (usually a fixed position such as the middle of the vessel at the equatorial midplane)
+
+        Units: m
+        """
+    @property
+    def b0(self) -> Path[npt.NDArray[np.float64]]:
+        """Vacuum toroidal field at R0 [T]; Positive sign means counter-clockwise when viewed from above. The product R0B0 must be consistent with the b_tor_vacuum_r field of the tf IDS.
+
+        Units: T
+        """
+
+class _CoreSourcesCodeItem:
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of software generating IDS"""
+    @property
+    def description(self) -> Path[str]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[str]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[str]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[str]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[str]:
+        """List of the code specific parameters in XML format"""
+    @property
+    def output_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
+    @property
+    def library(self) -> _CoreSourcesLibraryArrayFromItem:
+        """List of external libraries used by the code that has produced this IDS"""
+
+class _CoreSourcesCodeMany:
+    """Generic decription of the code-specific parameters for the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of software generating IDS"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[npt.NDArray[np.str_]]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[npt.NDArray[np.str_]]:
+        """List of the code specific parameters in XML format"""
+    @property
+    def output_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
+    @property
+    def library(self) -> _CoreSourcesLibraryArrayFromMany:
+        """List of external libraries used by the code that has produced this IDS"""
+
+class _CoreSourcesCodeWithTimebaseItem:
+    """Description of code-specific parameters when they are gathered below an array of structure (e.g. in case of multiple models or sources gathered in a single IDS). The only difference with the generic code element is the existence of a data+time structure for the dynamic signals (output_flag)"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of software used"""
+    @property
+    def description(self) -> Path[str]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[str]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[str]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[str]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[str]:
+        """List of the code specific parameters in XML format"""
+    @property
+    def output_flag(self) -> _CoreSourcesSignalInt1dItem:
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
+
+class _CoreSourcesCodeWithTimebaseMany:
+    """Description of code-specific parameters when they are gathered below an array of structure (e.g. in case of multiple models or sources gathered in a single IDS). The only difference with the generic code element is the existence of a data+time structure for the dynamic signals (output_flag)"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of software used"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[npt.NDArray[np.str_]]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[npt.NDArray[np.str_]]:
+        """List of the code specific parameters in XML format"""
+    @property
+    def output_flag(self) -> _CoreSourcesSignalInt1dMany:
+        """Output flag : 0 means the run is successful, other values mean some difficulty has been encountered, the exact meaning is then code specific. Negative values mean the result shall not be used."""
+
+class _CoreSourcesCoreRadialGridItem:
+    """1D radial grid for core* IDSs"""
+
+    @property
+    def rho_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal flux coordinate. The normalizing value for rho_tor_norm, is the toroidal flux coordinate at the equilibrium boundary (LCFS or 99.x % of the LCFS in case of a fixed boundary equilibium calculation, see time_slice/boundary/b_flux_pol_norm in the equilibrium IDS)
+
+        Units: 1
+        """
+    @property
+    def rho_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal flux coordinate = sqrt(phi/(pi*b0)), where the toroidal magnetic field, b0, corresponds to that stored in vacuum_toroidal_field/b0 and pi can be found in the IMAS constants
+
+        Units: m
+        """
+    @property
+    def rho_pol_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized poloidal flux coordinate = sqrt((psi(rho)-psi(magnetic_axis)) / (psi(LCFS)-psi(magnetic_axis)))
+
+        Units: 1
+        """
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal magnetic flux. Integral of magnetic field passing through a contour defined by the intersection of a flux surface passing through the point of interest and a Z=constant plane. If the integration surface is flat, the surface normal vector is in the increasing vertical coordinate direction, Z, namely upwards.
+
+        Units: Wb
+        """
+    @property
+    def volume(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume enclosed inside the magnetic surface
+
+        Units: m^3
+        """
+    @property
+    def area(self) -> Path[npt.NDArray[np.float64]]:
+        """Cross-sectional area of the flux surface
+
+        Units: m^2
+        """
+    @property
+    def surface(self) -> Path[npt.NDArray[np.float64]]:
+        """Surface area of the toroidal flux surface
+
+        Units: m^2
+        """
+    @property
+    def psi_magnetic_axis(self) -> Path[float]:
+        """Value of the poloidal magnetic flux at the magnetic axis (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+    @property
+    def psi_boundary(self) -> Path[float]:
+        """Value of the poloidal magnetic flux at the plasma boundary (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+
+class _CoreSourcesCoreRadialGridMany:
+    """1D radial grid for core* IDSs"""
+
+    @property
+    def rho_tor_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized toroidal flux coordinate. The normalizing value for rho_tor_norm, is the toroidal flux coordinate at the equilibrium boundary (LCFS or 99.x % of the LCFS in case of a fixed boundary equilibium calculation, see time_slice/boundary/b_flux_pol_norm in the equilibrium IDS)
+
+        Units: 1
+        """
+    @property
+    def rho_tor(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal flux coordinate = sqrt(phi/(pi*b0)), where the toroidal magnetic field, b0, corresponds to that stored in vacuum_toroidal_field/b0 and pi can be found in the IMAS constants
+
+        Units: m
+        """
+    @property
+    def rho_pol_norm(self) -> Path[npt.NDArray[np.float64]]:
+        """Normalized poloidal flux coordinate = sqrt((psi(rho)-psi(magnetic_axis)) / (psi(LCFS)-psi(magnetic_axis)))
+
+        Units: 1
+        """
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal magnetic flux. Integral of magnetic field passing through a contour defined by the intersection of a flux surface passing through the point of interest and a Z=constant plane. If the integration surface is flat, the surface normal vector is in the increasing vertical coordinate direction, Z, namely upwards.
+
+        Units: Wb
+        """
+    @property
+    def volume(self) -> Path[npt.NDArray[np.float64]]:
+        """Volume enclosed inside the magnetic surface
+
+        Units: m^3
+        """
+    @property
+    def area(self) -> Path[npt.NDArray[np.float64]]:
+        """Cross-sectional area of the flux surface
+
+        Units: m^2
+        """
+    @property
+    def surface(self) -> Path[npt.NDArray[np.float64]]:
+        """Surface area of the toroidal flux surface
+
+        Units: m^2
+        """
+    @property
+    def psi_magnetic_axis(self) -> Path[npt.NDArray[np.float64]]:
+        """Value of the poloidal magnetic flux at the magnetic axis (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+    @property
+    def psi_boundary(self) -> Path[npt.NDArray[np.float64]]:
+        """Value of the poloidal magnetic flux at the plasma boundary (useful to normalize the psi array values when the radial grid doesn't go from the magnetic axis to the plasma boundary). For a positive plasma current (counter-clockwise when viewed from above), increases from the magnetic axis to the boundary
+
+        Units: Wb
+        """
+
+class _CoreSourcesSourceItem:
+    """Source terms for a given actuator"""
+
+    @property
+    def identifier(self) -> _CoreSourcesIdentifierItem:
+        """Source term identifier (process causing this source term)"""
+    @property
+    def species(self) -> _CoreSourcesDistributionSpeciesItem:
+        """Species causing this source term (if relevant, e.g. a particular ion or neutral state in case of line radiation)"""
+    @property
+    def global_quantities(self) -> _CoreSourcesSourceGlobalArrayFromItem:
+        """Total source quantities integrated over the plasma volume or surface"""
+    @property
+    def profiles_1d(self) -> _CoreSourcesSourceProfiles1dArrayFromItem:
+        """Source profiles for various time slices. Source terms are positive (resp. negative) when there is a gain (resp. a loss) to the considered channel."""
+    @property
+    def code(self) -> _CoreSourcesCodeWithTimebaseItem:
+        """Code-specific parameters used for this source"""
+
+class _CoreSourcesSourceMany:
+    """Source terms for a given actuator"""
+
+    @property
+    def identifier(self) -> _CoreSourcesIdentifierMany:
+        """Source term identifier (process causing this source term)"""
+    @property
+    def species(self) -> _CoreSourcesDistributionSpeciesMany:
+        """Species causing this source term (if relevant, e.g. a particular ion or neutral state in case of line radiation)"""
+    @property
+    def global_quantities(self) -> _CoreSourcesSourceGlobalArrayFromMany:
+        """Total source quantities integrated over the plasma volume or surface"""
+    @property
+    def profiles_1d(self) -> _CoreSourcesSourceProfiles1dArrayFromMany:
+        """Source profiles for various time slices. Source terms are positive (resp. negative) when there is a gain (resp. a loss) to the considered channel."""
+    @property
+    def code(self) -> _CoreSourcesCodeWithTimebaseMany:
+        """Code-specific parameters used for this source"""
+
+class _CoreSourcesSourceGlobalItem:
+    """Source global quantities for a given time slice"""
+
+    @property
+    def power(self) -> Path[float]:
+        """Total power coupled to the plasma
+
+        Units: W
+        """
+    @property
+    def total_ion_particles(self) -> Path[float]:
+        """Total ion particle source (summed over ion  species)
+
+        Units: s^-1
+        """
+    @property
+    def total_ion_power(self) -> Path[float]:
+        """Total power coupled to ion species (summed over ion  species)
+
+        Units: W
+        """
+    @property
+    def electrons(self) -> _CoreSourcesSourceGlobalElectronsItem:
+        """Sources for electrons"""
+    @property
+    def torque_phi(self) -> Path[float]:
+        """Toroidal torque
+
+        Units: kg.m^2.s^-2
+        """
+    @property
+    def current_parallel(self) -> Path[float]:
+        """Parallel current driven
+
+        Units: A
+        """
+    @property
+    def time(self) -> Path[float]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreSourcesSourceGlobalMany:
+    """Source global quantities for a given time slice"""
+
+    @property
+    def power(self) -> Path[npt.NDArray[np.float64]]:
+        """Total power coupled to the plasma
+
+        Units: W
+        """
+    @property
+    def total_ion_particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion particle source (summed over ion  species)
+
+        Units: s^-1
+        """
+    @property
+    def total_ion_power(self) -> Path[npt.NDArray[np.float64]]:
+        """Total power coupled to ion species (summed over ion  species)
+
+        Units: W
+        """
+    @property
+    def electrons(self) -> _CoreSourcesSourceGlobalElectronsMany:
+        """Sources for electrons"""
+    @property
+    def torque_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal torque
+
+        Units: kg.m^2.s^-2
+        """
+    @property
+    def current_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current driven
+
+        Units: A
+        """
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreSourcesSourceGlobalElectronsItem:
+    """Source terms related to electrons"""
+
+    @property
+    def particles(self) -> Path[float]:
+        """Electron particle source
+
+        Units: s^-1
+        """
+    @property
+    def power(self) -> Path[float]:
+        """Power coupled to electrons
+
+        Units: W
+        """
+
+class _CoreSourcesSourceGlobalElectronsMany:
+    """Source terms related to electrons"""
+
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Electron particle source
+
+        Units: s^-1
+        """
+    @property
+    def power(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to electrons
+
+        Units: W
+        """
+
+class _CoreSourcesSourceProfiles1dItem:
+    """Source terms for a given time slice"""
+
+    @property
+    def grid(self) -> _CoreSourcesCoreRadialGridItem:
+        """Radial grid"""
+    @property
+    def electrons(self) -> _CoreSourcesSourceProfiles1dElectronsItem:
+        """Sources for electrons"""
+    @property
+    def total_ion_energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the total (summed over ion  species) energy equation
+
+        Units: W.m^-3
+        """
+    @property
+    def total_ion_energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed2Item:
+        """Decomposition of the source term for total ion energy equation into implicit and explicit parts"""
+    @property
+    def total_ion_power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Total power coupled to ion species (summed over ion  species) inside the flux surface. Cumulative volume integral of the source term for the total ion energy equation
+
+        Units: W
+        """
+    @property
+    def total_ion_particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the total (summed over ion species) ion density equation
+
+        Units: m^-3.s^-1
+        """
+    @property
+    def total_ion_particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed2Item:
+        """Decomposition of the source term for total ion density equation into implicit and explicit parts"""
+    @property
+    def total_ion_particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion particle source (summed over ion species) inside the flux surface. Cumulative volume integral of the source term for the total ion density equation
+
+        Units: s^-1
+        """
+    @property
+    def momentum_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for total toroidal momentum equation
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def torque_phi_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal torque inside the flux surface. Cumulative volume integral of the source term for the total toroidal momentum equation
+
+        Units: kg.m^2.s^-2
+        """
+    @property
+    def momentum_phi_j_cross_b_field(self) -> Path[npt.NDArray[np.float64]]:
+        """Contribution to the toroidal momentum source term (already included in the momentum_tor node) corresponding to the toroidal torques onto the thermal plasma due to Lorentz force associated with radial currents. These currents appear as return-currents (enforcing quasi-neutrality, div(J)=0) balancing radial currents of non-thermal particles, e.g. radial currents of fast and trapped neutral-beam-ions.
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def j_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current density source, average(J.B) / B0, where B0 = core_sources/vacuum_toroidal_field/b0
+
+        Units: A.m^-2
+        """
+    @property
+    def current_parallel_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current driven inside the flux surface. Cumulative surface integral of j_parallel
+
+        Units: A
+        """
+    @property
+    def conductivity_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel conductivity due to this source
+
+        Units: ohm^-1.m^-1
+        """
+    @property
+    def ion(self) -> _CoreSourcesSourceProfiles1dIonsArrayFromItem:
+        """Source terms related to the different ions species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
+    @property
+    def neutral(self) -> _CoreSourcesSourceProfiles1dNeutralArrayFromItem:
+        """Source terms related to the different neutral species"""
+    @property
+    def time(self) -> Path[float]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreSourcesSourceProfiles1dMany:
+    """Source terms for a given time slice"""
+
+    @property
+    def grid(self) -> _CoreSourcesCoreRadialGridMany:
+        """Radial grid"""
+    @property
+    def electrons(self) -> _CoreSourcesSourceProfiles1dElectronsMany:
+        """Sources for electrons"""
+    @property
+    def total_ion_energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the total (summed over ion  species) energy equation
+
+        Units: W.m^-3
+        """
+    @property
+    def total_ion_energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed2Many:
+        """Decomposition of the source term for total ion energy equation into implicit and explicit parts"""
+    @property
+    def total_ion_power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Total power coupled to ion species (summed over ion  species) inside the flux surface. Cumulative volume integral of the source term for the total ion energy equation
+
+        Units: W
+        """
+    @property
+    def total_ion_particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the total (summed over ion species) ion density equation
+
+        Units: m^-3.s^-1
+        """
+    @property
+    def total_ion_particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed2Many:
+        """Decomposition of the source term for total ion density equation into implicit and explicit parts"""
+    @property
+    def total_ion_particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Total ion particle source (summed over ion species) inside the flux surface. Cumulative volume integral of the source term for the total ion density equation
+
+        Units: s^-1
+        """
+    @property
+    def momentum_phi(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for total toroidal momentum equation
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def torque_phi_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal torque inside the flux surface. Cumulative volume integral of the source term for the total toroidal momentum equation
+
+        Units: kg.m^2.s^-2
+        """
+    @property
+    def momentum_phi_j_cross_b_field(self) -> Path[npt.NDArray[np.float64]]:
+        """Contribution to the toroidal momentum source term (already included in the momentum_tor node) corresponding to the toroidal torques onto the thermal plasma due to Lorentz force associated with radial currents. These currents appear as return-currents (enforcing quasi-neutrality, div(J)=0) balancing radial currents of non-thermal particles, e.g. radial currents of fast and trapped neutral-beam-ions.
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def j_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current density source, average(J.B) / B0, where B0 = core_sources/vacuum_toroidal_field/b0
+
+        Units: A.m^-2
+        """
+    @property
+    def current_parallel_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel current driven inside the flux surface. Cumulative surface integral of j_parallel
+
+        Units: A
+        """
+    @property
+    def conductivity_parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel conductivity due to this source
+
+        Units: ohm^-1.m^-1
+        """
+    @property
+    def ion(self) -> _CoreSourcesSourceProfiles1dIonsArrayFromMany:
+        """Source terms related to the different ions species, in the sense of isonuclear or isomolecular sequences. Ionization states (and other types of states) must be differentiated at the state level below"""
+    @property
+    def neutral(self) -> _CoreSourcesSourceProfiles1dNeutralArrayFromMany:
+        """Source terms related to the different neutral species"""
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreSourcesSourceProfiles1dComponents2Item:
+    """Source terms for vector components in predefined directions, assuming core_radial_grid 2 levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def toroidal_decomposed(self) -> _CoreSourcesSourceProfiles1dMomentumDecomposed4Item:
+        """Decomposition of the source term for ion toroidal momentum equation into implicit and explicit parts"""
+
+class _CoreSourcesSourceProfiles1dComponents2Many:
+    """Source terms for vector components in predefined directions, assuming core_radial_grid 2 levels above"""
+
+    @property
+    def radial(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def diamagnetic(self) -> Path[npt.NDArray[np.float64]]:
+        """Diamagnetic component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def parallel(self) -> Path[npt.NDArray[np.float64]]:
+        """Parallel component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def poloidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def toroidal(self) -> Path[npt.NDArray[np.float64]]:
+        """Toroidal component
+
+        Units: kg.m^-1.s^-2
+        """
+    @property
+    def toroidal_decomposed(self) -> _CoreSourcesSourceProfiles1dMomentumDecomposed4Many:
+        """Decomposition of the source term for ion toroidal momentum equation into implicit and explicit parts"""
+
+class _CoreSourcesSourceProfiles1dElectronsItem:
+    """Source terms related to electrons"""
+
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for electron density equation
+
+        Units: m^-3.s^-1
+        """
+    @property
+    def particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed3Item:
+        """Decomposition of the source term for electron density equation into implicit and explicit parts"""
+    @property
+    def particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Electron source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
+
+        Units: s^-1
+        """
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the electron energy equation
+
+        Units: W.m^-3
+        """
+    @property
+    def energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed3Item:
+        """Decomposition of the source term for electron energy equation into implicit and explicit parts"""
+    @property
+    def power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to electrons inside the flux surface. Cumulative volume integral of the source term for the electron energy equation
+
+        Units: W
+        """
+
+class _CoreSourcesSourceProfiles1dElectronsMany:
+    """Source terms related to electrons"""
+
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for electron density equation
+
+        Units: m^-3.s^-1
+        """
+    @property
+    def particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed3Many:
+        """Decomposition of the source term for electron density equation into implicit and explicit parts"""
+    @property
+    def particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Electron source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
+
+        Units: s^-1
+        """
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the electron energy equation
+
+        Units: W.m^-3
+        """
+    @property
+    def energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed3Many:
+        """Decomposition of the source term for electron energy equation into implicit and explicit parts"""
+    @property
+    def power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to electrons inside the flux surface. Cumulative volume integral of the source term for the electron energy equation
+
+        Units: W
+        """
+
+class _CoreSourcesSourceProfiles1dEnergyDecomposed2Item:
+    """Source terms decomposed for the energy transport equation, assuming core_radial_grid 2 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dEnergyDecomposed2Many:
+    """Source terms decomposed for the energy transport equation, assuming core_radial_grid 2 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dEnergyDecomposed3Item:
+    """Source terms decomposed for the energy transport equation, assuming core_radial_grid 3 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dEnergyDecomposed3Many:
+    """Source terms decomposed for the energy transport equation, assuming core_radial_grid 3 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dEnergyDecomposed4Item:
+    """Source terms decomposed for the energy transport equation, assuming core_radial_grid 4 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dEnergyDecomposed4Many:
+    """Source terms decomposed for the energy transport equation, assuming core_radial_grid 4 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dIonsItem:
+    """Source terms related to a given ion species"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[float]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed)
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
+    @property
+    def neutral_index(self) -> Path[int]:
+        """Index of the corresponding neutral species in the ../../neutral array"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for ion density equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
+
+        Units: s^-1
+        """
+    @property
+    def particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed3Item:
+        """Decomposition of the source term for ion density equation into implicit and explicit parts"""
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the ion energy transport equation.
+
+        Units: W.m^-3
+        """
+    @property
+    def power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to the ion species inside the flux surface. Cumulative volume integral of the source term for the electron energy equation
+
+        Units: W
+        """
+    @property
+    def energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed3Item:
+        """Decomposition of the source term for ion energy equation into implicit and explicit parts"""
+    @property
+    def momentum(self) -> _CoreSourcesSourceProfiles1dComponents2Item:
+        """Source term for the ion momentum transport equations along various components (directions)"""
+    @property
+    def multiple_states_flag(self) -> Path[int]:
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
+    @property
+    def state(self) -> _CoreSourcesSourceProfiles1dIonsChargeStatesArrayFromItem:
+        """Source terms related to the different charge states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreSourcesSourceProfiles1dIonsMany:
+    """Source terms related to a given ion species"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed)
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying ion (e.g. H, D, T, He, C, D2, ...)"""
+    @property
+    def neutral_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Index of the corresponding neutral species in the ../../neutral array"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for ion density equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
+
+        Units: s^-1
+        """
+    @property
+    def particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed3Many:
+        """Decomposition of the source term for ion density equation into implicit and explicit parts"""
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the ion energy transport equation.
+
+        Units: W.m^-3
+        """
+    @property
+    def power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to the ion species inside the flux surface. Cumulative volume integral of the source term for the electron energy equation
+
+        Units: W
+        """
+    @property
+    def energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed3Many:
+        """Decomposition of the source term for ion energy equation into implicit and explicit parts"""
+    @property
+    def momentum(self) -> _CoreSourcesSourceProfiles1dComponents2Many:
+        """Source term for the ion momentum transport equations along various components (directions)"""
+    @property
+    def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Multiple states calculation flag : 0-Only the 'ion' level is considered and the 'state' array of structure is empty; 1-Ion states are considered and are described in the 'state' array of structure"""
+    @property
+    def state(self) -> _CoreSourcesSourceProfiles1dIonsChargeStatesArrayFromMany:
+        """Source terms related to the different charge states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreSourcesSourceProfiles1dIonsChargeStatesItem:
+    """Source terms related to the a given state of the ion species"""
+
+    @property
+    def z_min(self) -> Path[float]:
+        """Minimum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[float]:
+        """Maximum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the charge state density transport equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """State source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
+
+        Units: s^-1
+        """
+    @property
+    def particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed4Item:
+        """Decomposition of the source term for state density equation into implicit and explicit parts"""
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source terms for the charge state energy transport equation
+
+        Units: W.m^-3
+        """
+    @property
+    def power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to the state inside the flux surface. Cumulative volume integral of the source term for the electron energy equation
+
+        Units: W
+        """
+    @property
+    def energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed4Item:
+        """Decomposition of the source term for state energy equation into implicit and explicit parts"""
+
+class _CoreSourcesSourceProfiles1dIonsChargeStatesMany:
+    """Source terms related to the a given state of the ion species"""
+
+    @property
+    def z_min(self) -> Path[npt.NDArray[np.float64]]:
+        """Minimum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[npt.NDArray[np.float64]]:
+        """Maximum Z of the charge state bundle
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the charge state density transport equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def particles_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """State source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
+
+        Units: s^-1
+        """
+    @property
+    def particles_decomposed(self) -> _CoreSourcesSourceProfiles1dParticlesDecomposed4Many:
+        """Decomposition of the source term for state density equation into implicit and explicit parts"""
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source terms for the charge state energy transport equation
+
+        Units: W.m^-3
+        """
+    @property
+    def power_inside(self) -> Path[npt.NDArray[np.float64]]:
+        """Power coupled to the state inside the flux surface. Cumulative volume integral of the source term for the electron energy equation
+
+        Units: W
+        """
+    @property
+    def energy_decomposed(self) -> _CoreSourcesSourceProfiles1dEnergyDecomposed4Many:
+        """Decomposition of the source term for state energy equation into implicit and explicit parts"""
+
+class _CoreSourcesSourceProfiles1dMomentumDecomposed4Item:
+    """Source terms decomposed for the momentum transport equation, assuming core_radial_grid 4 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: kg.m^2.s^-2
+        """
+
+class _CoreSourcesSourceProfiles1dMomentumDecomposed4Many:
+    """Source terms decomposed for the momentum transport equation, assuming core_radial_grid 4 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: kg.m^2.s^-2
+        """
+
+class _CoreSourcesSourceProfiles1dNeutralItem:
+    """Source terms related to a given neutral species"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def name(self) -> Path[str]:
+        """String identifying the neutral species (e.g. H, D, T, He, C, ...)"""
+    @property
+    def ion_index(self) -> Path[int]:
+        """Index of the corresponding ion species in the ../../ion array"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for neutral density equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the neutral energy transport equation.
+
+        Units: W.m^-3
+        """
+    @property
+    def multiple_states_flag(self) -> Path[int]:
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
+    @property
+    def state(self) -> _CoreSourcesSourceProfiles1dNeutralStateArrayFromItem:
+        """Source terms related to the different charge states of the species (energy, excitation, ...)"""
+
+class _CoreSourcesSourceProfiles1dNeutralMany:
+    """Source terms related to a given neutral species"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying the neutral species (e.g. H, D, T, He, C, ...)"""
+    @property
+    def ion_index(self) -> Path[npt.NDArray[np.int32]]:
+        """Index of the corresponding ion species in the ../../ion array"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for neutral density equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the neutral energy transport equation.
+
+        Units: W.m^-3
+        """
+    @property
+    def multiple_states_flag(self) -> Path[npt.NDArray[np.int32]]:
+        """Multiple states calculation flag : 0-Only one state is considered; 1-Multiple states are considered and are described in the state structure"""
+    @property
+    def state(self) -> _CoreSourcesSourceProfiles1dNeutralStateArrayFromMany:
+        """Source terms related to the different charge states of the species (energy, excitation, ...)"""
+
+class _CoreSourcesSourceProfiles1dNeutralStateItem:
+    """Source terms related to the a given state of the neutral species"""
+
+    @property
+    def name(self) -> Path[str]:
+        """String identifying state"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def neutral_type(self) -> _CoreSourcesIdentifierDynamicAos3Item:
+        """Neutral type (if the considered state is a neutral), in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the state density transport equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source terms for the state energy transport equation
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dNeutralStateMany:
+    """Source terms related to the a given state of the neutral species"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying state"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def neutral_type(self) -> _CoreSourcesIdentifierDynamicAos3Many:
+        """Neutral type (if the considered state is a neutral), in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def particles(self) -> Path[npt.NDArray[np.float64]]:
+        """Source term for the state density transport equation
+
+        Units: s^-1.m^-3
+        """
+    @property
+    def energy(self) -> Path[npt.NDArray[np.float64]]:
+        """Source terms for the state energy transport equation
+
+        Units: W.m^-3
+        """
+
+class _CoreSourcesSourceProfiles1dParticlesDecomposed2Item:
+    """Source terms decomposed for the particle transport equation, assuming core_radial_grid 2 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: m^-3.s^-1
+        """
+
+class _CoreSourcesSourceProfiles1dParticlesDecomposed2Many:
+    """Source terms decomposed for the particle transport equation, assuming core_radial_grid 2 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: m^-3.s^-1
+        """
+
+class _CoreSourcesSourceProfiles1dParticlesDecomposed3Item:
+    """Source terms decomposed for the particle transport equation, assuming core_radial_grid 3 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: m^-3.s^-1
+        """
+
+class _CoreSourcesSourceProfiles1dParticlesDecomposed3Many:
+    """Source terms decomposed for the particle transport equation, assuming core_radial_grid 3 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: m^-3.s^-1
+        """
+
+class _CoreSourcesSourceProfiles1dParticlesDecomposed4Item:
+    """Source terms decomposed for the particle transport equation, assuming core_radial_grid 4 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: m^-3.s^-1
+        """
+
+class _CoreSourcesSourceProfiles1dParticlesDecomposed4Many:
+    """Source terms decomposed for the particle transport equation, assuming core_radial_grid 4 levels above"""
+
+    @property
+    def implicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Implicit part of the source term, i.e. to be multiplied by the equation's primary quantity
+
+        Units: s^-1
+        """
+    @property
+    def explicit_part(self) -> Path[npt.NDArray[np.float64]]:
+        """Explicit part of the source term
+
+        Units: m^-3.s^-1
+        """
+
+class _CoreSourcesDistributionSpeciesItem:
+    """Description of a species in a distribution function related IDS"""
+
+    @property
+    def type(self) -> _CoreSourcesIdentifierItem:
+        """Species type. index=1 for electron; index=2 for ion species in a single/average state (refer to ion structure); index=3 for ion species in a particular state (refer to ion/state structure);  index=4 for neutral species in a single/average state (refer to neutral structure); index=5 for neutral species in a particular state (refer to neutral/state structure);  index=6 for neutron; index=7 for photon"""
+    @property
+    def ion(self) -> _CoreSourcesPlasmaCompositionIonsConstantItem:
+        """Description of the ion or neutral species, used if type/index = 2 or 3"""
+    @property
+    def neutral(self) -> _CoreSourcesPlasmaCompositionNeutralConstantItem:
+        """Description of the neutral species, used if type/index = 4 or 5"""
+
+class _CoreSourcesDistributionSpeciesMany:
+    """Description of a species in a distribution function related IDS"""
+
+    @property
+    def type(self) -> _CoreSourcesIdentifierMany:
+        """Species type. index=1 for electron; index=2 for ion species in a single/average state (refer to ion structure); index=3 for ion species in a particular state (refer to ion/state structure);  index=4 for neutral species in a single/average state (refer to neutral structure); index=5 for neutral species in a particular state (refer to neutral/state structure);  index=6 for neutron; index=7 for photon"""
+    @property
+    def ion(self) -> _CoreSourcesPlasmaCompositionIonsConstantMany:
+        """Description of the ion or neutral species, used if type/index = 2 or 3"""
+    @property
+    def neutral(self) -> _CoreSourcesPlasmaCompositionNeutralConstantMany:
+        """Description of the neutral species, used if type/index = 4 or 5"""
+
+class _CoreSourcesIdentifierItem:
+    """Standard type for identifiers (constant). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
+
+    @property
+    def name(self) -> Path[str]:
+        """Short string identifier"""
+    @property
+    def index(self) -> Path[int]:
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
+    @property
+    def description(self) -> Path[str]:
+        """Verbose description"""
+
+class _CoreSourcesIdentifierMany:
+    """Standard type for identifiers (constant). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Short string identifier"""
+    @property
+    def index(self) -> Path[npt.NDArray[np.int32]]:
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Verbose description"""
+
+class _CoreSourcesIdentifierDynamicAos3Item:
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
+
+    @property
+    def name(self) -> Path[str]:
+        """Short string identifier"""
+    @property
+    def index(self) -> Path[int]:
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
+    @property
+    def description(self) -> Path[str]:
+        """Verbose description"""
+
+class _CoreSourcesIdentifierDynamicAos3Many:
+    """Standard type for identifiers (dynamic within type 3 array of structures (index on time)). The three fields: name, index and description are all representations of the same information. Associated with each application of this identifier-type, there should be a translation table defining the three fields for all objects to be identified."""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Short string identifier"""
+    @property
+    def index(self) -> Path[npt.NDArray[np.int32]]:
+        """Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Verbose description"""
+
+class _CoreSourcesLibraryItem:
+    """Library used by the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of software"""
+    @property
+    def description(self) -> Path[str]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[str]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[str]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[str]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[str]:
+        """List of the code specific parameters in XML format"""
+
+class _CoreSourcesLibraryMany:
+    """Library used by the code that has produced this IDS"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of software"""
+    @property
+    def description(self) -> Path[npt.NDArray[np.str_]]:
+        """Short description of the software (type, purpose)"""
+    @property
+    def commit(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique commit reference of software"""
+    @property
+    def version(self) -> Path[npt.NDArray[np.str_]]:
+        """Unique version (tag) of software"""
+    @property
+    def repository(self) -> Path[npt.NDArray[np.str_]]:
+        """URL of software repository"""
+    @property
+    def parameters(self) -> Path[npt.NDArray[np.str_]]:
+        """List of the code specific parameters in XML format"""
+
+class _CoreSourcesPlasmaCompositionIonStateConstantItem:
+    """Definition of an ion state (when describing the plasma composition) (constant)"""
+
+    @property
+    def z_min(self) -> Path[float]:
+        """Minimum Z of the charge state bundle (z_min = z_max = 0 for a neutral)
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[float]:
+        """Maximum Z of the charge state bundle (equal to z_min if no bundle)
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying ion state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+
+class _CoreSourcesPlasmaCompositionIonStateConstantMany:
+    """Definition of an ion state (when describing the plasma composition) (constant)"""
+
+    @property
+    def z_min(self) -> Path[npt.NDArray[np.float64]]:
+        """Minimum Z of the charge state bundle (z_min = z_max = 0 for a neutral)
+
+        Units: e
+        """
+    @property
+    def z_max(self) -> Path[npt.NDArray[np.float64]]:
+        """Maximum Z of the charge state bundle (equal to z_min if no bundle)
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying ion state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+
+class _CoreSourcesPlasmaCompositionIonsConstantItem:
+    """Description of plasma ions (constant)"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementConstantArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[float]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed)
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[str]:
+        """String identifying ion (e.g. H+, D+, T+, He+2, C+, ...)"""
+    @property
+    def state(self) -> _CoreSourcesPlasmaCompositionIonStateConstantItem:
+        """Quantities related to the different states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreSourcesPlasmaCompositionIonsConstantMany:
+    """Description of plasma ions (constant)"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementConstantArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def z_ion(self) -> Path[npt.NDArray[np.float64]]:
+        """Ion charge (of the dominant ionization state; lumped ions are allowed)
+
+        Units: e
+        """
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying ion (e.g. H+, D+, T+, He+2, C+, ...)"""
+    @property
+    def state(self) -> _CoreSourcesPlasmaCompositionIonStateConstantMany:
+        """Quantities related to the different states of the species (ionization, energy, excitation, ...)"""
+
+class _CoreSourcesPlasmaCompositionNeutralConstantItem:
+    """Definition of plasma neutral (constant)"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementConstantArrayFromItem:
+        """List of elements forming the atom or molecule"""
+    @property
+    def name(self) -> Path[str]:
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
+    @property
+    def state(self) -> _CoreSourcesPlasmaCompositionNeutralStateConstantItem:
+        """State of the species (energy, excitation, ...)"""
+
+class _CoreSourcesPlasmaCompositionNeutralConstantMany:
+    """Definition of plasma neutral (constant)"""
+
+    @property
+    def element(self) -> _CoreSourcesPlasmaCompositionNeutralElementConstantArrayFromMany:
+        """List of elements forming the atom or molecule"""
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying neutral (e.g. H, D, T, He, C, ...)"""
+    @property
+    def state(self) -> _CoreSourcesPlasmaCompositionNeutralStateConstantMany:
+        """State of the species (energy, excitation, ...)"""
+
+class _CoreSourcesPlasmaCompositionNeutralElementItem:
+    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)"""
+
+    @property
+    def a(self) -> Path[float]:
+        """Mass of atom
+
+        Units: u
+        """
+    @property
+    def z_n(self) -> Path[int]:
+        """Nuclear charge
+
+        Units: e
+        """
+    @property
+    def atoms_n(self) -> Path[int]:
+        """Number of atoms of this element in the molecule"""
+
+class _CoreSourcesPlasmaCompositionNeutralElementMany:
+    """Element entering in the composition of the neutral atom or molecule (within a type 3 AoS)"""
+
+    @property
+    def a(self) -> Path[npt.NDArray[np.float64]]:
+        """Mass of atom
+
+        Units: u
+        """
+    @property
+    def z_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Nuclear charge
+
+        Units: e
+        """
+    @property
+    def atoms_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Number of atoms of this element in the molecule"""
+
+class _CoreSourcesPlasmaCompositionNeutralElementConstantItem:
+    """Element entering in the composition of the neutral atom or molecule (constant)"""
+
+    @property
+    def a(self) -> Path[float]:
+        """Mass of atom
+
+        Units: u
+        """
+    @property
+    def z_n(self) -> Path[int]:
+        """Nuclear charge
+
+        Units: e
+        """
+    @property
+    def atoms_n(self) -> Path[int]:
+        """Number of atoms of this element in the molecule"""
+
+class _CoreSourcesPlasmaCompositionNeutralElementConstantMany:
+    """Element entering in the composition of the neutral atom or molecule (constant)"""
+
+    @property
+    def a(self) -> Path[npt.NDArray[np.float64]]:
+        """Mass of atom
+
+        Units: u
+        """
+    @property
+    def z_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Nuclear charge
+
+        Units: e
+        """
+    @property
+    def atoms_n(self) -> Path[npt.NDArray[np.int32]]:
+        """Number of atoms of this element in the molecule"""
+
+class _CoreSourcesPlasmaCompositionNeutralStateConstantItem:
+    """Definition of a neutral state (when describing the plasma composition) (constant)"""
+
+    @property
+    def name(self) -> Path[str]:
+        """String identifying neutral state"""
+    @property
+    def electron_configuration(self) -> Path[str]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[float]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[str]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def neutral_type(self) -> _CoreSourcesIdentifierItem:
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
+
+class _CoreSourcesPlasmaCompositionNeutralStateConstantMany:
+    """Definition of a neutral state (when describing the plasma composition) (constant)"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """String identifying neutral state"""
+    @property
+    def electron_configuration(self) -> Path[npt.NDArray[np.str_]]:
+        """Configuration of atomic orbitals of this state, e.g. 1s2-2s1"""
+    @property
+    def vibrational_level(self) -> Path[npt.NDArray[np.float64]]:
+        """Vibrational level (can be bundled)
+
+        Units: 1
+        """
+    @property
+    def vibrational_mode(self) -> Path[npt.NDArray[np.str_]]:
+        """Vibrational mode of this state, e.g. "A_g". Need to define, or adopt a standard nomenclature."""
+    @property
+    def neutral_type(self) -> _CoreSourcesIdentifierMany:
+        """Neutral type, in terms of energy. ID =1: cold; 2: thermal; 3: fast; 4: NBI"""
+
+class _CoreSourcesSignalInt1dItem:
+    """Signal (INT_1D) with its time base"""
+
+    @property
+    def data(self) -> Path[npt.NDArray[np.int32]]:
+        """Data"""
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+
+class _CoreSourcesSignalInt1dMany:
+    """Signal (INT_1D) with its time base"""
+
+    @property
+    def data(self) -> Path[npt.NDArray[np.int32]]:
+        """Data"""
+    @property
+    def time(self) -> Path[npt.NDArray[np.float64]]:
+        """Time
+
+        Units: s
+        """
+
+# --------------------------------------------------------------------------
+# core_sources arrays of structures
+# --------------------------------------------------------------------------
+
+class _CoreSourcesSourceArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreSourcesSourceItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceMany: ...
+
+class _CoreSourcesSourceArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreSourcesSourceMany: ...
+
+class _CoreSourcesSourceGlobalArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreSourcesSourceGlobalItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceGlobalMany: ...
+
+class _CoreSourcesSourceGlobalArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreSourcesSourceGlobalMany: ...
+
+class _CoreSourcesSourceProfiles1dArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreSourcesSourceProfiles1dItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceProfiles1dMany: ...
+
+class _CoreSourcesSourceProfiles1dArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreSourcesSourceProfiles1dMany: ...
+
+class _CoreSourcesSourceProfiles1dIonsArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreSourcesSourceProfiles1dIonsItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceProfiles1dIonsMany: ...
+
+class _CoreSourcesSourceProfiles1dIonsArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreSourcesSourceProfiles1dIonsMany: ...
+
+class _CoreSourcesSourceProfiles1dIonsChargeStatesArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreSourcesSourceProfiles1dIonsChargeStatesItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceProfiles1dIonsChargeStatesMany: ...
+
+class _CoreSourcesSourceProfiles1dIonsChargeStatesArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreSourcesSourceProfiles1dIonsChargeStatesMany: ...
+
+class _CoreSourcesSourceProfiles1dNeutralArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreSourcesSourceProfiles1dNeutralItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceProfiles1dNeutralMany: ...
+
+class _CoreSourcesSourceProfiles1dNeutralArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreSourcesSourceProfiles1dNeutralMany: ...
+
+class _CoreSourcesSourceProfiles1dNeutralStateArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreSourcesSourceProfiles1dNeutralStateItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesSourceProfiles1dNeutralStateMany: ...
+
+class _CoreSourcesSourceProfiles1dNeutralStateArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreSourcesSourceProfiles1dNeutralStateMany: ...
+
+class _CoreSourcesLibraryArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _CoreSourcesLibraryItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesLibraryMany: ...
+
+class _CoreSourcesLibraryArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _CoreSourcesLibraryMany: ...
+
+class _CoreSourcesPlasmaCompositionNeutralElementArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreSourcesPlasmaCompositionNeutralElementItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesPlasmaCompositionNeutralElementMany: ...
+
+class _CoreSourcesPlasmaCompositionNeutralElementArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreSourcesPlasmaCompositionNeutralElementMany: ...
+
+class _CoreSourcesPlasmaCompositionNeutralElementConstantArrayFromItem:
+    @overload
+    def __getitem__(self, index: int) -> _CoreSourcesPlasmaCompositionNeutralElementConstantItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _CoreSourcesPlasmaCompositionNeutralElementConstantMany: ...
+
+class _CoreSourcesPlasmaCompositionNeutralElementConstantArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | slice | list[int]) -> _CoreSourcesPlasmaCompositionNeutralElementConstantMany: ...
+
+# --------------------------------------------------------------------------
+# core_sources root
+# --------------------------------------------------------------------------
+
+class _CoreSourcesPaths:
+    """Core plasma thermal source terms (for the transport equations of the thermal species). Energy terms correspond to the full kinetic energy equation (i.e. the energy flux takes into account the energy transported by the particle flux)"""
+
+    @property
+    def vacuum_toroidal_field(self) -> _CoreSourcesBTorVacuum1Item:
+        """Characteristics of the vacuum toroidal field (used in Rho_Tor definition and in the normalization of current densities)"""
+    @property
+    def source(self) -> _CoreSourcesSourceArrayFromItem:
+        """Set of source terms"""
+    @property
+    def code(self) -> _CoreSourcesCodeItem: ...
+
+core_sources_paths: _CoreSourcesPaths
+
+class GreensTables:
+    """Greens tables: what each observer sees, per ampere flowing in each current source.
+
+    These are geometry only - they depend on where the observers and the conductors are, never on the plasma - so they are calculated once, before the first time-slice is solved.
+    The grid's and the magnetic sensors' are shared by every time-slice, so they are kept once, rather than on every time-slice.
+    The constraints at points which can move, `isoflux`, `isoflux_boundary` and `stationary_point`, have a table for each time-slice instead, as their points can be elsewhere at each, in the order of `equilibrium/time_slice`.
+    They are GSFit's own, and the data dictionary has no nodes for them, so they are not in the Equilibrium IDS: `gsfit_rs::Equilibrium` holds them, in `greens_tables`.
+
+    They are arranged observer first, then source: `greens_tables/<observer>/<source>`.
+    This is the order of the data dictionary's `em_coupling` IDS, "Quantity_Sensor_Source".
+    The observers are the (R, Z) grid, the magnetic sensors, and the constraints at points which can move, and every observer has the same three sources:
+    * `plasma` - the plasma current in each grid cell
+    * `pf_active` - the PF coils, in the order of `pf_active/coil`
+    * `pf_passive` - the passive conductors' degrees of freedom, in the order of `equilibrium/time_slice(itime)/constraints/pf_passive_current`, and then of each one's `dof`
+
+    Each magnetic sensor, and each constraint at points which can move, has one entry, with the same name and in the same order as in `magnetics/<sensor>(i1)` and `equilibrium/time_slice(itime)/constraints/<sensor>(i1)`, so a sensor's tables are found by the name of its constraint.
+    Its tables with the PF coils and the passive degrees of freedom are arrays over them, in the order of `greens_tables/grid/pf_active` and `greens_tables/grid/pf_passive`, which name them.
+    """
+
+    def get(self, path: Path[_T]) -> _T:
+        """Read the data at `path` out of this structure.
+
+        The shape of the result follows the shape of the index: an integer index, or the
+        `name` of one element, gives one value, a slice gathers. The dimensions are gained
+        from left to right: one per sliced level, in the order they appear on the path,
+        then the leaf's own dimensions. A sliced level which selects a different number of
+        elements under different elements above it would be jagged, and raises `IndexError`.
+
+        An unset leaf reads back as the IMAS empty value: NaN for a float,
+        -999999999 (`EMPTY_INT`) for an integer, an empty string, or an empty array.
+        """
+    def __repr__(self) -> str: ...
+
+# ==========================================================================
+# greens_tables path nodes
+# ==========================================================================
+
+class _GreensTablesGreensBFieldPolProbeItem:
+    """Observer: one poloidal field probe, `magnetics/b_field_pol_probe(i1)`.
+    Each table is the field the probe measures, along its normal, per ampere in the source
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the probe"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        Shape = `(n_z, n_r)`
+
+        Units: T.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        The derivative of `plasma` with respect to the probe's height, for the change in the field with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_z, n_r)`
+
+        Units: T.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`
+
+        Units: T.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`
+
+        Units: T.A^-1
+        """
+
+class _GreensTablesGreensBFieldPolProbeMany:
+    """Observer: one poloidal field probe, `magnetics/b_field_pol_probe(i1)`.
+    Each table is the field the probe measures, along its normal, per ampere in the source
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the probe"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        Shape = `(n_z, n_r)`
+
+        Units: T.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        The derivative of `plasma` with respect to the probe's height, for the change in the field with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_z, n_r)`
+
+        Units: T.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`
+
+        Units: T.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`
+
+        Units: T.A^-1
+        """
+
+class _GreensTablesGreensFluxLoopItem:
+    """Observer: one flux loop, `magnetics/flux_loop(i1)`.
+    Each table is the poloidal flux through the loop, GSFit's `psi`, per ampere in the source
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the flux loop"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        The derivative of `plasma` with respect to the loop's height, for the change in the flux with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`
+
+        Units: Wb.A^-1
+        """
+
+class _GreensTablesGreensFluxLoopMany:
+    """Observer: one flux loop, `magnetics/flux_loop(i1)`.
+    Each table is the poloidal flux through the loop, GSFit's `psi`, per ampere in the source
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the flux loop"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        The derivative of `plasma` with respect to the loop's height, for the change in the flux with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`
+
+        Units: Wb.A^-1
+        """
+
+class _GreensTablesGreensGridItem:
+    """Observer: the (R, Z) grid.
+    The poloidal flux and its derivatives at every grid point, per ampere in each current source
+    """
+
+    @property
+    def plasma(self) -> _GreensTablesGreensGridPlasmaItem:
+        """Source: the plasma current in each grid cell"""
+    @property
+    def pf_active(self) -> _GreensTablesGreensGridPfActiveArrayFromItem:
+        """Source: each PF coil, in the order of `pf_active/coil`.
+        Every sensor's `pf_active` is in this order too
+        """
+    @property
+    def pf_passive(self) -> _GreensTablesGreensGridPfPassiveArrayFromItem:
+        """Source: each passive conductor the equilibrium fits, in the order of `equilibrium/time_slice(itime)/constraints/pf_passive_current`, with its degrees of freedom.
+        Every sensor's `pf_passive`, and `equilibrium/time_slice(itime)/passive_dof_values`, are in this order too
+        """
+
+class _GreensTablesGreensGridMany:
+    """Observer: the (R, Z) grid.
+    The poloidal flux and its derivatives at every grid point, per ampere in each current source
+    """
+
+    @property
+    def plasma(self) -> _GreensTablesGreensGridPlasmaMany:
+        """Source: the plasma current in each grid cell"""
+    @property
+    def pf_active(self) -> _GreensTablesGreensGridPfActiveArrayFromMany:
+        """Source: each PF coil, in the order of `pf_active/coil`.
+        Every sensor's `pf_active` is in this order too
+        """
+    @property
+    def pf_passive(self) -> _GreensTablesGreensGridPfPassiveArrayFromMany:
+        """Source: each passive conductor the equilibrium fits, in the order of `equilibrium/time_slice(itime)/constraints/pf_passive_current`, with its degrees of freedom.
+        Every sensor's `pf_passive`, and `equilibrium/time_slice(itime)/passive_dof_values`, are in this order too
+        """
+
+class _GreensTablesGreensGridPfActiveItem:
+    """Source: one PF coil, summed over the coil's filaments"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the coil, matching `pf_active/coil(i1)/name`, e.g. `"BVL"`"""
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
+        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+
+class _GreensTablesGreensGridPfActiveMany:
+    """Source: one PF coil, summed over the coil's filaments"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the coil, matching `pf_active/coil(i1)/name`, e.g. `"BVL"`"""
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
+        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+
+class _GreensTablesGreensGridPfPassiveItem:
+    """Source: one passive conductor, with one entry for each of its degrees of freedom"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the passive conductor, matching the `name` of a `pf_passive/loop`, and `equilibrium/time_slice(itime)/constraints/pf_passive_current(i1)/name`, e.g. `"IVC"`"""
+    @property
+    def dof(self) -> _GreensTablesGreensGridPfPassiveDofArrayFromItem:
+        """Degrees of freedom of this conductor, one entry per current distribution, in the order of `equilibrium/time_slice(itime)/constraints/pf_passive_current(i1)/dof`"""
+
+class _GreensTablesGreensGridPfPassiveMany:
+    """Source: one passive conductor, with one entry for each of its degrees of freedom"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the passive conductor, matching the `name` of a `pf_passive/loop`, and `equilibrium/time_slice(itime)/constraints/pf_passive_current(i1)/name`, e.g. `"IVC"`"""
+    @property
+    def dof(self) -> _GreensTablesGreensGridPfPassiveDofArrayFromMany:
+        """Degrees of freedom of this conductor, one entry per current distribution, in the order of `equilibrium/time_slice(itime)/constraints/pf_passive_current(i1)/dof`"""
+
+class _GreensTablesGreensGridPfPassiveDofItem:
+    """Source: one degree of freedom of one passive conductor, summed over the filaments weighted by that degree of freedom's current distribution"""
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the degree of freedom, matching `equilibrium/time_slice(itime)/constraints/pf_passive_current(i1)/dof(i2)/name`, e.g. `"eig_01"`"""
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
+        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+
+class _GreensTablesGreensGridPfPassiveDofMany:
+    """Source: one degree of freedom of one passive conductor, summed over the filaments weighted by that degree of freedom's current distribution"""
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the degree of freedom, matching `equilibrium/time_slice(itime)/constraints/pf_passive_current(i1)/dof(i2)/name`, e.g. `"eig_01"`"""
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second radial derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Mixed second derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, twice by r, once by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, once by r, twice by z at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
+        """Third vertical derivative of the poloidal flux at every grid point, per ampere in the source.
+        Shape = `(n_z, n_r)`
+
+        Units: Wb.A^-1.m^-3
+        """
+
+class _GreensTablesGreensGridPlasmaItem:
+    """The grid onto itself: the flux at each grid point due to a unit current in each grid cell.
+    Toroidal symmetry makes this a function of the vertical *offset* between the two points, not of their absolute heights, so it is only stored for conductors in the lowest row: a sensor's row, `i_z_sensor`, is then its offset above the conductor
+    """
+
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Vertical derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second radial derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Mixed second derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second vertical derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, twice by r, once by z, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, once by r, twice by z, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
+        """Third vertical derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-3
+        """
+
+class _GreensTablesGreensGridPlasmaMany:
+    """The grid onto itself: the flux at each grid point due to a unit current in each grid cell.
+    Toroidal symmetry makes this a function of the vertical *offset* between the two points, not of their absolute heights, so it is only stored for conductors in the lowest row: a sensor's row, `i_z_sensor`, is then its offset above the conductor
+    """
+
+    @property
+    def psi(self) -> Path[npt.NDArray[np.float64]]:
+        """Poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_psi_d_r(self) -> Path[npt.NDArray[np.float64]]:
+        """Radial derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_psi_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Vertical derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d2_psi_d_r2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second radial derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_r_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Mixed second derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d2_psi_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Second vertical derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def d3_psi_d_r2_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, twice by r, once by z, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_r_d_z2(self) -> Path[npt.NDArray[np.float64]]:
+        """Third derivative of the poloidal flux, once by r, twice by z, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-3
+        """
+    @property
+    def d3_psi_d_z3(self) -> Path[npt.NDArray[np.float64]]:
+        """Third vertical derivative of the poloidal flux, per ampere in the source.
+        Shape = `(n_z, n_r, n_r)`, which is `(i_z_sensor, i_r_sensor, i_r_conductor)`
+
+        Units: Wb.A^-1.m^-3
+        """
+
+class _GreensTablesGreensIsofluxItem:
+    """Observer: one isoflux constraint, `magnetics/isoflux(i1)`.
+    Each table is the poloidal flux at the constraint's first point minus the poloidal flux at its second point, GSFit's `psi`, per ampere in the source.
+    The points can move, so there is a table for each time-slice, with the points interpolated onto its time, as `equilibrium/time_slice(itime)/constraints/isoflux(i1)/position_1` and `.../position_2`; NaN at a time-slice where either point is NaN
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the isoflux constraint"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        The derivative of `plasma` with respect to the points' height, for the change in the flux difference with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`, at each time-slice.
+        Shape = `(n_time, n_coil)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`, at each time-slice.
+        Shape = `(n_time, n_dof_total)`
+
+        Units: Wb.A^-1
+        """
+
+class _GreensTablesGreensIsofluxMany:
+    """Observer: one isoflux constraint, `magnetics/isoflux(i1)`.
+    Each table is the poloidal flux at the constraint's first point minus the poloidal flux at its second point, GSFit's `psi`, per ampere in the source.
+    The points can move, so there is a table for each time-slice, with the points interpolated onto its time, as `equilibrium/time_slice(itime)/constraints/isoflux(i1)/position_1` and `.../position_2`; NaN at a time-slice where either point is NaN
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the isoflux constraint"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        The derivative of `plasma` with respect to the points' height, for the change in the flux difference with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`, at each time-slice.
+        Shape = `(n_time, n_coil)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`, at each time-slice.
+        Shape = `(n_time, n_dof_total)`
+
+        Units: Wb.A^-1
+        """
+
+class _GreensTablesGreensIsofluxBoundaryItem:
+    """Observer: one isoflux boundary constraint, `magnetics/isoflux_boundary(i1)`.
+    Each table is the poloidal flux at the constraint's point, GSFit's `psi`, per ampere in the source.
+    The point can move, so there is a table for each time-slice, with the point interpolated onto its time, as `equilibrium/time_slice(itime)/constraints/isoflux_boundary(i1)/position`; NaN at a time-slice where the point is NaN
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the isoflux boundary constraint"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        The derivative of `plasma` with respect to the point's height, for the change in the flux with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`, at each time-slice.
+        Shape = `(n_time, n_coil)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`, at each time-slice.
+        Shape = `(n_time, n_dof_total)`
+
+        Units: Wb.A^-1
+        """
+
+class _GreensTablesGreensIsofluxBoundaryMany:
+    """Observer: one isoflux boundary constraint, `magnetics/isoflux_boundary(i1)`.
+    Each table is the poloidal flux at the constraint's point, GSFit's `psi`, per ampere in the source.
+    The point can move, so there is a table for each time-slice, with the point interpolated onto its time, as `equilibrium/time_slice(itime)/constraints/isoflux_boundary(i1)/position`; NaN at a time-slice where the point is NaN
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the isoflux boundary constraint"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        The derivative of `plasma` with respect to the point's height, for the change in the flux with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`, at each time-slice.
+        Shape = `(n_time, n_coil)`
+
+        Units: Wb.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`, at each time-slice.
+        Shape = `(n_time, n_dof_total)`
+
+        Units: Wb.A^-1
+        """
+
+class _GreensTablesGreensRogowskiCoilItem:
+    """Observer: one Rogowski coil, `magnetics/rogowski_coil(i1)`.
+    Each table is the current the coil measures, per ampere in the source: the current inside the coil's contour, less `integral(b . d_l) / mu_0` along each of its gaps, from the gap's start to its end
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the Rogowski coil"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        Shape = `(n_z, n_r)`
+
+        Units: A.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        The derivative of `plasma` with respect to the coil's height, for the change in the current with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Only the gaps contribute to it.
+        Shape = `(n_z, n_r)`
+
+        Units: A.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`
+
+        Units: A.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`
+
+        Units: A.A^-1
+        """
+
+class _GreensTablesGreensRogowskiCoilMany:
+    """Observer: one Rogowski coil, `magnetics/rogowski_coil(i1)`.
+    Each table is the current the coil measures, per ampere in the source: the current inside the coil's contour, less `integral(b . d_l) / mu_0` along each of its gaps, from the gap's start to its end
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the Rogowski coil"""
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        Shape = `(n_z, n_r)`
+
+        Units: A.A^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell.
+        The derivative of `plasma` with respect to the coil's height, for the change in the current with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Only the gaps contribute to it.
+        Shape = `(n_z, n_r)`
+
+        Units: A.A^-1.m^-1
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`
+
+        Units: A.A^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`
+
+        Units: A.A^-1
+        """
+
+class _GreensTablesGreensStationaryPointItem:
+    """Observer: one stationary point constraint, `magnetics/stationary_point(i1)`.
+    It constrains both derivatives of the poloidal flux at its point, so it has the tables of each, `d_psi_d_r` and `d_psi_d_z`.
+    The point can move, so there is a table for each time-slice, with the point interpolated onto its time, as `equilibrium/time_slice(itime)/constraints/stationary_point(i1)/position`; NaN at a time-slice where the point is NaN
+    """
+
+    @property
+    def name(self) -> Path[str]:
+        """Name of the stationary point constraint"""
+    @property
+    def d_psi_d_r(self) -> _GreensTablesGreensStationaryPointDPsiItem:
+        """The radial derivative of the poloidal flux at the point, GSFit's `d(psi)/d(r)`, per ampere in the source"""
+    @property
+    def d_psi_d_z(self) -> _GreensTablesGreensStationaryPointDPsiItem:
+        """The vertical derivative of the poloidal flux at the point, GSFit's `d(psi)/d(z)`, per ampere in the source"""
+
+class _GreensTablesGreensStationaryPointMany:
+    """Observer: one stationary point constraint, `magnetics/stationary_point(i1)`.
+    It constrains both derivatives of the poloidal flux at its point, so it has the tables of each, `d_psi_d_r` and `d_psi_d_z`.
+    The point can move, so there is a table for each time-slice, with the point interpolated onto its time, as `equilibrium/time_slice(itime)/constraints/stationary_point(i1)/position`; NaN at a time-slice where the point is NaN
+    """
+
+    @property
+    def name(self) -> Path[npt.NDArray[np.str_]]:
+        """Name of the stationary point constraint"""
+    @property
+    def d_psi_d_r(self) -> _GreensTablesGreensStationaryPointDPsiMany:
+        """The radial derivative of the poloidal flux at the point, GSFit's `d(psi)/d(r)`, per ampere in the source"""
+    @property
+    def d_psi_d_z(self) -> _GreensTablesGreensStationaryPointDPsiMany:
+        """The vertical derivative of the poloidal flux at the point, GSFit's `d(psi)/d(z)`, per ampere in the source"""
+
+class _GreensTablesGreensStationaryPointDPsiItem:
+    """One derivative of the poloidal flux at a stationary point, `d_psi_d_r` or `d_psi_d_z`, per ampere in each source, at each time-slice"""
+
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        The derivative of `plasma` with respect to the point's height, for the change in the derivative with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`, at each time-slice.
+        Shape = `(n_time, n_coil)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`, at each time-slice.
+        Shape = `(n_time, n_dof_total)`
+
+        Units: Wb.A^-1.m^-1
+        """
+
+class _GreensTablesGreensStationaryPointDPsiMany:
+    """One derivative of the poloidal flux at a stationary point, `d_psi_d_r` or `d_psi_d_z`, per ampere in each source, at each time-slice"""
+
+    @property
+    def plasma(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def d_plasma_d_z(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: the plasma current in each grid cell, at each time-slice.
+        The derivative of `plasma` with respect to the point's height, for the change in the derivative with the vertical shift `equilibrium/time_slice(itime)/convergence/delta_z`.
+        Shape = `(n_time, n_z, n_r)`
+
+        Units: Wb.A^-1.m^-2
+        """
+    @property
+    def pf_active(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each PF coil, in the order of `greens_tables/grid/pf_active`, at each time-slice.
+        Shape = `(n_time, n_coil)`
+
+        Units: Wb.A^-1.m^-1
+        """
+    @property
+    def pf_passive(self) -> Path[npt.NDArray[np.float64]]:
+        """Source: each passive degree of freedom, in the order of `greens_tables/grid/pf_passive(:)/dof(:)`, at each time-slice.
+        Shape = `(n_time, n_dof_total)`
+
+        Units: Wb.A^-1.m^-1
+        """
+
+# --------------------------------------------------------------------------
+# greens_tables arrays of structures
+# --------------------------------------------------------------------------
+
+class _GreensTablesGreensBFieldPolProbeArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensBFieldPolProbeItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensBFieldPolProbeMany: ...
+
+class _GreensTablesGreensBFieldPolProbeArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensBFieldPolProbeMany: ...
+
+class _GreensTablesGreensFluxLoopArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensFluxLoopItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensFluxLoopMany: ...
+
+class _GreensTablesGreensFluxLoopArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensFluxLoopMany: ...
+
+class _GreensTablesGreensGridPfActiveArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensGridPfActiveItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensGridPfActiveMany: ...
+
+class _GreensTablesGreensGridPfActiveArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensGridPfActiveMany: ...
+
+class _GreensTablesGreensGridPfPassiveArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensGridPfPassiveItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensGridPfPassiveMany: ...
+
+class _GreensTablesGreensGridPfPassiveArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensGridPfPassiveMany: ...
+
+class _GreensTablesGreensGridPfPassiveDofArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensGridPfPassiveDofItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensGridPfPassiveDofMany: ...
+
+class _GreensTablesGreensGridPfPassiveDofArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensGridPfPassiveDofMany: ...
+
+class _GreensTablesGreensIsofluxArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensIsofluxItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensIsofluxMany: ...
+
+class _GreensTablesGreensIsofluxArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensIsofluxMany: ...
+
+class _GreensTablesGreensIsofluxBoundaryArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensIsofluxBoundaryItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensIsofluxBoundaryMany: ...
+
+class _GreensTablesGreensIsofluxBoundaryArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensIsofluxBoundaryMany: ...
+
+class _GreensTablesGreensRogowskiCoilArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensRogowskiCoilItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensRogowskiCoilMany: ...
+
+class _GreensTablesGreensRogowskiCoilArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensRogowskiCoilMany: ...
+
+class _GreensTablesGreensStationaryPointArrayFromItem:
+    @overload
+    def __getitem__(self, index: int | str) -> _GreensTablesGreensStationaryPointItem: ...
+    @overload
+    def __getitem__(self, index: slice | list[int]) -> _GreensTablesGreensStationaryPointMany: ...
+
+class _GreensTablesGreensStationaryPointArrayFromMany:
+    # A level above has already been sliced, so whatever this one is indexed with,
+    # the values are still gathered.
+    def __getitem__(self, index: int | str | slice | list[int]) -> _GreensTablesGreensStationaryPointMany: ...
+
+# --------------------------------------------------------------------------
+# greens_tables root
+# --------------------------------------------------------------------------
+
+class _GreensTablesPaths:
+    """Greens tables: what each observer sees, per ampere flowing in each current source.
+
+    These are geometry only - they depend on where the observers and the conductors are, never on the plasma - so they are calculated once, before the first time-slice is solved.
+    The grid's and the magnetic sensors' are shared by every time-slice, so they are kept once, rather than on every time-slice.
+    The constraints at points which can move, `isoflux`, `isoflux_boundary` and `stationary_point`, have a table for each time-slice instead, as their points can be elsewhere at each, in the order of `equilibrium/time_slice`.
+    They are GSFit's own, and the data dictionary has no nodes for them, so they are not in the Equilibrium IDS: `gsfit_rs::Equilibrium` holds them, in `greens_tables`.
+
+    They are arranged observer first, then source: `greens_tables/<observer>/<source>`.
+    This is the order of the data dictionary's `em_coupling` IDS, "Quantity_Sensor_Source".
+    The observers are the (R, Z) grid, the magnetic sensors, and the constraints at points which can move, and every observer has the same three sources:
+    * `plasma` - the plasma current in each grid cell
+    * `pf_active` - the PF coils, in the order of `pf_active/coil`
+    * `pf_passive` - the passive conductors' degrees of freedom, in the order of `equilibrium/time_slice(itime)/constraints/pf_passive_current`, and then of each one's `dof`
+
+    Each magnetic sensor, and each constraint at points which can move, has one entry, with the same name and in the same order as in `magnetics/<sensor>(i1)` and `equilibrium/time_slice(itime)/constraints/<sensor>(i1)`, so a sensor's tables are found by the name of its constraint.
+    Its tables with the PF coils and the passive degrees of freedom are arrays over them, in the order of `greens_tables/grid/pf_active` and `greens_tables/grid/pf_passive`, which name them.
+    """
+
+    @property
+    def grid(self) -> _GreensTablesGreensGridItem:
+        """Observer: the (R, Z) grid"""
+    @property
+    def b_field_pol_probe(self) -> _GreensTablesGreensBFieldPolProbeArrayFromItem:
+        """Observer: each poloidal field probe, in the order of `magnetics/b_field_pol_probe`"""
+    @property
+    def flux_loop(self) -> _GreensTablesGreensFluxLoopArrayFromItem:
+        """Observer: each flux loop, in the order of `magnetics/flux_loop`"""
+    @property
+    def rogowski_coil(self) -> _GreensTablesGreensRogowskiCoilArrayFromItem:
+        """Observer: each Rogowski coil, in the order of `magnetics/rogowski_coil`"""
+    @property
+    def isoflux(self) -> _GreensTablesGreensIsofluxArrayFromItem:
+        """Observer: each isoflux constraint, in the order of `magnetics/isoflux`"""
+    @property
+    def isoflux_boundary(self) -> _GreensTablesGreensIsofluxBoundaryArrayFromItem:
+        """Observer: each isoflux boundary constraint, in the order of `magnetics/isoflux_boundary`"""
+    @property
+    def stationary_point(self) -> _GreensTablesGreensStationaryPointArrayFromItem:
+        """Observer: each stationary point constraint, in the order of `magnetics/stationary_point`"""
+
+greens_tables_paths: _GreensTablesPaths

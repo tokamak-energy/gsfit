@@ -18,6 +18,7 @@
 use ndarray::{Array1, Array2, Array3, Array4, Array5, Array6, ArrayD, Dimension, Ix1, IxDyn};
 use num_complex::Complex64;
 use std::marker::PhantomData;
+use std::ops::{Range, RangeFrom, RangeFull, RangeInclusive, RangeTo, RangeToInclusive};
 use std::slice::SliceIndex;
 use std::sync::Arc;
 
@@ -153,9 +154,9 @@ pub type StructArray<T> = Vec<T>;
 // not contiguous in memory, so they have to be gathered into a fresh array.
 //
 // Arrays of structures can be sliced at more than one level, e.g.
-// `magnetics.flux_loop(..).greens.pf_active(..).value`. The dimensions are then gained from left to
+// `pf_active.coil(..).element(..).turns_with_sign`. The dimensions are then gained from left to
 // right: one per sliced level in the order they appear on the path, followed by the leaf's own
-// dimensions, so that example is `(n_flux_loop, n_pf)`. See `arrange_left_to_right`, which is the
+// dimensions, so that example is `(n_coil, n_element)`. See `arrange_left_to_right`, which is the
 // one place that rule lives.
 //
 // The accumulator is generic and hand-written once: the generated code supplies the field path as
@@ -172,7 +173,7 @@ pub type StructArray<T> = Vec<T>;
 ///
 /// The result has shape `[n_level_1, ..., n_level_k, leaf...]`: one dimension per sliced level, in
 /// the order they appear on the path, followed by the leaf's own dimensions. So
-/// `flux_loop(..)/greens/pf_active(..)/value` is `(n_flux_loop, n_pf)`, and
+/// `coil(..)/element(..)/turns_with_sign` is `(n_coil, n_element)`, and
 /// `time_slice(..)/profiles_2d(0)/psi` is `(n_time, n_z, n_r)`, which is how IMAS lays out a time
 /// series: time first. A signal stored inside an array of structures therefore has its time last,
 /// e.g. `flux_loop(..)/flux/data` is `(n_flux_loop, n_time)`.
@@ -256,7 +257,7 @@ impl<'a, T, D> Elements<'a, T, D> {
 impl<'a, T, D: Dimension> Elements<'a, T, D> {
     /// Slice a nested array of structures under every element, adding one dimension.
     ///
-    /// `get` reaches the nested array from one element, e.g. `|flux_loop| &flux_loop.greens.pf_active`,
+    /// `get` reaches the nested array from one element, e.g. `|description_2d| &description_2d.limiter.unit`,
     /// and `range` is applied under every element. `field_path` is only used to name the nested
     /// array if this panics.
     ///
@@ -301,6 +302,35 @@ impl<'a, T, D: Dimension> Elements<'a, T, D> {
         Elements {
             items: nested_items.into(),
             gathered_shape: gathered_shape.into(),
+            rank: PhantomData,
+        }
+    }
+
+    /// Select the element named `name` from a nested array of structures under every element, adding no dimension.
+    ///
+    /// `get` reaches the nested array from one element, as for [`Elements::nest`]. `field_path` is only used to name the
+    /// nested array if this panics.
+    ///
+    /// # Panics
+    /// If, under any element, no element or more than one is named `name`.
+    pub fn nest_named<U: Named>(&self, field_path: &'static str, get: fn(&T) -> &[U], name: &str) -> Elements<'a, U, D> {
+        let n_items: usize = self.items.len();
+        let mut named_items: Vec<&'a U> = Vec::with_capacity(n_items);
+        for i_item in 0..n_items {
+            let nested: &'a [U] = get(self.items[i_item]);
+            match index_of_name(nested, name) {
+                Ok(i_named) => named_items.push(&nested[i_named]),
+                Err(reason) => panic!(
+                    "cannot select from `{field_path}` under the element at {:?}: {reason}",
+                    unravel(i_item, &self.gathered_shape)
+                ),
+            }
+        }
+
+        // One element under every element, so the sliced levels are those above
+        Elements {
+            items: named_items.into(),
+            gathered_shape: Arc::clone(&self.gathered_shape),
             rank: PhantomData,
         }
     }
@@ -371,7 +401,7 @@ impl<'a, T, U, D> Accumulator<'a, T, U, D> {
 
 impl<T, U: Copy, D: Dimension> Accumulator<'_, T, U, D> {
     /// Gather every value of a numeric leaf into an array whose dimensions are gained from left to
-    /// right, e.g. `flux_loop(..).greens.pf_active(..).value.to_array()` is `(n_flux_loop, n_pf)`.
+    /// right, e.g. `coil(..).element(..).turns_with_sign.to_array()` is `(n_coil, n_element)`.
     ///
     /// A string leaf gathers with `to_vec` instead; see [`Accumulator`].
     pub fn to_array(&self) -> Array<U, D> {
@@ -395,6 +425,180 @@ impl<T, U> Accumulator<'_, T, U, Ix1> {
 }
 
 // ============================================================================
+// Selecting from an Array of Structures
+// ============================================================================
+
+// Every array of structures has an accessor named after it, e.g. `pf_active.coil(...)`, which takes either
+// of two selections:
+// * a range of positions, e.g. `.coil(..)` or `.coil(0..2)`, which gives a slice view over those elements,
+//   whose leaves gather one value per element;
+// * the `name` of one element, e.g. `.coil("BVLT")`, which gives that element. It is only offered where the
+//   element has a `name`, which the data dictionary defines as a "short string identifier (unique for a
+//   given device)".
+// A single position is not a selection: one element is reached by indexing the array itself, `.coil[0]`, so
+// that there is only one way to write it.
+
+/// An element of an array of structures: what a slice view gathers over.
+///
+/// Implemented by the generated code for every type which appears in an array of structures, so that a
+/// [`Selection`] can build that type's slice view without knowing which type it is.
+pub trait ArrayOfStructuresElement: Sized {
+    /// The slice view which gathers over elements of this type, with `D` sliced levels
+    type SliceView<'a, D>
+    where
+        Self: 'a;
+
+    /// Build the slice view over `elements`
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a;
+}
+
+/// An element of an array of structures which has a `name`, so can be selected by it.
+///
+/// Implemented by the generated code for every such type.
+pub trait Named {
+    /// The element's `name`
+    fn name(&self) -> &str;
+}
+
+/// What an array-of-structures accessor, e.g. `.coil(...)`, can be given: a range of positions, or the `name` of
+/// one element. See the section comment above.
+///
+/// `Output` is what the accessor gives from the structure which holds the array, e.g. `pf_active.coil(...)`.
+/// `NestedOutput<D>` is what it gives from a view which has already sliced `D` levels above it, e.g.
+/// `equilibrium.time_slice(..).constraints.pf_current(...)`: a range adds one dimension, and a name, which takes
+/// the element with that name under every element above, adds none.
+///
+/// A single position is not a selection, so this does not compile; it is written `magnetics.flux_loop[0]`:
+///
+/// ```compile_fail,E0277
+/// let magnetics: imas_rs::ids::magnetics::Magnetics = imas_rs::ids::magnetics::Magnetics::default();
+/// let _flux_loop = magnetics.flux_loop(0);
+/// ```
+///
+/// Nor does a name, where the elements have none:
+///
+/// ```compile_fail,E0277
+/// let equilibrium: imas_rs::Equilibrium = imas_rs::Equilibrium::default();
+/// let _time_slice = equilibrium.time_slice("t0");
+/// ```
+#[diagnostic::on_unimplemented(
+    message = "`{Self}` cannot select from an array of structures",
+    label = "give a range, e.g. `..` or `0..2`, or the `name` of one element",
+    note = "a single element is reached by indexing the array itself, e.g. `pf_active.coil[0]` rather than `pf_active.coil(0)`",
+    note = "a name only selects where the elements have a `name`"
+)]
+pub trait Selection<'a, T: 'a> {
+    /// What the accessor gives from the structure which holds the array
+    type Output;
+    /// What the accessor gives from a view which has already sliced `D` levels above the array
+    type NestedOutput<D: Dimension>;
+
+    /// Select from `items`, the array named `field_path`
+    fn select(self, field_path: &'static str, items: &'a [T]) -> Self::Output;
+
+    /// Select from the array which `get` reaches under every element of `elements`, named `field_path`
+    fn select_nested<P, D: Dimension>(self, field_path: &'static str, elements: &Elements<'a, P, D>, get: fn(&P) -> &[T]) -> Self::NestedOutput<D>;
+}
+
+/// A range of positions selects a slice view over those elements, exactly as slicing a `Vec` does
+macro_rules! impl_selection_for_range {
+    ($($range:ty),+) => {
+        $(
+            impl<'a, T: ArrayOfStructuresElement + 'a> Selection<'a, T> for $range {
+                type Output = T::SliceView<'a, Ix1>;
+                type NestedOutput<D: Dimension> = T::SliceView<'a, D::Larger>;
+
+                fn select(self, _field_path: &'static str, items: &'a [T]) -> Self::Output {
+                    T::slice_view(Elements::from_slice(&items[self]))
+                }
+
+                fn select_nested<P, D: Dimension>(
+                    self,
+                    field_path: &'static str,
+                    elements: &Elements<'a, P, D>,
+                    get: fn(&P) -> &[T],
+                ) -> Self::NestedOutput<D> {
+                    T::slice_view(elements.nest(field_path, get, self))
+                }
+            }
+        )+
+    };
+}
+
+impl_selection_for_range!(
+    RangeFull,
+    Range<usize>,
+    RangeFrom<usize>,
+    RangeTo<usize>,
+    RangeInclusive<usize>,
+    RangeToInclusive<usize>
+);
+
+/// A name selects the one element with that `name`
+impl<'a, T: ArrayOfStructuresElement + Named + 'a> Selection<'a, T> for &str {
+    type Output = &'a T;
+    type NestedOutput<D: Dimension> = T::SliceView<'a, D>;
+
+    fn select(self, field_path: &'static str, items: &'a [T]) -> &'a T {
+        match index_of_name(items, self) {
+            Ok(i_named) => &items[i_named],
+            Err(reason) => panic!("cannot select from `{field_path}`: {reason}"),
+        }
+    }
+
+    fn select_nested<P, D: Dimension>(self, field_path: &'static str, elements: &Elements<'a, P, D>, get: fn(&P) -> &[T]) -> Self::NestedOutput<D> {
+        T::slice_view(elements.nest_named(field_path, get, self))
+    }
+}
+
+/// A name held in a `String`, so that `.coil(&name)` works as well as `.coil(name.as_str())`
+impl<'a, T: ArrayOfStructuresElement + Named + 'a> Selection<'a, T> for &String {
+    type Output = &'a T;
+    type NestedOutput<D: Dimension> = T::SliceView<'a, D>;
+
+    fn select(self, field_path: &'static str, items: &'a [T]) -> &'a T {
+        self.as_str().select(field_path, items)
+    }
+
+    fn select_nested<P, D: Dimension>(self, field_path: &'static str, elements: &Elements<'a, P, D>, get: fn(&P) -> &[T]) -> Self::NestedOutput<D> {
+        self.as_str().select_nested(field_path, elements, get)
+    }
+}
+
+/// The position of the one element of `items` named `name`.
+///
+/// The data dictionary asks for a name to be unique, so a name which more than one element has is an error, like
+/// one which no element has, rather than a choice of the first.
+///
+/// Public so that a Python path indexed by name, e.g. `pf_current["BVLT"]`, is resolved by the same rule; the
+/// generated `<ids>_paths.rs` tables call it.
+pub fn index_of_name<T: Named>(items: &[T], name: &str) -> Result<usize, String> {
+    let n_items: usize = items.len();
+    let mut i_named: Option<usize> = None;
+    for i_item in 0..n_items {
+        if items[i_item].name() == name {
+            if let Some(i_first) = i_named {
+                return Err(format!("more than one element is named `{name}`, at positions {i_first} and {i_item}"));
+            }
+            i_named = Some(i_item);
+        }
+    }
+
+    match i_named {
+        Some(i_item) => Ok(i_item),
+        None => {
+            let mut names: Vec<&str> = Vec::with_capacity(n_items);
+            for i_item in 0..n_items {
+                names.push(items[i_item].name());
+            }
+            Err(format!("no element is named `{name}`; the names are {names:?}"))
+        }
+    }
+}
+
+// ============================================================================
 // Re-exports for convenience
 // ============================================================================
 
@@ -404,113 +608,167 @@ pub use num_complex::Complex64 as Complex;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ids::equilibrium::{Equilibrium, EquilibriumGreensPfPassive, EquilibriumGreensPfPassiveDof};
-    use crate::ids::magnetics::{Magnetics, MagneticsFluxLoop, MagneticsFluxLoopGreensPfActive};
+    use crate::ids::equilibrium::Equilibrium;
+    use crate::ids::pf_active::{PfActive, PfCoils, PfCoilsElements};
+    use crate::ids::wall::{Wall, Wall2d, Wall2dLimiterUnit};
 
-    /// A distinct value for every (flux loop, PF coil) pair, so that a transposed or mis-ordered
+    /// A distinct value for every (outer element, inner element) pair, so that a transposed or mis-ordered
     /// gather cannot pass by accident.
-    fn greens_value(i_flux_loop: usize, i_pf: usize) -> f64 {
-        10.0 * (i_flux_loop as f64) + (i_pf as f64)
+    fn leaf_value(i_outer: usize, i_inner: usize) -> f64 {
+        10.0 * (i_outer as f64) + (i_inner as f64)
     }
 
-    /// `n_flux_loop` flux loops, each with `n_pf` PF coil Greens entries.
-    fn magnetics_with_greens(n_flux_loop: usize, n_pf: usize) -> Magnetics {
-        let mut magnetics: Magnetics = Magnetics {
-            flux_loop: vec![MagneticsFluxLoop::default(); n_flux_loop],
-            ..Magnetics::default()
+    /// `n_coil` PF coils, each with `n_element` elements, every one of them named.
+    fn pf_active_with_elements(n_coil: usize, n_element: usize) -> PfActive {
+        let mut pf_active: PfActive = PfActive {
+            coil: vec![PfCoils::default(); n_coil],
+            ..PfActive::default()
         };
-        for i_flux_loop in 0..n_flux_loop {
-            magnetics.flux_loop[i_flux_loop].name = format!("L{i_flux_loop:03}");
-            magnetics.flux_loop[i_flux_loop].greens.pf_active = vec![MagneticsFluxLoopGreensPfActive::default(); n_pf];
-            for i_pf in 0..n_pf {
-                magnetics.flux_loop[i_flux_loop].greens.pf_active[i_pf].name = format!("PF{i_pf}");
-                magnetics.flux_loop[i_flux_loop].greens.pf_active[i_pf].value = greens_value(i_flux_loop, i_pf);
+        for i_coil in 0..n_coil {
+            pf_active.coil[i_coil].name = format!("C{i_coil:03}");
+            pf_active.coil[i_coil].element = vec![PfCoilsElements::default(); n_element];
+            for i_element in 0..n_element {
+                pf_active.coil[i_coil].element[i_element].name = format!("E{i_element}");
+                pf_active.coil[i_coil].element[i_element].turns_with_sign = leaf_value(i_coil, i_element);
             }
         }
-        magnetics
+        pf_active
     }
 
     /// Two sliced levels are gained from left to right: the first on the path is the leftmost dimension.
     #[test]
     fn two_sliced_levels_are_gained_from_left_to_right() {
-        let n_flux_loop: usize = 3;
-        let n_pf: usize = 2;
-        let magnetics: Magnetics = magnetics_with_greens(n_flux_loop, n_pf);
+        let n_coil: usize = 3;
+        let n_element: usize = 2;
+        let pf_active: PfActive = pf_active_with_elements(n_coil, n_element);
 
-        let values: Array2<f64> = magnetics.flux_loop(..).greens.pf_active(..).value.to_array(); // shape = (n_flux_loop, n_pf)
-        assert_eq!(values.dim(), (n_flux_loop, n_pf));
-        for i_flux_loop in 0..n_flux_loop {
-            for i_pf in 0..n_pf {
-                assert_eq!(values[[i_flux_loop, i_pf]], greens_value(i_flux_loop, i_pf));
+        let values: Array2<f64> = pf_active.coil(..).element(..).turns_with_sign.to_array(); // shape = (n_coil, n_element)
+        assert_eq!(values.dim(), (n_coil, n_element));
+        for i_coil in 0..n_coil {
+            for i_element in 0..n_element {
+                assert_eq!(values[[i_coil, i_element]], leaf_value(i_coil, i_element));
             }
         }
 
         // Strings gather into a `Vec<String>`, over a single sliced level
-        let pf_names: Vec<String> = magnetics.flux_loop[2].greens.pf_active(..).name.to_vec();
-        assert_eq!(pf_names, vec!["PF0".to_string(), "PF1".to_string()]);
+        let element_names: Vec<String> = pf_active.coil[2].element(..).name.to_vec();
+        assert_eq!(element_names, vec!["E0".to_string(), "E1".to_string()]);
 
         // A leaf above the second level is still gathered over the first level only
-        let flux_loop_names: Vec<String> = magnetics.flux_loop(..).name.to_vec();
-        assert_eq!(flux_loop_names, vec!["L000".to_string(), "L001".to_string(), "L002".to_string()]);
+        let coil_names: Vec<String> = pf_active.coil(..).name.to_vec();
+        assert_eq!(coil_names, vec!["C000".to_string(), "C001".to_string(), "C002".to_string()]);
 
-        assert_eq!(magnetics.flux_loop(..).greens.pf_active(..).shape(), vec![n_flux_loop, n_pf]);
-        assert_eq!(magnetics.flux_loop(..).greens.pf_active(..).len(), n_flux_loop * n_pf);
+        assert_eq!(pf_active.coil(..).element(..).shape(), vec![n_coil, n_element]);
+        assert_eq!(pf_active.coil(..).element(..).len(), n_coil * n_element);
     }
 
     /// A range at each level selects the same elements it would from a single `Vec`.
     #[test]
     fn ranges_apply_at_every_level() {
-        let magnetics: Magnetics = magnetics_with_greens(4, 3);
+        let pf_active: PfActive = pf_active_with_elements(4, 3);
 
-        let values: Array2<f64> = magnetics.flux_loop(1..3).greens.pf_active(1..).value.to_array(); // shape = (n_flux_loop, n_pf)
+        let values: Array2<f64> = pf_active.coil(1..3).element(1..).turns_with_sign.to_array(); // shape = (n_coil, n_element)
         assert_eq!(values.dim(), (2, 2));
-        assert_eq!(values[[0, 0]], greens_value(1, 1));
-        assert_eq!(values[[0, 1]], greens_value(1, 2));
-        assert_eq!(values[[1, 0]], greens_value(2, 1));
-        assert_eq!(values[[1, 1]], greens_value(2, 2));
+        assert_eq!(values[[0, 0]], leaf_value(1, 1));
+        assert_eq!(values[[0, 1]], leaf_value(1, 2));
+        assert_eq!(values[[1, 0]], leaf_value(2, 1));
+        assert_eq!(values[[1, 1]], leaf_value(2, 2));
 
         // Slicing from a single element is one level, not two
-        let values: Array1<f64> = magnetics.flux_loop[2].greens.pf_active(..).value.to_array();
-        assert_eq!(values, array![greens_value(2, 0), greens_value(2, 1), greens_value(2, 2)]);
+        let values: Array1<f64> = pf_active.coil[2].element(..).turns_with_sign.to_array();
+        assert_eq!(values, array![leaf_value(2, 0), leaf_value(2, 1), leaf_value(2, 2)]);
     }
 
     #[test]
-    #[should_panic(expected = "cannot gather `greens.pf_active`")]
+    #[should_panic(expected = "cannot gather `element`")]
     fn a_jagged_nested_level_panics() {
-        let mut magnetics: Magnetics = magnetics_with_greens(3, 2);
-        magnetics.flux_loop[1].greens.pf_active.pop();
+        let mut pf_active: PfActive = pf_active_with_elements(3, 2);
+        pf_active.coil[1].element.pop();
 
-        let _values: Array2<f64> = magnetics.flux_loop(..).greens.pf_active(..).value.to_array();
+        let _values: Array2<f64> = pf_active.coil(..).element(..).turns_with_sign.to_array();
+    }
+
+    /// A name selects the one element with that name, from the structure which holds the array.
+    #[test]
+    fn a_name_selects_one_element() {
+        let pf_active: PfActive = pf_active_with_elements(3, 2);
+
+        assert_eq!(pf_active.coil("C001").name, "C001");
+        assert_eq!(pf_active.coil("C002").element("E1").turns_with_sign, leaf_value(2, 1));
+
+        // A name held in a `String`
+        let coil_name: String = "C000".to_string();
+        assert_eq!(pf_active.coil(&coil_name).element("E0").turns_with_sign, leaf_value(0, 0));
+    }
+
+    /// A name under every element takes the element with that name under each of them, adding no dimension.
+    #[test]
+    fn a_name_under_every_element_adds_no_dimension() {
+        let pf_active: PfActive = pf_active_with_elements(3, 2);
+
+        let values: Array1<f64> = pf_active.coil(..).element("E1").turns_with_sign.to_array(); // shape = (n_coil)
+        assert_eq!(values, array![leaf_value(0, 1), leaf_value(1, 1), leaf_value(2, 1)]);
+
+        // A range above a name still adds its own dimension
+        let values: Array1<f64> = pf_active.coil(1..).element("E0").turns_with_sign.to_array(); // shape = (n_coil)
+        assert_eq!(values, array![leaf_value(1, 0), leaf_value(2, 0)]);
+    }
+
+    #[test]
+    #[should_panic(expected = "cannot select from `coil`: no element is named `C009`; the names are [\"C000\", \"C001\", \"C002\"]")]
+    fn a_name_which_no_element_has_panics() {
+        let pf_active: PfActive = pf_active_with_elements(3, 2);
+
+        let _coil: &PfCoils = pf_active.coil("C009");
+    }
+
+    /// The data dictionary asks for names to be unique, so a repeated name is an error rather than a choice of the first.
+    #[test]
+    #[should_panic(expected = "cannot select from `element` under the element at [1]: more than one element is named `E0`, at positions 0 and 1")]
+    fn a_name_which_more_than_one_element_has_panics() {
+        let mut pf_active: PfActive = pf_active_with_elements(3, 2);
+        pf_active.coil[1].element[1].name = "E0".to_string();
+
+        let _values: Array1<f64> = pf_active.coil(..).element("E0").turns_with_sign.to_array();
     }
 
     /// Gathering over no outer elements is empty at every level, rather than a panic.
     #[test]
     fn no_outer_elements_gathers_an_empty_array() {
-        let magnetics: Magnetics = Magnetics::default();
+        let pf_active: PfActive = PfActive::default();
 
-        let values: Array2<f64> = magnetics.flux_loop(..).greens.pf_active(..).value.to_array();
+        let values: Array2<f64> = pf_active.coil(..).element(..).turns_with_sign.to_array();
         assert_eq!(values.dim(), (0, 0));
     }
 
-    /// A nested array of structures under a nested array of structures, as in the equilibrium Greens tables.
+    /// An array of structures under a structure, e.g. `limiter.unit` under every `description_2d`, is sliced, or selected
+    /// from by name, through that structure.
     #[test]
-    fn greens_passive_degrees_of_freedom_gather_over_two_levels() {
-        let n_passive: usize = 2;
-        let n_dof: usize = 3;
-        let mut equilibrium: Equilibrium = Equilibrium::default();
-        equilibrium.greens.pf_passive = vec![EquilibriumGreensPfPassive::default(); n_passive];
-        for i_passive in 0..n_passive {
-            equilibrium.greens.pf_passive[i_passive].dof = vec![EquilibriumGreensPfPassiveDof::default(); n_dof];
-            for i_dof in 0..n_dof {
-                equilibrium.greens.pf_passive[i_passive].dof[i_dof].name = format!("P{i_passive}_EIG_{i_dof:02}");
+    fn an_array_of_structures_under_a_structure_is_sliced_through_it() {
+        let n_description_2d: usize = 2;
+        let n_unit: usize = 3;
+        let mut wall: Wall = Wall {
+            description_2d: vec![Wall2d::default(); n_description_2d],
+            ..Wall::default()
+        };
+        for i_description_2d in 0..n_description_2d {
+            wall.description_2d[i_description_2d].limiter.unit = vec![Wall2dLimiterUnit::default(); n_unit];
+            for i_unit in 0..n_unit {
+                wall.description_2d[i_description_2d].limiter.unit[i_unit].name = format!("U{i_unit}");
+                wall.description_2d[i_description_2d].limiter.unit[i_unit].resistivity = leaf_value(i_description_2d, i_unit);
             }
         }
 
-        // `dof` has no numeric scalar leaf to gather, so the two-level view is checked by its shape
-        assert_eq!(equilibrium.greens.pf_passive(..).dof(..).shape(), vec![n_passive, n_dof]);
+        let values: Array2<f64> = wall.description_2d(..).limiter.unit(..).resistivity.to_array(); // shape = (n_description_2d, n_unit)
+        assert_eq!(values.dim(), (n_description_2d, n_unit));
+        for i_description_2d in 0..n_description_2d {
+            for i_unit in 0..n_unit {
+                assert_eq!(values[[i_description_2d, i_unit]], leaf_value(i_description_2d, i_unit));
+            }
+        }
 
-        let dof_names: Vec<String> = equilibrium.greens.pf_passive[1].dof(..).name.to_vec();
-        assert_eq!(dof_names, vec!["P1_EIG_00".to_string(), "P1_EIG_01".to_string(), "P1_EIG_02".to_string()]);
+        let values: Array1<f64> = wall.description_2d(..).limiter.unit("U2").resistivity.to_array(); // shape = (n_description_2d)
+        assert_eq!(values, array![leaf_value(0, 2), leaf_value(1, 2)]);
     }
 
     /// One sliced level is unchanged: a scalar leaf gathers into an `Array1`.

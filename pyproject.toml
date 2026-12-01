@@ -22,6 +22,7 @@ dependencies = [
     "scipy",
     "setuptools_git_versioning",
     "toml",
+    "xmlschema",
 ]
 description = "GSFit: Equilibrium reconstruction"
 dynamic = ["version"]
@@ -54,8 +55,12 @@ with_st40_mdsplus = [
 ]
 with_freegs_and_freegsnke = [
     "freegs",
-    "freegsnke==3.0.1",
-    "freegs4e==0.13.1"
+    "freegsnke",
+    "freegs4e",
+    # FreeGS 0.8.2 fails with numpy >= 2.4, which no longer converts an array with ndim > 0 to a scalar.
+    # FreeGS fixed this issue in their `master` branch, but haven't built the PyPI release.
+    # This pyproject.toml is used for GSFit's release, so can't pin GitHub `master` branch, as PyPI rejects packages which depend on a git URL.
+    "numpy<2.4",
 ]
 with_imas = [
     "imas-core",
@@ -69,7 +74,7 @@ Repository = "https://github.com/tokamak-energy/gsfit"
 [tool.maturin]
 features = ["pyo3/extension-module"]
 python-source = "python"
-python-packages = ["gsfit", "gsfit_rs", "diagnostic_and_simulation_base"]
+python-packages = ["analytic_grad_shafranov", "gsfit", "gsfit_rs", "diagnostic_and_simulation_base"]
 manifest-path = "rust/gsfit_rs/Cargo.toml"
 gsfit.data = ["gsfit/settings/"]
 
@@ -103,6 +108,7 @@ module = [
     "mdsthin.*",
     "f90nml.*",
     "imas.*",
+    "lxml.*",
 ]
 ignore_missing_imports = true
 
@@ -123,6 +129,7 @@ replace-imports-with-any = [
     "mdsthin", "mdsthin.**",
     "f90nml", "f90nml.**",
     "imas", "imas.**",
+    "lxml", "lxml.**",
 ]
 
 # We use `ruff` not `black`. Here we "try" to prevent `black` from running.

@@ -125,7 +125,7 @@ def _is_array_of_structures(path: typing.Any) -> bool:
     return not [name for name in dir(path) if not name.startswith("_")] and not _is_leaf(path)
 
 
-def _read_leaf(plasma: "gsfit_rs.Plasma", path: typing.Any) -> typing.Any:
+def _read_leaf(plasma: "gsfit_rs.Equilibrium", path: typing.Any) -> typing.Any:
     """Read one leaf out of the Rust IDS held by `plasma`, or `None` if its path does not exist.
 
     Every path read here selects a single element of each array of structures on it, e.g.
@@ -176,7 +176,7 @@ def _write_leaf(destination: typing.Any, name: str, values: typing.Any, data_typ
 def _copy_branch(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Plasma",
+    plasma: "gsfit_rs.Equilibrium",
     path: str,
     skipped: set[str],
 ) -> None:
@@ -223,7 +223,7 @@ def _copy_branch(
 def _copy_profiles_2d(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Plasma",
+    plasma: "gsfit_rs.Equilibrium",
     path: str,
     skipped: set[str],
 ) -> None:
@@ -246,13 +246,13 @@ def _copy_profiles_2d(
 def _copy_gaps(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Plasma",
+    plasma: "gsfit_rs.Equilibrium",
     path: str,
     skipped: set[str],
 ) -> None:
     """Copy `boundary/gap`, one element at a time.
 
-    There are only gaps when `solve_grad_shafranov` was given a pulse schedule defining some, so an
+    There are only gaps when `Equilibrium.copy_from_pulse_schedule_ids` was given a pulse schedule defining some, so an
     empty array is the usual case and leaves the node empty. Every time-slice carries the same gaps,
     whether or not it converged; one which did not has each `value` unset.
     """
@@ -272,7 +272,7 @@ def _copy_gaps(
 def _copy_profiles_2d_branch(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Plasma",
+    plasma: "gsfit_rs.Equilibrium",
     path: str,
     skipped: set[str],
     n_dim1: int,
@@ -320,10 +320,7 @@ def _copy_profiles_2d_branch(
             if values.shape == (n_dim2, n_dim1):
                 values = values.T
             else:
-                raise ValueError(
-                    f"{child_path}: shape {values.shape} matches neither the grid "
-                    f"({n_dim1}, {n_dim2}) nor its transpose"
-                )
+                raise ValueError(f"{child_path}: shape {values.shape} matches neither the grid ({n_dim1}, {n_dim2}) nor its transpose")
 
         _write_leaf(destination, name, values, source_child.data_type)
 
@@ -366,7 +363,7 @@ def map_results_to_database(
 
     logger = gsfit_controller.logger
 
-    plasma = gsfit_controller.plasma
+    plasma = gsfit_controller.equilibrium
     bp_probes = gsfit_controller.bp_probes
     flux_loops = gsfit_controller.flux_loops
     rogowski_coils = gsfit_controller.rogowski_coils
@@ -376,7 +373,6 @@ def map_results_to_database(
     time: npt.NDArray[np.float64] = np.asarray(gsfit_controller.results["TIME"], dtype=np.float64)  # [second]
     n_time: int = len(time)
 
-
     equilibrium = imas.IDSFactory().equilibrium()
 
     # ------------------------------------------------------------------
@@ -384,8 +380,7 @@ def map_results_to_database(
     # ------------------------------------------------------------------
     equilibrium.ids_properties.homogeneous_time = imas.ids_defs.IDS_TIME_MODE_HOMOGENEOUS
     equilibrium.ids_properties.comment = (
-        f"GSFit reconstruction of pulse {gsfit_controller.pulseNo}, run {gsfit_controller.run_name}: "
-        f"{gsfit_controller.run_description}"
+        f"GSFit reconstruction of pulse {gsfit_controller.pulseNo}, run {gsfit_controller.run_name}: {gsfit_controller.run_description}"
     )
     equilibrium.ids_properties.provider = version_storage.__user__
     equilibrium.ids_properties.creation_date = version_storage.__datetime__
@@ -410,7 +405,7 @@ def map_results_to_database(
         logger.debug(f"IMAS writer: {len(skipped)} GSFit leaves have no node in the data dictionary: {sorted(skipped)}")
 
     # ------------------------------------------------------------------
-    # Constraints, which live in the sensor objects rather than in the equilibrium IDS
+    # Constraints, which live in the sensor objects rather than in the Equilibrium IDS
     # ------------------------------------------------------------------
     bp_probe_names: list[str] = list(bp_probes.keys())
     flux_loop_names: list[str] = list(flux_loops.keys())
@@ -424,9 +419,7 @@ def map_results_to_database(
     dialoop_series = {name: _sensor_series(dialoop, name, "b") for name in dialoop_names}
 
     pressure_series = {name: _sensor_series(pressure_sensors, name, "pressure") for name in pressure_sensor_names}
-    pressure_psi = {
-        name: pressure_sensors.get_array1([name, "pressure", "calculated", "psi"]) for name in pressure_sensor_names
-    }
+    pressure_psi = {name: pressure_sensors.get_array1([name, "pressure", "calculated", "psi"]) for name in pressure_sensor_names}
     pressure_r = {name: pressure_sensors.get_f64([name, "geometry", "r"]) for name in pressure_sensor_names}
     pressure_z = {name: pressure_sensors.get_f64([name, "geometry", "z"]) for name in pressure_sensor_names}
 
@@ -444,9 +437,7 @@ def map_results_to_database(
         # See conventions note 3: the whole Rogowski family goes to `pf_passive_current`
         constraints.pf_passive_current.resize(len(rogowski_coil_names))
         for i_sensor, sensor_name in enumerate(rogowski_coil_names):
-            _write_sensor_constraint(
-                constraints.pf_passive_current[i_sensor], rogowski_coil_series[sensor_name], sensor_name, i_time
-            )
+            _write_sensor_constraint(constraints.pf_passive_current[i_sensor], rogowski_coil_series[sensor_name], sensor_name, i_time)
 
         for sensor_name in dialoop_names:
             # The DD has a single diamagnetic flux constraint, not an array
