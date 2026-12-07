@@ -50,6 +50,24 @@
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>
+            <xs:enumeration value="log_file">
+                <xs:annotation>
+                    <xs:documentation>
+                        GSFit's log, written to a text file, e.g. `gsfit_shot=14928_date=2026_12_07_time=21_09.log`, so that runs over many shots can be searched for errors. Holds every message logged before this writer is called, so list it last. Its settings are in `log_file`.
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:enumeration>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="DirectoryPath">
+        <xs:annotation>
+            <xs:documentation>
+                A path to a directory, e.g. "/home/username/gsfit_logs". Not empty, and with no whitespace at its start or end.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\S(.*\S)?"/>
         </xs:restriction>
     </xs:simpleType>
 
@@ -153,6 +171,24 @@
                                         </xs:element>
                                     </xs:all>
                                 </xs:complexType>
+                            </xs:element>
+                        </xs:all>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="log_file" minOccurs="0">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Settings for the log_file writer. A `gsfit_shot=&lt;pulseNo&gt;_date=&lt;year&gt;_&lt;month&gt;_&lt;day&gt;_time=&lt;hour&gt;_&lt;minute&gt;.log` file is written into `directory` for each run, using the date and time it is written. A second run of the same shot in the same minute is added to the end of the same file.
+                        </xs:documentation>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:all>
+                            <xs:element name="directory" type="DirectoryPath">
+                                <xs:annotation>
+                                    <xs:documentation>
+                                        The directory the log files are written into, e.g. "/home/username/gsfit_logs". It is created if it does not exist. `~` is the home directory, and a relative path is relative to the current working directory.
+                                    </xs:documentation>
+                                </xs:annotation>
                             </xs:element>
                         </xs:all>
                     </xs:complexType>

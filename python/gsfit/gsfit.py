@@ -162,7 +162,8 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
 
         Only the database_writers which write to MDSplus do 2 and 3. The `imas` database_writer
         returns an IMAS `equilibrium` IDS, which is kept on `self.equilibrium_ids` for the caller
-        to use, and the `geqdsk` database_writer writes G EQDSK files.
+        to use, the `geqdsk` database_writer writes G EQDSK files, and the `log_file` database_writer
+        writes the log, of every message logged before it is called, to a text file.
         """
 
         # Map the results to the database structure.

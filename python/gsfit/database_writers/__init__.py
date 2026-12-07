@@ -37,5 +37,9 @@ def get_database_writer(method: str) -> DatabaseWriterProtocol:
             from .geqdsk import DatabaseWriterGeqdsk
 
             return DatabaseWriterGeqdsk()
+        case "log_file":
+            from .log_file import DatabaseWriterLogFile
+
+            return DatabaseWriterLogFile()
         case _:
             raise ValueError(f"Unknown database writer method: {method}")

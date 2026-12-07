@@ -21,6 +21,7 @@ DatabaseWriterMethod: typing.TypeAlias = typing.Literal[
     "rtgsfit_mdsplus",
     "imas",
     "geqdsk",
+    "log_file",
 ]
 
 # The ways of choosing the time-slices written to G EQDSK files.
@@ -37,6 +38,7 @@ class DatabaseWriter:
 
     :param method: Write results to a database from: `gsfit/database_writers/`
     :param geqdsk: Settings for the geqdsk writer. A `gsfit_shot=<pulseNo>_time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.
+    :param log_file: Settings for the log_file writer. A `gsfit_shot=<pulseNo>_date=<year>_<month>_<day>_time=<hour>_<minute>.log` file is written into `directory` for each run, using the date and time it is written. A second run of the same shot in the same minute is added to the end of the same file.
     """
 
     # The XML schema of the XML files whose root element this is, relative to `python/gsfit/settings_schema/xsd/`
@@ -44,6 +46,7 @@ class DatabaseWriter:
 
     method: list[DatabaseWriterMethod] = field(default_factory=list)
     geqdsk: Geqdsk | None = None
+    log_file: LogFile | None = None
 
 
 @dataclass(kw_only=True)
@@ -68,3 +71,14 @@ class Timeslices:
 
     method: GeqdskTimeslicesMethod
     user_defined: list[float]  # [second]
+
+
+@dataclass(kw_only=True)
+class LogFile:
+    """
+    Settings for the log_file writer. A `gsfit_shot=<pulseNo>_date=<year>_<month>_<day>_time=<hour>_<minute>.log` file is written into `directory` for each run, using the date and time it is written. A second run of the same shot in the same minute is added to the end of the same file.
+
+    :param directory: The directory the log files are written into, e.g. "/home/username/gsfit_logs". It is created if it does not exist. `~` is the home directory, and a relative path is relative to the current working directory.
+    """
+
+    directory: str
