@@ -1,20 +1,27 @@
 import typing
+from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 from gsfit_rs import Magnetics
-from st40_database import GetData
+
+if TYPE_CHECKING:
+    from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 def add_to_magnetics_bp_probe(
+    self: "DatabaseReader",
     magnetics: Magnetics,
-    mag: GetData,
+    mag: "MdsplusTreeRun",
 ) -> None:
     """
     Add every poloidal field probe (Mirnov coil) to `magnetics/b_field_pol_probe`.
 
     :param magnetics: the `Magnetics` the probes are added to
-    :param mag: the MAG run the probes are read from, opened with `GetData`
+    :param mag: the MAG run the probes are read from, opened with `DatabaseReader.get_data`
+
+    Each probe's field is read from its node `self.bp_probe_field_node`, e.g. `BPPROBE.P101.B_PROCESSED`.
 
     **This method is specific to ST40's experimental MDSplus database.**
 
@@ -37,7 +44,7 @@ def add_to_magnetics_bp_probe(
     n_sensors: int = len(sensors_name)
     for i_sensor in range(n_sensors):
         sensor_name: str = str(sensors_name[i_sensor])
-        field_mds_path: str = f"BPPROBE.{sensor_name.upper()}.B_PROCESSED"
+        field_mds_path: str = f"BPPROBE.{sensor_name.upper()}.{self.bp_probe_field_node}"
         field: npt.NDArray[np.float64] = typing.cast(npt.NDArray[np.float32], mag.get(field_mds_path)).astype(np.float64)  # [tesla]
 
         magnetics.add_b_field_pol_probe(

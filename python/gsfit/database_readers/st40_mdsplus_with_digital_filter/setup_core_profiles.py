@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING
 
-import mdsthin
 import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
@@ -31,6 +30,9 @@ def _read_good_time_slices(
 
     **This method is specific to ST40's experimental MDSplus database.**
     """
+
+    # Imported here, rather than at the top, so the reader can be imported without `mdsthin`, e.g. by `mock_st40_mdsplus`
+    import mdsthin
 
     with mdsthin.Connection("smaug") as conn:
         conn.openTree("PPTS", ppts_pulseNo)
@@ -132,6 +134,9 @@ def setup_core_profiles(
 
     # Find the "good" time-slices using the `BAD_MA` flag in the PPTS tree
     good_indices, good_times = _read_good_time_slices(ppts_pulseNo, ppts_settings.run_name)
+
+    # Imported here, rather than at the top, so the reader can be imported without `mdsthin`, e.g. by `mock_st40_mdsplus`
+    import mdsthin
 
     # Read the Thomson scattering channels' positions and electron pressure
     with mdsthin.Connection("smaug") as conn:

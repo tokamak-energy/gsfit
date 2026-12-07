@@ -6,7 +6,6 @@ import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
 from gsfit_rs import PulseSchedule
-from st40_database import GetData
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.pulse_schedule.pulse_schedule import PulseScheduleSettings
@@ -14,6 +13,7 @@ from ...settings_schema.python.workflow import Workflow
 
 if TYPE_CHECKING:
     from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 def setup_pulse_schedule(
@@ -60,7 +60,7 @@ def setup_pulse_schedule(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    elmag = GetData(elmag_pulseNo, f"ELMAG#{elmag_run_name}", is_fail_quiet=False)
+    elmag: MdsplusTreeRun = self.get_data(elmag_pulseNo, "ELMAG", elmag_run_name)
     gaps_angle_counter_clockwise = typing.cast(npt.NDArray[np.float64], elmag.get("GAPS.ANGLE"))  # [radian]
     gaps_name = typing.cast(list[str], elmag.get("GAPS.NAMES"))
     gaps_r = typing.cast(npt.NDArray[np.float64], elmag.get("GAPS.R_ORIGIN"))  # [metre]

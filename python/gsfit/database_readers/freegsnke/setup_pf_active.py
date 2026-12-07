@@ -1,11 +1,11 @@
 import typing
 from typing import TYPE_CHECKING
 
-import freegs4e
 import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
 from freegsnke.equilibrium_update import Equilibrium as FreeGsnkeEquilibrium
+from freegsnke.machine import Circuit as FreeGsnkeCircuit
 from gsfit_rs import PfActive
 from gsfit_rs.dd_support import ParametersInput
 
@@ -35,7 +35,8 @@ def setup_pf_active(
 
     **This method is specific to FreeGSNKE.**
 
-    FreeGSNKE groups its PF coils into circuits, `freegs4e.machine.Circuit`, each a list of `(coil_name, coil, multiplier)`.
+    FreeGSNKE groups its PF coils into circuits, `freegsnke.machine.Circuit`, each a list of `(coil_name, coil, multiplier)`.
+    FreeGSNKE >= 4 has its own `Circuit` class; earlier versions used `freegs4e.machine.Circuit`, which this does not read.
     One `coil(i1)` is added for each coil in a circuit, with one `element(i2)` per filament, whose size is the coil's `dR` and `dZ`, which
     FreeGSNKE's `build_machine` sets. Each filament is one turn, carrying the circuit's current times the coil's multiplier, at each time.
     The other current carrying objects in `tokamak.coils` are FreeGSNKE's passive structures, which `setup_pf_passive` does not add yet.
@@ -55,7 +56,7 @@ def setup_pf_active(
     # The machine does not change in time, so the coils are read from the first equilibrium, and only their currents from each one
     n_time: int = len(time)
     for circuit_name, circuit in freegsnke_eqs[0].tokamak.coils:
-        if not isinstance(circuit, freegs4e.machine.Circuit):
+        if not isinstance(circuit, FreeGsnkeCircuit):
             continue
 
         n_coil: int = len(circuit.coils)

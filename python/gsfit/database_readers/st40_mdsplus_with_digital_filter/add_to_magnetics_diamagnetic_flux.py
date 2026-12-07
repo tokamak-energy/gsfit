@@ -1,21 +1,23 @@
 import typing
+from typing import TYPE_CHECKING
 
-import mdsthin
 import numpy as np
 import numpy.typing as npt
 from gsfit_rs import Magnetics
-from st40_database import GetData
+
+if TYPE_CHECKING:
+    from . import MdsplusTreeRun
 
 
 def add_to_magnetics_diamagnetic_flux(
     magnetics: Magnetics,
-    dialoop: GetData,
+    dialoop: "MdsplusTreeRun",
 ) -> None:
     """
     Add the diamagnetic flux to `magnetics/diamagnetic_flux`, as the method `DIALOOP`.
 
     :param magnetics: the `Magnetics` the diamagnetic flux is added to
-    :param dialoop: the DIALOOP run the diamagnetic flux is read from, opened with `GetData`
+    :param dialoop: the DIALOOP run the diamagnetic flux is read from, opened with `DatabaseReader.get_data`
 
     **This method is specific to ST40's experimental MDSplus database.**
 
@@ -29,6 +31,9 @@ def add_to_magnetics_diamagnetic_flux(
 
     The diamagnetic loop's path is not added: `magnetics/diamagnetic_flux` has no node for it.
     """
+
+    # Imported here, rather than at the top, so the reader can be imported without `mdsthin`, e.g. by `mock_st40_mdsplus`
+    import mdsthin
 
     # Measured signal: \DIALOOP::TOP.<run_name>.GLOBAL:PHI_DIA
     try:

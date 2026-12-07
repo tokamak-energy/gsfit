@@ -6,7 +6,6 @@ import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
 from gsfit_rs import PfPassive
-from st40_database import GetData
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.pf_passive.pf_passive import PfPassiveSettings
@@ -14,6 +13,7 @@ from ...settings_schema.python.workflow import Workflow
 
 if TYPE_CHECKING:
     from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 def setup_pf_passive(
@@ -63,7 +63,7 @@ def setup_pf_passive(
     # Initialise the PfPassive Rust class
     pf_passive = PfPassive(settings_xml)
 
-    elmag = GetData(elmag_pulseNo, f"ELMAG#{elmag_settings.run_name}", is_fail_quiet=False)
+    elmag: MdsplusTreeRun = self.get_data(elmag_pulseNo, "ELMAG", elmag_settings.run_name)
 
     vessel_r = typing.cast(npt.NDArray[np.float64], elmag.get("VESSEL.R"))  # [metre]
     vessel_z = typing.cast(npt.NDArray[np.float64], elmag.get("VESSEL.Z"))  # [metre]

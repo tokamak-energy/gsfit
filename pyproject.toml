@@ -55,8 +55,8 @@ with_st40_mdsplus = [
 ]
 with_freegs_and_freegsnke = [
     "freegs",
-    "freegsnke",
-    "freegs4e",
+    # FreeGSNKE >= 4 has its own `Circuit` class, which `database_readers/freegsnke/setup_pf_active.py` reads the PF coils from
+    "freegsnke>=4",
     # FreeGS 0.8.2 fails with numpy >= 2.4, which no longer converts an array with ndim > 0 to a scalar.
     # FreeGS fixed this issue in their `master` branch, but haven't built the PyPI release.
     # This pyproject.toml is used for GSFit's release, so can't pin GitHub `master` branch, as PyPI rejects packages which depend on a git URL.
@@ -102,7 +102,6 @@ no_implicit_reexport = true
 module = [
     "freegs.*",
     "freegsnke.*",
-    "freegs4e.*",
     "st40_database.*",
     "standard_utility.*",
     "mdsthin.*",
@@ -123,7 +122,6 @@ exclude = [
 replace-imports-with-any = [
     "freegs", "freegs.**",
     "freegsnke", "freegsnke.**",
-    "freegs4e", "freegs4e.**",
     "st40_database", "st40_database.**",
     "standard_utility", "standard_utility.**",
     "mdsthin", "mdsthin.**",

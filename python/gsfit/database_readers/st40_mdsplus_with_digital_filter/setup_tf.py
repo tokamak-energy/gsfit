@@ -7,7 +7,6 @@ from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
 from gsfit_rs import Tf
 from scipy.constants import mu_0
-from st40_database import GetData
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.tf.tf import TfSettings
@@ -15,6 +14,7 @@ from ...settings_schema.python.workflow import Workflow
 
 if TYPE_CHECKING:
     from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 def setup_tf(
@@ -66,7 +66,7 @@ def setup_tf(
     tf = Tf(settings_xml)
 
     # Store the TF `f_vac`
-    psu2coil = GetData(psu2coil_pulseNo, f"PSU2COIL#{psu2coil_settings.run_name}", is_fail_quiet=False, use_redis=False)
+    psu2coil: MdsplusTreeRun = self.get_data(psu2coil_pulseNo, "PSU2COIL", psu2coil_settings.run_name)
     time = typing.cast(npt.NDArray[np.float64], psu2coil.get("TIME"))
     i_rod = typing.cast(npt.NDArray[np.float64], psu2coil.get("TF.I_ROD"))
 

@@ -1,21 +1,29 @@
 import typing
+from typing import TYPE_CHECKING
 
-import mdsthin
 import numpy as np
 import numpy.typing as npt
 from gsfit_rs import Magnetics
-from st40_database import GetData
+
+if TYPE_CHECKING:
+    from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 def add_to_magnetics_rogowski_coil(
+    self: "DatabaseReader",
     magnetics: Magnetics,
-    mag: GetData,
+    mag: "MdsplusTreeRun",
 ) -> None:
     """
     Add every Rogowski coil to `magnetics/rogowski_coil`.
 
     :param magnetics: the `Magnetics` the Rogowski coils are added to
-    :param mag: the MAG run the Rogowski coils are read from, opened with `GetData`
+    :param mag: the MAG run the Rogowski coils are read from, opened with `DatabaseReader.get_data`
+
+    Each Rogowski coil's current is read from its node `self.rogowski_coil_current_node`, e.g. `ROG.INIVC000.I_PROCESSED`.
+    The gaps in INIVC000 are read from MAG#RUN14C of the machine description pulse 11010605, with `DatabaseReader.get_nodes`, as `GetData`
+    does not know them.
 
     The rogowski coil measures ∮ B·dl.
     A current into the page (counter clockwise when viewed from above) means the poloidal field
@@ -68,7 +76,8 @@ def add_to_magnetics_rogowski_coil(
         if len(path_r) <= 4:
             continue
 
-        current: npt.NDArray[np.float64] = typing.cast(npt.NDArray[np.float32], mag.get(f"ROG.{sensor_name}.I_PROCESSED")).astype(np.float64)  # [ampere]
+        current_mds_path: str = f"ROG.{sensor_name}.{self.rogowski_coil_current_node}"
+        current: npt.NDArray[np.float64] = typing.cast(npt.NDArray[np.float32], mag.get(current_mds_path)).astype(np.float64)  # [ampere]
 
         # Only INIVC000 has gaps
         gaps_name: list[str] = []
@@ -77,13 +86,17 @@ def add_to_magnetics_rogowski_coil(
         gaps_z_start: npt.NDArray[np.float64] = np.array([])  # [metre]
         gaps_z_end: npt.NDArray[np.float64] = np.array([])  # [metre]
         if sensor_name == "INIVC000":
-            conn: mdsthin.Connection = mdsthin.Connection("smaug")
-            conn.openTree("st40", 11010605)
-            gaps_centre_r: npt.NDArray[np.float64] = conn.get("\\MAG::TOP.RUN14C.ROG.INIVC000.GAPS:R").data().astype(np.float64)  # [metre]
-            gaps_centre_z: npt.NDArray[np.float64] = conn.get("\\MAG::TOP.RUN14C.ROG.INIVC000.GAPS:Z").data().astype(np.float64)  # [metre]
-            gaps_half_width: npt.NDArray[np.float64] = conn.get("\\MAG::TOP.RUN14C.ROG.INIVC000.GAPS:DR").data().astype(np.float64)  # [metre]
-            gaps_half_height: npt.NDArray[np.float64] = conn.get("\\MAG::TOP.RUN14C.ROG.INIVC000.GAPS:DZ").data().astype(np.float64)  # [metre]
-            gaps_name_raw: npt.NDArray[np.str_] = conn.get("\\MAG::TOP.RUN14C.ROG.INIVC000.GAPS:NAME").data()
+            gaps_nodes: list[typing.Any] = self.get_nodes(
+                pulseNo=11010605,
+                tree_name="MAG",
+                run_name="RUN14C",
+                nodes=["ROG.INIVC000.GAPS:R", "ROG.INIVC000.GAPS:Z", "ROG.INIVC000.GAPS:DR", "ROG.INIVC000.GAPS:DZ", "ROG.INIVC000.GAPS:NAME"],
+            )
+            gaps_centre_r: npt.NDArray[np.float64] = np.asarray(gaps_nodes[0]).astype(np.float64)  # [metre]
+            gaps_centre_z: npt.NDArray[np.float64] = np.asarray(gaps_nodes[1]).astype(np.float64)  # [metre]
+            gaps_half_width: npt.NDArray[np.float64] = np.asarray(gaps_nodes[2]).astype(np.float64)  # [metre]
+            gaps_half_height: npt.NDArray[np.float64] = np.asarray(gaps_nodes[3]).astype(np.float64)  # [metre]
+            gaps_name_raw: npt.NDArray[np.str_] = np.asarray(gaps_nodes[4])
 
             gaps_r_start = gaps_centre_r - gaps_half_width
             gaps_r_end = gaps_centre_r + gaps_half_width

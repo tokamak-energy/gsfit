@@ -6,7 +6,6 @@ import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
 from gsfit_rs import PfActive
-from st40_database import GetData
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.pf_active.pf_active import PfActiveSettings
@@ -14,6 +13,7 @@ from ...settings_schema.python.workflow import Workflow
 
 if TYPE_CHECKING:
     from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 def setup_pf_active(
@@ -65,7 +65,7 @@ def setup_pf_active(
     pf_active = PfActive(settings_xml)
 
     # Read the filaments of every PF coil from ELMAG; `fils2coils` says which coil each filament belongs to
-    elmag = GetData(elmag_pulseNo, f"ELMAG#{elmag_settings.run_name}")
+    elmag: MdsplusTreeRun = self.get_data(elmag_pulseNo, "ELMAG", elmag_settings.run_name)
     coils_r = typing.cast(npt.NDArray[np.float64], elmag.get("COILS.R"))
     coils_z = typing.cast(npt.NDArray[np.float64], elmag.get("COILS.Z"))
     coils_width = typing.cast(npt.NDArray[np.float64], elmag.get("COILS.DR"))
@@ -74,7 +74,7 @@ def setup_pf_active(
     fils2coils = typing.cast(npt.NDArray[np.bool_], elmag.get("COILS.FILS2COILS") == 1.0)
 
     # Read the current in each PSU, and the coils connected to it, from PSU2COIL
-    psu2coil = GetData(psu2coil_pulseNo, f"PSU2COIL#{psu2coil_settings.run_name}", is_fail_quiet=False, use_redis=False)
+    psu2coil: MdsplusTreeRun = self.get_data(psu2coil_pulseNo, "PSU2COIL", psu2coil_settings.run_name)
     time = typing.cast(npt.NDArray[np.float64], psu2coil.get("TIME"))
     pf_i = typing.cast(npt.NDArray[np.float64], psu2coil.get("PF.ALL.I"))  # shape = (n_time, n_psu)
     coils_connected_to_psus = typing.cast(list[list[str]], psu2coil.get("PF.ALL.COILS"))

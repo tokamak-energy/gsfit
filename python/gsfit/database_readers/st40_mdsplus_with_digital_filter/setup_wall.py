@@ -6,7 +6,6 @@ import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
 from gsfit_rs import Wall
-from st40_database import GetData
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.wall.wall import WallSettings
@@ -14,6 +13,7 @@ from ...settings_schema.python.workflow import Workflow
 
 if TYPE_CHECKING:
     from . import DatabaseReader
+    from . import MdsplusTreeRun
 
 
 # Merging-compression tiles. These protrude inside the vacuum vessel contour, so the plasma
@@ -61,7 +61,7 @@ def setup_wall(
     )
 
     # Vacuum vessel contour, which bounds the region the plasma is allowed to occupy
-    elmag = GetData(elmag_pulseNo, f"ELMAG#{elmag_settings.run_name}", is_fail_quiet=False)
+    elmag: MdsplusTreeRun = self.get_data(elmag_pulseNo, "ELMAG", elmag_settings.run_name)
     vacuum_vessel_r = typing.cast(npt.NDArray[np.float64], elmag.get("LIMITER.LIMIT_PTS.R"))
     vacuum_vessel_z = typing.cast(npt.NDArray[np.float64], elmag.get("LIMITER.LIMIT_PTS.Z"))
 
