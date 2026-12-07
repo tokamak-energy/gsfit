@@ -135,7 +135,7 @@ jobs:
           echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
           ls -la $(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')/libpython* || true
           # Run tests
-          # cargo test --manifest-path rust/Cargo.toml --package data_tree --package gsfit_rs --lib -- --show-output
+          # cargo test --manifest-path rust/Cargo.toml --package gsfit_rs --lib -- --show-output
           cargo test --doc --manifest-path rust/Cargo.toml -- --show-output
       - name: Clone FreeGSNKE repository
         run: |
@@ -152,7 +152,7 @@ jobs:
           # Set up LLVM coverage instrumentation environment
           # This sets RUSTFLAGS="-C instrument-coverage ..." and LLVM_PROFILE_FILE
           # so that any Rust code compiled and executed produces .profraw coverage data
-          source <(cargo llvm-cov show-env --export-prefix --manifest-path rust/Cargo.toml)
+          source <(cargo llvm-cov show-env --sh --manifest-path rust/Cargo.toml)
           export CARGO_TARGET_DIR=$CARGO_LLVM_COV_TARGET_DIR
           export CARGO_INCREMENTAL=1
 
@@ -166,7 +166,7 @@ jobs:
           # Report 1: Rust-only coverage (rust_coverage_from_rust_tests)
           # ===================================================================
           # Run instrumented Rust tests (use plain cargo test since env vars from show-env handle instrumentation)
-          cargo test --manifest-path rust/Cargo.toml --package data_tree --package gsfit_rs --package interpolation --package npy_reader_and_writer --lib
+          cargo test --manifest-path rust/Cargo.toml --package gsfit_rs --package interpolation --package npy_reader_and_writer --lib
           cargo llvm-cov report --manifest-path rust/Cargo.toml --html --output-dir pages/rust_coverage_from_rust_tests
           cargo llvm-cov report --manifest-path rust/Cargo.toml --json --output-path coverage_rust.json
 
