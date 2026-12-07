@@ -25,7 +25,7 @@ jobs:
     continue-on-error: true
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Warn if the Data Dictionary has moved on
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Build sdist (source distribution)
         uses: PyO3/maturin-action@v1
         with:
@@ -83,9 +83,9 @@ jobs:
       id-token: write
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
-      - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
+      - name: Install uv, and create a Python virtual environment
+        uses: ./.github/actions/install_uv_and_create_venv
         with:
           python-version: '3.12'
       - name: Install Rust toolchain
@@ -94,12 +94,6 @@ jobs:
           components: llvm-tools-preview
       - name: Install cargo-llvm-cov
         uses: taiki-e/install-action@cargo-llvm-cov
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          apt-cache search libpython
-          # In ubuntu-latest, only `libpython3.12-dev` is available
-          sudo apt-get install -y libpython3.12-dev
       - name: Run Rust tests
         run: |
           # Update Rust and print version
@@ -110,12 +104,12 @@ jobs:
           cargo tree --manifest-path rust/Cargo.toml
 
           # Set LD_LIBRARY_PATH so test binaries can find libpython at runtime
-          # Python 3.12 from actions/setup-python includes the shared library
-          export LD_LIBRARY_PATH=$(python3.12 -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))'):$LD_LIBRARY_PATH
+          # The uv-managed Python includes the shared library
+          export LD_LIBRARY_PATH=$(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))'):$LD_LIBRARY_PATH
           # Verify Python and library
-          python3.12 --version
+          python --version
           echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
-          ls -la $(python3.12 -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')/libpython* || true
+          ls -la $(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')/libpython* || true
           # Run tests
           # cargo test --manifest-path rust/Cargo.toml --package data_tree --package gsfit_rs --lib -- --show-output
           cargo test --doc --manifest-path rust/Cargo.toml -- --show-output
@@ -129,7 +123,7 @@ jobs:
           # (coverage-instrumented builds use significantly more memory)
           CARGO_BUILD_JOBS: 2
         run: |
-          export LD_LIBRARY_PATH=$(python3.12 -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))'):$LD_LIBRARY_PATH
+          export LD_LIBRARY_PATH=$(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))'):$LD_LIBRARY_PATH
 
           # Set up LLVM coverage instrumentation environment
           # This sets RUSTFLAGS="-C instrument-coverage ..." and LLVM_PROFILE_FILE
@@ -163,13 +157,12 @@ jobs:
           # A good example of how to do Rust coverage from Python tests is:
           # ** https://github.com/cjermain/rust-python-coverage **
           # Build an instrumented Python extension (.so) via maturin and install with extras
-          python3.12 -m venv .venv
-          source .venv/bin/activate
-          pip install --upgrade pip maturin
-          maturin develop -E dev,with_freegs_and_freegsnke
+          # (`--uv` makes maturin install with uv, because the uv virtual environment has no `pip`)
+          uv pip install maturin
+          maturin develop --uv -E dev,with_freegs_and_freegsnke
 
           # Run the MAST-U FreeGSNKE notebook; the instrumented .so writes .profraw data
-          pip uninstall -y pytest-xdist
+          uv pip uninstall pytest-xdist
           jupyter nbconvert --to script examples/example_02__mastu__freegsnke_data.ipynb
           python -m pytest --capture=no tests/test_wrapper.py --script examples/example_02__mastu__freegsnke_data.py \
             --cov=gsfit --cov=diagnostic_and_simulation_base \
@@ -201,13 +194,13 @@ jobs:
             local label="$3"
 
             local coverage
-            coverage=$(python3.12 -c "import json; data=json.load(open('$json_file')); print(f'{data[\"data\"][0][\"totals\"][\"lines\"][\"percent\"]:.1f}')")
+            coverage=$(python -c "import json; data=json.load(open('$json_file')); print(f'{data[\"data\"][0][\"totals\"][\"lines\"][\"percent\"]:.1f}')")
             echo "${label}: ${coverage}%"
 
             local color
-            if python3.12 -c "exit(0 if $coverage >= 80 else 1)"; then
+            if python -c "exit(0 if $coverage >= 80 else 1)"; then
               color="brightgreen"
-            elif python3.12 -c "exit(0 if $coverage >= 60 else 1)"; then
+            elif python -c "exit(0 if $coverage >= 60 else 1)"; then
               color="yellow"
             else
               color="red"
@@ -234,13 +227,13 @@ jobs:
             local label="$3"
 
             local coverage
-            coverage=$(python3.12 -c "import json; data=json.load(open('$json_file')); print(f'{data[\"totals\"][\"percent_covered\"]:.1f}')")
+            coverage=$(python -c "import json; data=json.load(open('$json_file')); print(f'{data[\"totals\"][\"percent_covered\"]:.1f}')")
             echo "${label}: ${coverage}%"
 
             local color
-            if python3.12 -c "exit(0 if $coverage >= 80 else 1)"; then
+            if python -c "exit(0 if $coverage >= 80 else 1)"; then
               color="brightgreen"
-            elif python3.12 -c "exit(0 if $coverage >= 60 else 1)"; then
+            elif python -c "exit(0 if $coverage >= 60 else 1)"; then
               color="yellow"
             else
               color="red"
@@ -261,8 +254,8 @@ jobs:
       - name: Draw the code flow figure
         run: |
           # `code_flow.svg` is not committed, so it is drawn here and published to GitHub Pages with the coverage reports.
-          # The `.venv` made for the coverage already has numpy and matplotlib, which are GSFit dependencies
-          .venv/bin/python documentation/code_flow/code_flow.py
+          # The job's virtual environment already has numpy and matplotlib (GSFit dependencies, installed for the coverage)
+          python documentation/code_flow/code_flow.py
           mkdir -p pages/code_flow
           cp documentation/code_flow/code_flow.svg pages/code_flow/code_flow.svg
       - name: Upload coverage report to Pages artifact
@@ -282,7 +275,7 @@ jobs:
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Build Python wheels (compiling Rust), in maturin container
         uses: addnab/docker-run-action@v3
         with:
@@ -309,9 +302,9 @@ jobs:
     needs: [linux_build_wheels]
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
-      - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
+      - name: Install uv, and create a Python virtual environment
+        uses: ./.github/actions/install_uv_and_create_venv
         with:
           python-version: '3.13'
       - name: Download built wheels
@@ -347,19 +340,17 @@ jobs:
           git clone --depth 1 --single-branch https://github.com/FusionComputingLab/freegsnke.git ~/github/freegsnke
       - name: Install wheel and [dev,with_freegs_and_freegsnke] dependencies
         run: |
-          python -m pip install --upgrade pip
-
           # Install the locally built wheel with extras using a PEP 508 direct reference
-          python -m pip install "gsfit[dev,with_freegs_and_freegsnke] @ ${WHEEL_URI}"
+          uv pip install "gsfit[dev,with_freegs_and_freegsnke] @ ${WHEEL_URI}"
 
           # List installed packages
-          python -m pip list
+          uv pip list
       - name: Run Jupyter notebook Python tests
         run: |
           set -euo pipefail
 
           # Uninstall pytest-xdist to prevent parallel execution; perhaps this is the cause of Jupyter notebook hanging?
-          python -m pip uninstall -y pytest-xdist
+          uv pip uninstall pytest-xdist
 
           # Clear all outputs from the notebook, to prevent tests failing due to output differences
           jupyter nbconvert --clear-output --inplace examples/example_02__mastu__freegsnke_data.ipynb
@@ -412,24 +403,23 @@ jobs:
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
-      - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
+      - name: Install uv, and create a Python ${{ matrix.python }} virtual environment
+        uses: ./.github/actions/install_uv_and_create_venv
         with:
           python-version: ${{ matrix.python }}
-          allow-prereleases: true
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
-        run: python${{ matrix.python }} -m pip install --upgrade pip maturin
+        run: uv pip install maturin
       - name: Build Python wheels (compiling Rust)
         run: |
           # Update Rust and print version
           rustup update
           rustc --version
 
-          # Build the wheel for this matrix's Python version
-          maturin build --release -i python${{ matrix.python }}
+          # Build the wheel for this matrix's Python version (the virtual environment's `python`)
+          maturin build --release -i python
       - name: Upload wheels to artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -442,9 +432,9 @@ jobs:
     needs: [macos_build_wheels]
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
-      - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
+      - name: Install uv, and create a Python virtual environment
+        uses: ./.github/actions/install_uv_and_create_venv
         with:
           python-version: '3.11'
       - name: Download built wheels
@@ -480,9 +470,8 @@ jobs:
           git clone --depth 1 --single-branch https://github.com/FusionComputingLab/freegsnke.git ~/github/freegsnke
       - name: Install wheel and [dev,with_freegs_and_freegsnke] dependencies
         run: |
-          python -m pip install --upgrade pip
           # Install the locally built wheel with extras using a PEP 508 direct reference
-          python -m pip install "gsfit[dev,with_freegs_and_freegsnke] @ ${WHEEL_URI}"
+          uv pip install "gsfit[dev,with_freegs_and_freegsnke] @ ${WHEEL_URI}"
       - name: Run Jupyter notebook Python tests
         run: |
           # Clear all outputs from the notebook, to prevent tests failing due to output differences
@@ -502,24 +491,23 @@ jobs:
         python: ['3.11', '3.12', '3.13', '3.14', '3.15']
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
-      - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
+      - name: Install uv, and create a Python ${{ matrix.python }} virtual environment
+        uses: ./.github/actions/install_uv_and_create_venv
         with:
           python-version: ${{ matrix.python }}
-          allow-prereleases: true
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Install dependencies
-        run: py -${{ matrix.python }} -m pip install --upgrade pip maturin
+        run: uv pip install maturin
       - name: Build Python wheels (compiling Rust)
         run: |
           # Update Rust and print version
           rustup update
           rustc --version
 
-          # Build the wheel for this matrix's Python version
-          maturin build --release -i python${{ matrix.python }}
+          # Build the wheel for this matrix's Python version (the virtual environment's `python`)
+          maturin build --release -i python
       - name: Upload wheels to artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -532,9 +520,9 @@ jobs:
     needs: [windows_build_wheels]
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v6
-      - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/checkout@v7
+      - name: Install uv, and create a Python virtual environment
+        uses: ./.github/actions/install_uv_and_create_venv
         with:
           python-version: '3.11'
       - name: Download built wheels
@@ -548,7 +536,7 @@ jobs:
         shell: pwsh
         run: |
           # Get Python tag, e.g. "cp311"
-          $pyTag = py -3.11 -c "import sys;print(f'cp{sys.version_info.major}{sys.version_info.minor}')"
+          $pyTag = python -c "import sys;print(f'cp{sys.version_info.major}{sys.version_info.minor}')"
           Write-Host "Detected Python tag:" $pyTag
           $wheel = Get-ChildItem -Recurse -Filter "gsfit-*-$pyTag-$pyTag-*.whl" | Select-Object -First 1
           if (-not $wheel) { throw "No matching wheel found for $pyTag" }
@@ -561,14 +549,13 @@ jobs:
           git clone --depth 1 --single-branch https://github.com/FusionComputingLab/freegsnke.git $env:USERPROFILE\github\freegsnke
       - name: Install wheel and [dev,with_freegs_and_freegsnke] dependencies
         run: |
-          py -3.11 -m pip install --upgrade pip
           # Install the locally built wheel with extras using a PEP 508 direct reference
-          py -3.11 -m pip install "gsfit[dev,with_freegs_and_freegsnke] @ $env:WHEEL_URI"
+          uv pip install "gsfit[dev,with_freegs_and_freegsnke] @ $env:WHEEL_URI"
       - name: Run Jupyter notebook Python tests
         run: |
           # Clear all outputs from the notebook, to prevent tests failing due to output differences
           jupyter nbconvert --clear-output --inplace examples/example_02__mastu__freegsnke_data.ipynb
-          py -3.11 -m pytest --capture=no --nbval-lax examples/example_02__mastu__freegsnke_data.ipynb
+          python -m pytest --capture=no --nbval-lax examples/example_02__mastu__freegsnke_data.ipynb
       - name: Run mypy Python tests
         run: mypy python/
       - name: Run ty Python tests
