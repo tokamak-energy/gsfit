@@ -320,13 +320,15 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
         toc = time_py.time()
         self.logger.info(msg=f"`tf` initialised;  {(toc - tic) * 1e3:,.2f}ms")
 
-        # `pulse_schedule` IDS
+        # `pulse_schedule` IDS, which is only read when `GSFIT_code_settings.xml` links a `pulse_schedule.xml`
         tic = time_py.time()
-        self.pulse_schedule = database_reader.setup_pulse_schedule(
-            pulseNo=self.pulseNo,
-            settings=settings_xml.ids.pulse_schedule,
-            **kwargs,
-        )
+        self.pulse_schedule = None
+        if settings_xml.ids.pulse_schedule is not None:
+            self.pulse_schedule = database_reader.setup_pulse_schedule(
+                pulseNo=self.pulseNo,
+                settings=settings_xml.ids.pulse_schedule,
+                **kwargs,
+            )
         # A reader which reads no gap definitions returns `None`, and the equilibrium then has no gaps
         if self.pulse_schedule is not None:
             self.equilibrium.copy_from_pulse_schedule_ids(self.pulse_schedule)

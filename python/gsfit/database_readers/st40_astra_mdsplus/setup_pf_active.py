@@ -155,7 +155,7 @@ def setup_pf_active(
 
     # The ASTRA run to read, from the `workflow.xml` which `pf_active.xml` links to
     workflow: Workflow | None = settings.workflow
-    if workflow is None or "ASTRA" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ASTRA"):
         raise ValueError("`pf_active.xml` must link to a `workflow.xml` holding the ASTRA `tree`, which says which ASTRA run to read the PF coil currents from")
     # A nil `pulseNo` reads the pulse being reconstructed
     astra_settings: WorkflowTree = workflow.tree["ASTRA"]

@@ -29,10 +29,12 @@ class KeyedList(list[ItemT]):
         </xs:key>
     The dataclass of the items names the key in its `KEY`, e.g. `WorkflowTree.KEY = "tree_name"`, and the field of the repeated element is a `KeyedList`,
     e.g. `tree: KeyedList[WorkflowTree]`. So:
-        workflow.tree[0]          # the first tree, as in any list
-        workflow.tree["ELMAG"]    # the tree whose `tree_name` is "ELMAG"
-        "ELMAG" in workflow.tree  # whether there is one
+        workflow.tree[0]                       # the first tree, as in any list
+        workflow.tree["ELMAG"]                 # the tree whose `tree_name` is "ELMAG"
+        workflow.tree.contains_key("ELMAG")    # whether there is one
     A key is always a string, so it is never mistaken for a position.
+    `"ELMAG" in workflow.tree` also says whether there is one, but mypy's `strict_equality` reports it as always false, as it takes a `list`
+    subclass to hold only its items, so use `contains_key`.
     Otherwise it is a list, which is iterated, changed and written as any other, e.g. `workflow.tree.append(WorkflowTree(...))`.
     To make one, pass it the items, e.g. `Workflow(tree=KeyedList([elmag_settings]))`.
     """
@@ -69,6 +71,17 @@ class KeyedList(list[ItemT]):
             raise ValueError(f"{len(matching_items)} items have the key {index!r}, but each key must be unique")
         return matching_items[0]
 
+    def contains_key(self, key: str) -> bool:
+        """
+        :param key: A key, e.g. "ELMAG"
+        :return: Whether an item has the key
+        """
+
+        for item in self:
+            if getattr(item, type(item).KEY) == key:
+                return True
+        return False
+
     def __contains__(self, value: object) -> bool:
         """
         :param value: A key, e.g. "ELMAG", or an item
@@ -78,7 +91,4 @@ class KeyedList(list[ItemT]):
         if not isinstance(value, str):
             return super().__contains__(value)
 
-        for item in self:
-            if getattr(item, type(item).KEY) == value:
-                return True
-        return False
+        return self.contains_key(value)

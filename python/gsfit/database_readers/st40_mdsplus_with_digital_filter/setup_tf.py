@@ -44,7 +44,7 @@ def setup_tf(
 
     # The PSU2COIL run to read, from the `workflow.xml` which `tf.xml` links to
     workflow = settings.workflow
-    if workflow is None or "PSU2COIL" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("PSU2COIL"):
         raise ValueError("`tf.xml` must link to a `workflow.xml` holding the PSU2COIL `tree`, which says which PSU2COIL run to read the TF rod's current from")
     # A nil `pulseNo` reads the pulse being reconstructed
     psu2coil_settings = workflow.tree["PSU2COIL"]

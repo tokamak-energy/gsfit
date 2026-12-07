@@ -252,7 +252,7 @@ class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
         # Load *.json settings, including sub-directories
         for file in Path(settings_path).glob("**/*.json"):
             with open(file, "r") as file_id:
-                step_name = f'Loading settings from: "{file.name}"'
+                step_name: str = f'Loading settings from: "{file.name}"'
                 try:
                     relative_path = str(file.relative_to(settings_path))
                     self.settings[relative_path] = json.load(file_id)
@@ -284,7 +284,7 @@ class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
         # The XML schemas are part of the code, not of the settings, so the files are checked against what this version of the code reads
         xsd_directory_path: Path = self.code_directory_path / "settings_schema" / "xsd"
 
-        step_name: str = f'Loading settings from: "{code_settings_path.name}", and the XML files it links to'
+        step_name = f'Loading settings from: "{code_settings_path.name}", and the XML files it links to'
 
         self.settings_xml, self.settings_xml_file_paths = read_xml_settings_to_dataclasses(
             xml_file_path=code_settings_path,

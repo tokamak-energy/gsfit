@@ -58,7 +58,7 @@ def setup_magnetics(
 
     # The ASTRA run to read, from the `workflow.xml` which `magnetics.xml` links to
     workflow: Workflow | None = settings.workflow
-    if workflow is None or "ASTRA" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ASTRA"):
         raise ValueError(
             "`magnetics.xml` must link to a `workflow.xml` holding the ASTRA `tree`, which says which ASTRA run to read the synthetic magnetic sensors from"
         )

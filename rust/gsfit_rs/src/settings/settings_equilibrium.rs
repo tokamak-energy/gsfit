@@ -306,7 +306,7 @@ pub struct SettingsEquilibriumTensionedCubicBSpline {
     pub regularisation_builder: Option<SettingsEquilibriumRegularisationBuilder>,
 }
 
-/// How to build the regularisations of a tensioned cubic B-spline, by `make_tensioned_cubic_b_spline_regularisations` in python/gsfit/tensioned_cubic_splines_regularisations.py. The rows are the left boundary's (unless free), then one per knot, then the right boundary's (unless free).
+/// How to build the regularisations of a tensioned cubic B-spline, by `TensionedCubicBSpline::make_regularisations` in rust/gsfit_rs/src/source_functions/tensioned_cubic_b_spline.rs. The rows are the left boundary's (unless free), then one per knot, then the right boundary's (unless free).
 ///
 /// Read from the element `equilibrium_settings/source_function_p_prime/tensioned_cubic_b_spline/regularisation_builder`, of the XML schema type `RegularisationBuilder`, declared in `python/gsfit/settings_schema/xsd/equilibrium/source_function_p_prime.xsd`.
 #[derive(Clone, Debug, PartialEq)]

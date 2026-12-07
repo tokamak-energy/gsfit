@@ -16,7 +16,6 @@ from dataclasses import field
 
 # The database writers, from `get_database_writer` in python/gsfit/database_writers/__init__.py.
 DatabaseWriterMethod: typing.TypeAlias = typing.Literal[
-    "tokamak_energy_mdsplus",
     "tokamak_energy_mdsplus_new",
     "rtgsfit_mdsplus",
     "imas",

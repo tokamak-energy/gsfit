@@ -246,8 +246,7 @@ impl TensionedCubicBSpline {
         }
     }
 
-    /// Build the regularisations of a tensioned cubic B-spline from its `regularisation_builder` settings, as
-    /// `make_tensioned_cubic_b_spline_regularisations` in `python/gsfit/tensioned_cubic_splines_regularisations.py` does.
+    /// Build the regularisations of a tensioned cubic B-spline from its `regularisation_builder` settings.
     ///
     /// The bulk of the profile has one row per knot, including the boundary knots at psi_n = 0 and psi_n = 1. With the
     /// `regularisation_mode` "second_derivative_zero", the only one, each row drives the second derivative of the source function

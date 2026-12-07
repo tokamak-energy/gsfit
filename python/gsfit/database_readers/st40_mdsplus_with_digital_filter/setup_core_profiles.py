@@ -98,7 +98,7 @@ def setup_core_profiles(
 
     # The PPTS and TS runs to read, from the `workflow.xml` which `core_profiles.xml` links to
     workflow = settings.workflow
-    if workflow is None or "PPTS" not in workflow.tree or "TS" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("PPTS") or not workflow.tree.contains_key("TS"):
         raise ValueError(
             "`core_profiles.xml` must link to a `workflow.xml` holding the PPTS and TS `tree`s, which say which PPTS and TS runs to read the "
             "good time-slices and the Thomson scattering from"

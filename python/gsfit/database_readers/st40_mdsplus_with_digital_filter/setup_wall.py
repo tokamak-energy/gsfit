@@ -45,7 +45,7 @@ def setup_wall(
 
     # The ELMAG run to read, from the `workflow.xml` which `wall.xml` links to
     workflow = settings.workflow
-    if workflow is None or "ELMAG" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ELMAG"):
         raise ValueError("`wall.xml` must link to a `workflow.xml` holding the ELMAG `tree`, which says which ELMAG run to read the limiter from")
     # A nil `pulseNo` reads the pulse being reconstructed
     elmag_settings = workflow.tree["ELMAG"]

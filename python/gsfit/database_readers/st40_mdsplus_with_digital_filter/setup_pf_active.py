@@ -39,7 +39,7 @@ def setup_pf_active(
 
     # The ELMAG and PSU2COIL runs to read, from the `workflow.xml` which `pf_active.xml` links to
     workflow = settings.workflow
-    if workflow is None or "ELMAG" not in workflow.tree or "PSU2COIL" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ELMAG") or not workflow.tree.contains_key("PSU2COIL"):
         raise ValueError(
             "`pf_active.xml` must link to a `workflow.xml` holding the ELMAG and PSU2COIL `tree`s, which say which ELMAG and PSU2COIL runs to read the PF coils from"
         )

@@ -56,7 +56,7 @@ def setup_core_profiles(
 
     # The ASTRA and TS runs to read, from the `workflow.xml` which `core_profiles.xml` links to
     workflow: Workflow | None = settings.workflow
-    if workflow is None or "ASTRA" not in workflow.tree or "TS" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ASTRA") or not workflow.tree.contains_key("TS"):
         raise ValueError(
             "`core_profiles.xml` must link to a `workflow.xml` holding the ASTRA and TS `tree`s, which say which ASTRA run to read the pressure "
             "from, and which TS run to read the channels' positions from"

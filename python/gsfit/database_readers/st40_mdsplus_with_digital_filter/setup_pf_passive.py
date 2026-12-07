@@ -42,7 +42,7 @@ def setup_pf_passive(
 
     # The ELMAG run to read, from the `workflow.xml` which `pf_passive.xml` links to
     workflow = settings.workflow
-    if workflow is None or "ELMAG" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ELMAG"):
         raise ValueError(
             "`pf_passive.xml` must link to a `workflow.xml` holding the ELMAG `tree`, which says which ELMAG run to read the passive structures from"
         )

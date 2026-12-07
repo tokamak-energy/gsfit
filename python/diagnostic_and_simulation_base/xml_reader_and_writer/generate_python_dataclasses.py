@@ -580,7 +580,10 @@ class ModuleBuilder:
             if is_collapsed_link:
                 if element.max_occurs != 1 or element.min_occurs != 1:
                     raise NotImplementedError(f"{self.xsd_path.name}: the link `{name}` is repeated or optional, so cannot be collapsed")
-                linked_item_class_name: str | None = linked_module_builder.class_names_by_complex_type.get(linked_root_child_elements[0].type)
+                linked_item_type: XsdSimpleType | XsdComplexType = linked_root_child_elements[0].type
+                linked_item_class_name: str | None = None
+                if isinstance(linked_item_type, XsdComplexType):
+                    linked_item_class_name = linked_module_builder.class_names_by_complex_type.get(linked_item_type)
                 if linked_item_class_name is None:
                     raise NotImplementedError(
                         f"{self.xsd_path.name}: the link `{name}` is collapsed, but the element it holds, in {linked_xsd_relative_path}, has no child elements or attributes"

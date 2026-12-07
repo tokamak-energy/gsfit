@@ -43,7 +43,7 @@ def setup_pulse_schedule(
 
     # The ELMAG run to read the gaps from, from the `workflow.xml` which `pulse_schedule.xml` links to
     workflow = settings.workflow
-    if workflow is None or "ELMAG" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("ELMAG"):
         raise ValueError("`pulse_schedule.xml` must link to a `workflow.xml` holding the ELMAG `tree`, which says which ELMAG run to read the gaps from")
     # A nil `pulseNo` reads the pulse being reconstructed
     elmag_settings = workflow.tree["ELMAG"]

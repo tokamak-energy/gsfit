@@ -17,10 +17,6 @@ def get_database_writer(method: str) -> DatabaseWriterProtocol:
     """
 
     match method:
-        case "tokamak_energy_mdsplus":
-            from .tokamak_energy_mdsplus import DatabaseWriterTokamakEnergyMDSplus
-
-            return DatabaseWriterTokamakEnergyMDSplus()
         case "tokamak_energy_mdsplus_new":
             from .tokamak_energy_mdsplus_new import DatabaseWriterTokamakEnergyMDSplusNew
 

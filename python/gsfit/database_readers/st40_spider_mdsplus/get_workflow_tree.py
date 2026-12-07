@@ -20,13 +20,7 @@ def get_workflow_tree(
     :return: The tree's settings, and the pulse to read it from: its `pulseNo`, or the pulse being reconstructed when its `pulseNo` is nil
     """
 
-    # The trees' names are compared, rather than `tree_name in workflow.tree`, which mypy's `strict_equality` takes as comparing a `str` with a
-    # `WorkflowTree`
-    tree_names: list[str] = []
-    if workflow is not None:
-        for workflow_tree_listed in workflow.tree:
-            tree_names.append(workflow_tree_listed.tree_name)
-    if workflow is None or tree_name not in tree_names:
+    if workflow is None or not workflow.tree.contains_key(tree_name):
         raise ValueError(
             f"`{settings_file_name}` must link to a `workflow.xml` holding the {tree_name} `tree`, which says which {tree_name} run to read "
             f"{data_description} from"

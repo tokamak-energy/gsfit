@@ -457,7 +457,7 @@ def map_results_to_database(
         rogowski_coil_include[rogowski_coil_settings.name] = np.int32(rogowski_coil_settings.include)
     rogowski_coil_names: npt.NDArray[np.str_] = equilibrium.get(ep.time_slice[0].constraints.rogowski_coil[:].name)
     for rogowski_coil_name in rogowski_coil_names:
-        sensor_name: str = str(rogowski_coil_name)
+        sensor_name = str(rogowski_coil_name)
         # results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["EXACT"]
         results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["INCLUDE"] = rogowski_coil_include[sensor_name]
         results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["MEASURED"] = equilibrium.get(ep.time_slice[:].constraints.rogowski_coil[sensor_name].measured)

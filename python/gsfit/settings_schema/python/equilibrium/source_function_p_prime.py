@@ -92,7 +92,7 @@ class TensionedCubicBSpline:
 @dataclass(kw_only=True)
 class RegularisationBuilder:
     """
-    How to build the regularisations of a tensioned cubic B-spline, by `make_tensioned_cubic_b_spline_regularisations` in python/gsfit/tensioned_cubic_splines_regularisations.py. The rows are the left boundary's (unless free), then one per knot, then the right boundary's (unless free).
+    How to build the regularisations of a tensioned cubic B-spline, by `TensionedCubicBSpline::make_regularisations` in rust/gsfit_rs/src/source_functions/tensioned_cubic_b_spline.rs. The rows are the left boundary's (unless free), then one per knot, then the right boundary's (unless free).
 
     :param regularisation_scale: Multiplies the rows which regularise the bulk of the profile. [dimensionless]
     :param regularisation_mode: How the bulk of the profile is regularised.

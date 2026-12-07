@@ -194,8 +194,9 @@ def _decoded_xml_to_dataclass(
                 item_values.append(_decoded_matrix_to_ndarray(element_data=item, element_names=field_names, xml_file_path=xml_file_path))
                 continue
 
-            # An element holding child elements or attributes, or a link to an XML file holding them
-            if dataclasses.is_dataclass(item_type):
+            # An element holding child elements or attributes, or a link to an XML file holding them.
+            # `isinstance(item_type, type)`, as `is_dataclass` is also true of a dataclass's instances, and `item_type` is the class
+            if isinstance(item_type, type) and dataclasses.is_dataclass(item_type):
                 linked_xsd_relative_path: object = getattr(item_type, "XSD_PATH", None)
                 if isinstance(item, dict) and "@href" in item and isinstance(linked_xsd_relative_path, str):
                     # A link, e.g. `<grid href="grid.xml"/>`, which is relative to the XML file holding it, so it can point into another directory, e.g. "../default/grid.xml".

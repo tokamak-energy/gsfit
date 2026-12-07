@@ -141,7 +141,7 @@ jobs:
         run: |
           mkdir -p ~/github
           git clone --depth 1 --single-branch https://github.com/FusionComputingLab/freegsnke.git ~/github/freegsnke
-      - name: Generate code coverage (Rust unit tests + Python integration tests)
+      - name: Generate code coverage (Rust unit tests; the Python integration tests are commented out)
         env:
           # Limit parallel Rust compilation jobs to avoid OOM on the GitHub Actions runner
           # (coverage-instrumented builds use significantly more memory)
@@ -170,45 +170,48 @@ jobs:
           cargo llvm-cov report --manifest-path rust/Cargo.toml --html --output-dir pages/rust_coverage_from_rust_tests
           cargo llvm-cov report --manifest-path rust/Cargo.toml --json --output-path coverage_rust.json
 
-          # Back up the Rust .profraw files, then clear them so the Python run starts clean
-          mkdir -p /tmp/rust_profraw
-          find "$PROFRAW_DIR" -name '*.profraw' -exec cp {} /tmp/rust_profraw/ \;
-          find "$PROFRAW_DIR" -name '*.profraw' -delete
+          # TODO: the coverage from the Python tests, Reports 2 and 3 below, and their badges in the next step, are commented out, as they made
+          # this job too slow: they build an instrumented debug build of GSFit and run the MAST-U FreeGSNKE example with it. Uncomment them to
+          # re-enable them
+          # # Back up the Rust .profraw files, then clear them so the Python run starts clean
+          # mkdir -p /tmp/rust_profraw
+          # find "$PROFRAW_DIR" -name '*.profraw' -exec cp {} /tmp/rust_profraw/ \;
+          # find "$PROFRAW_DIR" -name '*.profraw' -delete
 
-          # ===================================================================
-          # Report 2: Python-only coverage (rust_coverage_from_python_tests)
-          # ===================================================================
-          # A good example of how to do Rust coverage from Python tests is:
-          # ** https://github.com/cjermain/rust-python-coverage **
-          # Build an instrumented Python extension (.so) via maturin and install with extras
-          # (`--uv` makes maturin install with uv, because the uv virtual environment has no `pip`)
-          uv pip install maturin
-          maturin develop --uv -E dev,with_freegs_and_freegsnke
+          # # ===================================================================
+          # # Report 2: Python-only coverage (rust_coverage_from_python_tests)
+          # # ===================================================================
+          # # A good example of how to do Rust coverage from Python tests is:
+          # # ** https://github.com/cjermain/rust-python-coverage **
+          # # Build an instrumented Python extension (.so) via maturin and install with extras
+          # # (`--uv` makes maturin install with uv, because the uv virtual environment has no `pip`)
+          # uv pip install maturin
+          # maturin develop --uv -E dev,with_freegs_and_freegsnke
 
-          # Run the MAST-U FreeGSNKE notebook; the instrumented .so writes .profraw data
-          uv pip uninstall pytest-xdist
-          jupyter nbconvert --to script examples/example_02__mastu__freegsnke_data.ipynb
-          python -m pytest --capture=no tests/test_wrapper.py --script examples/example_02__mastu__freegsnke_data.py \
-            --cov=gsfit --cov=diagnostic_and_simulation_base \
-            --cov-report=html:pages/python_coverage_from_python_tests/html \
-            --cov-report=json:python_coverage_from_python_tests.json
-          # `--capture=no` enables printing to stdout, instead of "capturing" output
+          # # Run the MAST-U FreeGSNKE notebook; the instrumented .so writes .profraw data
+          # uv pip uninstall pytest-xdist
+          # jupyter nbconvert --to script examples/example_02__mastu__freegsnke_data.ipynb
+          # python -m pytest --capture=no tests/test_wrapper.py --script examples/example_02__mastu__freegsnke_data.py \
+            # --cov=gsfit --cov=diagnostic_and_simulation_base \
+            # --cov-report=html:pages/python_coverage_from_python_tests/html \
+            # --cov-report=json:python_coverage_from_python_tests.json
+          # # `--capture=no` enables printing to stdout, instead of "capturing" output
 
-          cargo llvm-cov report --manifest-path rust/Cargo.toml --html --output-dir pages/rust_coverage_from_python_tests
-          cargo llvm-cov report --manifest-path rust/Cargo.toml --json --output-path coverage_python.json
+          # cargo llvm-cov report --manifest-path rust/Cargo.toml --html --output-dir pages/rust_coverage_from_python_tests
+          # cargo llvm-cov report --manifest-path rust/Cargo.toml --json --output-path coverage_python.json
 
-          # Back up the Python .profraw files before merging with Rust ones
-          mkdir -p /tmp/python_profraw
-          find "$PROFRAW_DIR" -name '*.profraw' -exec cp {} /tmp/python_profraw/ \;
+          # # Back up the Python .profraw files before merging with Rust ones
+          # mkdir -p /tmp/python_profraw
+          # find "$PROFRAW_DIR" -name '*.profraw' -exec cp {} /tmp/python_profraw/ \;
 
-          # ===================================================================
-          # Report 3: Combined coverage (rust_coverage_from_rust_and_python_tests)
-          # ===================================================================
-          # Restore Rust .profraw files alongside the Python ones
-          cp /tmp/rust_profraw/*.profraw "$PROFRAW_DIR"/
-          cargo llvm-cov report --manifest-path rust/Cargo.toml --html --output-dir pages/rust_coverage_from_rust_and_python_tests
-          # Generate JSON summary from the combined data for the coverage badge
-          cargo llvm-cov report --manifest-path rust/Cargo.toml --json --output-path coverage.json
+          # # ===================================================================
+          # # Report 3: Combined coverage (rust_coverage_from_rust_and_python_tests)
+          # # ===================================================================
+          # # Restore Rust .profraw files alongside the Python ones
+          # cp /tmp/rust_profraw/*.profraw "$PROFRAW_DIR"/
+          # cargo llvm-cov report --manifest-path rust/Cargo.toml --html --output-dir pages/rust_coverage_from_rust_and_python_tests
+          # # Generate JSON summary from the combined data for the coverage badge
+          # cargo llvm-cov report --manifest-path rust/Cargo.toml --json --output-path coverage.json
       - name: Generate coverage badges
         run: |
           # Helper function: extract coverage % from a JSON file and write a shields.io badge JSON
@@ -241,8 +244,8 @@ jobs:
           }
 
           generate_badge "coverage_rust.json"   "pages/rust_coverage_from_rust_tests/coverage-badge.json"        "coverage (rust)"
-          generate_badge "coverage_python.json"  "pages/rust_coverage_from_python_tests/coverage-badge.json"      "coverage (python)"
-          generate_badge "coverage.json"         "pages/rust_coverage_from_rust_and_python_tests/coverage-badge.json"  "coverage (rust + python)"
+          # generate_badge "coverage_python.json"  "pages/rust_coverage_from_python_tests/coverage-badge.json"      "coverage (python)"
+          # generate_badge "coverage.json"         "pages/rust_coverage_from_rust_and_python_tests/coverage-badge.json"  "coverage (rust + python)"
 
           # Python coverage badge (coverage.py JSON has a different schema)
           generate_python_badge() {
@@ -273,12 +276,13 @@ jobs:
           PYBADGE
           }
 
-          generate_python_badge "python_coverage_from_python_tests.json" "pages/python_coverage_from_python_tests/coverage-badge.json" "python coverage"
+          # generate_python_badge "python_coverage_from_python_tests.json" "pages/python_coverage_from_python_tests/coverage-badge.json" "python coverage"
 
       - name: Draw the code flow figure
         run: |
           # `code_flow.svg` is not committed, so it is drawn here and published to GitHub Pages with the coverage reports.
-          # The job's virtual environment already has numpy and matplotlib (GSFit dependencies, installed for the coverage)
+          # It only needs numpy and matplotlib, which are installed here, as the Python coverage, which installs GSFit with them, is commented out
+          uv pip install matplotlib numpy
           python documentation/code_flow/code_flow.py
           mkdir -p pages/code_flow
           cp documentation/code_flow/code_flow.svg pages/code_flow/code_flow.svg

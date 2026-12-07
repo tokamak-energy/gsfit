@@ -472,12 +472,15 @@ class StructBuilder:
             reader_name = reader_function_name(value_type)
             if linked_shared_module not in self.linked_shared_modules:
                 self.linked_shared_modules.append(linked_shared_module)
-        elif isinstance(element_type, XsdComplexType) and matrix_row_element(element_type) is not None:
+        elif isinstance(element_type, XsdComplexType) and (row_element := matrix_row_element(element_type)) is not None:
             # A matrix: a 2D array with a row for each `row`, rather than a struct holding a `Vec` of its rows
             if is_nillable:
                 raise NotImplementedError(f"{xsd_path.name}: `{element_path}` is a nillable matrix, which is not handled")
-            row_element: XsdElement = matrix_row_element(element_type)
-            row_rust_type, _ = simple_type_to_rust(row_element.type, element_xsd_path, f"{element_path}/row")
+            # `matrix_row_element` only returns a `row` of a list type, which is a simple type
+            row_type: XsdSimpleType | XsdComplexType = row_element.type
+            if not isinstance(row_type, XsdSimpleType):
+                raise TypeError(f"{xsd_path.name}: `{element_path}/row` is not of a simple type")
+            row_rust_type, _ = simple_type_to_rust(row_type, element_xsd_path, f"{element_path}/row")
             if row_rust_type != "Array1<f64>":
                 raise NotImplementedError(f"{xsd_path.name}: `{element_path}` is a matrix of `{row_rust_type}` rows, but only rows of numbers are handled")
             value_type = "Array2<f64>"

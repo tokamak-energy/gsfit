@@ -15,17 +15,10 @@
             </xs:documentation>
         </xs:annotation>
         <xs:restriction base="xs:string">
-            <xs:enumeration value="tokamak_energy_mdsplus">
-                <xs:annotation>
-                    <xs:documentation>
-                        Tokamak Energy's MDSplus database.
-                    </xs:documentation>
-                </xs:annotation>
-            </xs:enumeration>
             <xs:enumeration value="tokamak_energy_mdsplus_new">
                 <xs:annotation>
                     <xs:documentation>
-                        Tokamak Energy's MDSplus database, with the newer writer.
+                        Tokamak Energy's MDSplus database.
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>

@@ -53,7 +53,7 @@ def setup_magnetics(
 
     # The MAG run, and the optional DIALOOP run, to read, from the `workflow.xml` which `magnetics.xml` links to
     workflow: Workflow | None = settings.workflow
-    if workflow is None or "MAG" not in workflow.tree:
+    if workflow is None or not workflow.tree.contains_key("MAG"):
         raise ValueError(
             "`magnetics.xml` must link to a `workflow.xml` holding the MAG `tree`, which says which MAG run to read the poloidal field probes, "
             "flux loops and Rogowski coils from"
@@ -65,7 +65,7 @@ def setup_magnetics(
     else:
         mag_pulseNo = mag_settings.pulseNo
     dialoop_settings: WorkflowTree | None = None
-    if "DIALOOP" in workflow.tree:
+    if workflow.tree.contains_key("DIALOOP"):
         dialoop_settings = workflow.tree["DIALOOP"]
 
     # Serialise the settings, which the magnetic sensors record in `magnetics/code/parameters`: `magnetics.xml` holding only the runs which built
