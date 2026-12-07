@@ -1,7 +1,6 @@
 from typing import Any
 
 import pytest
-
 from gsfit import Gsfit
 from gsfit import Gsfit_Ts_1
 from gsfit import Gsfit_Ts_2

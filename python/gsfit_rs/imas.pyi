@@ -18,7 +18,9 @@ So `coil[:].element[:].turns_with_sign` is `(n_coil, n_element)` and
 `time_slice[:].profiles_2d[0].psi` is `(n_time, n_z, n_r)`.
 """
 
-from typing import Generic, TypeVar, overload
+from typing import Generic
+from typing import TypeVar
+from typing import overload
 
 import numpy as np
 import numpy.typing as npt

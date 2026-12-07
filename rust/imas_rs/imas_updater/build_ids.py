@@ -2105,7 +2105,10 @@ def generate_python_stub_preamble() -> str:
     lines.append("`time_slice[:].profiles_2d[0].psi` is `(n_time, n_z, n_r)`.")
     lines.append('"""')
     lines.append("")
-    lines.append("from typing import Generic, TypeVar, overload")
+    # One name per import, as the repository's `ruff` isort settings, `force-single-line = true`, sort them
+    lines.append("from typing import Generic")
+    lines.append("from typing import TypeVar")
+    lines.append("from typing import overload")
     lines.append("")
     lines.append("import numpy as np")
     lines.append("import numpy.typing as npt")
