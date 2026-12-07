@@ -1553,6 +1553,10 @@ def python_docstring(documentation: str, units: str, indent: str) -> list[str]:
 
     Every line after the first is indented as the quotes are, so that the units line up with the
     documentation above them however many lines it has.
+
+    It is laid out as `ruff format` lays it out, so that the stub is left unchanged by it: a docstring of one
+    line has its closing quotes on the same line, with a space before them when it ends with a quote, and
+    one of several lines has them on a line of their own.
     """
     body = documentation.replace('"""', "'''").replace("\\", "\\\\").strip()
     if units:
@@ -1561,6 +1565,9 @@ def python_docstring(documentation: str, units: str, indent: str) -> list[str]:
         return []
     lines: list[str] = body.split("\n")
     n_lines: int = len(lines)
+    if n_lines == 1:
+        closing_quotes: str = ' """' if body.endswith('"') else '"""'
+        return [f'{indent}"""{body}{closing_quotes}']
     for i_line in range(1, n_lines):
         if lines[i_line] != "":
             lines[i_line] = f"{indent}{lines[i_line]}"
