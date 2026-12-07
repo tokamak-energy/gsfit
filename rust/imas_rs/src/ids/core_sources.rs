@@ -107,7 +107,7 @@ pub struct CoreSourcesSourceProfiles1dNeutralState {
     /// Configuration of atomic orbitals of this state, e.g. 1s2-2s1
     pub electron_configuration: STR_0D,
     /// Source term for the state density transport equation
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Source terms for the state energy transport equation
     /// Units: W.m^-3
@@ -138,7 +138,7 @@ pub struct CoreSourcesSourceProfiles1dNeutral {
     /// Index of the corresponding ion species in the ../../ion array
     pub ion_index: INT_0D,
     /// Source term for neutral density equation
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Source term for the neutral energy transport equation.
     /// Units: W.m^-3
@@ -203,7 +203,7 @@ pub struct CoreSourcesSourceProfiles1dIonsChargeStates {
     /// Configuration of atomic orbitals of this state, e.g. 1s2-2s1
     pub electron_configuration: STR_0D,
     /// Source term for the charge state density transport equation
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// State source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
     /// Units: s^-1
@@ -252,7 +252,7 @@ pub struct CoreSourcesSourceProfiles1dIons {
     /// Index of the corresponding neutral species in the ../../neutral array
     pub neutral_index: INT_0D,
     /// Source term for ion density equation
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Ion source inside the flux surface. Cumulative volume integral of the source term for the electron density equation.
     /// Units: s^-1

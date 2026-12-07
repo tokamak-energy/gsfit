@@ -301,7 +301,7 @@ impl Default for DistributionsDGlobalQuantities {
 #[derive(Debug, Clone, Default)]
 pub struct DistributionsDProfiles1dThermalized {
     /// Source rate of thermal particle density due to the thermalization of fast particles
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Source rate of energy density within the thermal particle population due to the thermalization of fast particles
     /// Units: W.m^-3
@@ -317,7 +317,7 @@ pub struct DistributionsDProfiles1dSource {
     /// Identifier of the wave or particle source process, defined respectively in distribution/wave or distribution/process
     pub identifier: DistributionsDSourceIdentifier,
     /// Source rate of thermal particle density
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Source rate of energy density
     /// Units: W.m^-3
@@ -333,7 +333,7 @@ pub struct DistributionsDProfiles1dPartialSource {
     /// Identifier of the wave or particle source process, defined respectively in distribution/wave or distribution/process
     pub identifier: DistributionsDSourceIdentifier,
     /// Source rate of thermal particle density
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Source rate of energy density
     /// Units: W.m^-3

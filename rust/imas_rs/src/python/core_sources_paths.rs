@@ -2032,7 +2032,7 @@ static NODES_SOURCE_PROFILES_1D_ION_STATE: &[Node] = &[
     Node {
         name: "particles",
         documentation: "Source term for the charge state density transport equation",
-        units: "s^-1.m^-3",
+        units: "m^-3.s^-1",
         kind: NodeKind::Leaf(Leaf {
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
@@ -2197,7 +2197,7 @@ static NODES_SOURCE_PROFILES_1D_ION: &[Node] = &[
     Node {
         name: "particles",
         documentation: "Source term for ion density equation",
-        units: "s^-1.m^-3",
+        units: "m^-3.s^-1",
         kind: NodeKind::Leaf(Leaf {
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
@@ -2561,7 +2561,7 @@ static NODES_SOURCE_PROFILES_1D_NEUTRAL_STATE: &[Node] = &[
     Node {
         name: "particles",
         documentation: "Source term for the state density transport equation",
-        units: "s^-1.m^-3",
+        units: "m^-3.s^-1",
         kind: NodeKind::Leaf(Leaf {
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
@@ -2653,7 +2653,7 @@ static NODES_SOURCE_PROFILES_1D_NEUTRAL: &[Node] = &[
     Node {
         name: "particles",
         documentation: "Source term for neutral density equation",
-        units: "s^-1.m^-3",
+        units: "m^-3.s^-1",
         kind: NodeKind::Leaf(Leaf {
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {

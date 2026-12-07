@@ -68,7 +68,7 @@ pub struct DistributionSourcesSourceProfiles1d {
     /// Units: N.m^-2
     pub momentum_phi: FLT_1D,
     /// Source term for the density transport equation
-    /// Units: s^-1.m^-3
+    /// Units: m^-3.s^-1
     pub particles: FLT_1D,
     /// Time
     /// Units: s
