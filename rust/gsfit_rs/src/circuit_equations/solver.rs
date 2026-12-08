@@ -636,7 +636,10 @@ pub fn solve_circuit_equations(
     let model: CircuitEquationModel = CircuitEquationModel::new(&pf_active, &pf_passive, &equilibrium.settings_equilibrium.numerics);
 
     // Solver tolerances [dimensionless]
-    let rtol: f64 = 0.005; // Relative tolerance = 0.5% [dimensionless]
+    // Relative tolerance = 0.1% [dimensionless]. diffsol 0.20's BDF is looser at the same tolerance than diffsol 0.17's, which used 0.5%:
+    // for ST40 pulse 12612 (example 08), 0.1% gives the poloidal field probes about as close to their measurement as 0.17 did at 0.5%,
+    // in about 50% more time steps
+    let rtol: f64 = 0.001;
 
     // Absolute tolerance per state [multiple_units]
     // Different states have very different magnitudes:
