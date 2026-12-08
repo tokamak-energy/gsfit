@@ -15,7 +15,7 @@ npy_reader_and_writer = { path = "../npy_reader_and_writer" }
 
 # External dependencies
 diffsol = "0.20.3"
-geo = "0.34.0"  # For centre of mass; polygon area
+geo = "0.33.1"  # For centre of mass; polygon area. Held at 0.33: with 0.34.0, `Polygon::contains(&Polygon)` in `grad_shafranov/initial_current_seed.rs` panics with "found partial label" (ST40 pulse 13343, `st40_setup_for_rtgsfit` settings)
 pyo3 = { version = "0.30.1", features = ["extension-module", "multiple-pymethods"] }  # "extension-module" = this will be a Python package; "multiple-pymethods" = allow more than one `#[pymethods]` impl block per `#[pyclass]` struct, needed because each file of `magnetic_sensors/` adds its own block to `Magnetics`, and `plasma_current_components_python_interface.rs` has two
 physical_constants = "0.5.0"  # For MU_0
 rayon = "1.12.0"
