@@ -1,39 +1,35 @@
-from typing import Any
+"""
+`Gsfit_Ts_1` and `Gsfit_Ts_2` are pressure-constrained GSFit: they read the `default` settings, then change them to fit the pressure (Thomson scattering) sensors,
+with the EFIT polynomial for p', and write to the `GSFIT_TS` tree.
+`Gsfit_Ts_1` fixes the edge pressure to zero, and `Gsfit_Ts_2` makes it a free parameter of the fit.
+"""
 
 import pytest
-from gsfit import Gsfit
+from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
+from gsfit import Gsfit_Ts
 from gsfit import Gsfit_Ts_1
 from gsfit import Gsfit_Ts_2
+from gsfit.settings_schema import XSD_DIRECTORY_PATH
 
 
-def make_controller_settings() -> dict[str, Any]:
-    return {
-        "GSFIT_code_settings.json": {"timeslices": {"method": "all"}},
-        "sensor_weights_pressure.json": {"include": False},
-        "source_function_p_prime.json": {
-            "method": "tensioned_cubic_b_spline",
-            "pressure_edge": {"free": False, "regularisation_weight": 1.0e-4},
-        },
-    }
+@pytest.mark.parametrize(("gsfit_ts_class", "pressure_edge_free"), [(Gsfit_Ts_1, False), (Gsfit_Ts_2, True)], ids=["Gsfit_Ts_1", "Gsfit_Ts_2"])
+def test_gsfit_ts_classes_configure_efit_and_edge_pressure(gsfit_ts_class: type[Gsfit_Ts], pressure_edge_free: bool) -> None:
+    # Constructing the controller only reads the settings: nothing is read from, or written to, a database
+    gsfit_controller: Gsfit_Ts = gsfit_ts_class(
+        pulseNo=12345,
+        run_name="RUN01",
+        write_to_mds=False,
+    )
 
+    # `analysis_name` is used to decide which MDSplus tree to write results to
+    assert gsfit_controller.analysis_name == "GSFIT_TS"
 
-def test_gsfit_ts_classes_configure_efit_and_edge_pressure(monkeypatch: pytest.MonkeyPatch) -> None:
-    init_kwargs: list[dict[str, object]] = []
+    # Check the settings are for pressure-constrained
+    equilibrium_settings = gsfit_controller.settings_xml.ids.equilibrium
+    assert equilibrium_settings.timeslices.method == "good_pressure_sensors"
+    assert equilibrium_settings.constraints.pressure.include is True
+    assert equilibrium_settings.source_function_p_prime.method == "efit_polynomial"
+    assert equilibrium_settings.source_function_p_prime.pressure_edge.free is pressure_edge_free
 
-    def initialize(self: Gsfit, **kwargs: object) -> None:
-        init_kwargs.append(kwargs)
-        self.settings = make_controller_settings()
-
-    monkeypatch.setattr(Gsfit, "__init__", initialize)
-
-    fixed_edge = Gsfit_Ts_1(pulseNo=12345, run_name="RUN01")
-    free_edge = Gsfit_Ts_2(pulseNo=12345, run_name="RUN02")
-
-    assert [kwargs["analysis_name"] for kwargs in init_kwargs] == ["GSFIT_TS", "GSFIT_TS"]
-    for controller in (fixed_edge, free_edge):
-        assert controller.settings["GSFIT_code_settings.json"]["timeslices"]["method"] == "good_pressure_sensors"
-        assert controller.settings["sensor_weights_pressure.json"]["include"] is True
-        assert controller.settings["source_function_p_prime.json"]["method"] == "efit_polynomial"
-
-    assert fixed_edge.settings["source_function_p_prime.json"]["pressure_edge"]["free"] is False
-    assert free_edge.settings["source_function_p_prime.json"]["pressure_edge"]["free"] is True
+    # The changed settings must still be valid against the XML schema
+    serialise_python_dataclass_to_imas_parameters_input(settings=equilibrium_settings, xsd_directory_path=XSD_DIRECTORY_PATH)

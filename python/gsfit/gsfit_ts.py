@@ -35,14 +35,14 @@ class Gsfit_Ts(Gsfit):
             link_run_to_best=link_run_to_best,
         )
 
+        equilibrium_settings = self.settings_xml.ids.equilibrium
         # 1. Only reconstruct the time-slices where the pressure (TS) sensors are "good".
-        self.settings["GSFIT_code_settings.json"]["timeslices"]["method"] = "good_pressure_sensors"
+        equilibrium_settings.timeslices.method = "good_pressure_sensors"
         # 2. Turn on the pressure (Thomson scattering) sensors.
-        self.settings["sensor_weights_pressure.json"]["include"] = True
+        equilibrium_settings.constraints.pressure.include = True
         # 3. Use the EFIT polynomial for p' and select the edge-pressure constraint.
-        p_prime_settings = self.settings["source_function_p_prime.json"]
-        p_prime_settings["method"] = "efit_polynomial"
-        p_prime_settings["pressure_edge"]["free"] = self.PRESSURE_EDGE_FREE
+        equilibrium_settings.source_function_p_prime.method = "efit_polynomial"
+        equilibrium_settings.source_function_p_prime.pressure_edge.free = self.PRESSURE_EDGE_FREE
 
 
 class Gsfit_Ts_1(Gsfit_Ts):
