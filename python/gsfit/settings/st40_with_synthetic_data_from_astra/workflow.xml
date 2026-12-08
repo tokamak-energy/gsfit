@@ -9,6 +9,12 @@
 -->
 <workflow xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../settings_schema/xsd/workflow.xsd">
     <tree>
+        <tree_name>ASTRA</tree_name>
+        <pulseNo xsi:nil="true"/>
+        <run_name>RUN202</run_name>
+        <usage/>
+    </tree>
+    <tree>
         <tree_name>ELMAG</tree_name>
         <pulseNo xsi:nil="true"/>
         <run_name>RUN16</run_name>
