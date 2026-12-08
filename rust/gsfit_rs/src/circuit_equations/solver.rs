@@ -676,10 +676,16 @@ pub fn solve_circuit_equations(
     type LS = diffsol::NalgebraLU<f64>;
     let mut solver = problem.bdf::<LS>().expect("Failed to create BDF solver");
 
+    // Since diffsol 0.20, a solve stops with `TooManyTimesteps` after 5000 time steps by default. PF coil currents prescribed from experimental
+    // data need more, as the solver follows their noise, so the limit is raised. It is kept finite, so that a solve which cannot converge
+    // still stops
+    let n_time_step_max: usize = 1_000_000;
+    solver.config_mut().maximum_number_timesteps = n_time_step_max;
+
     // Solve the ODE system
     let (calculated_states, calculated_times_vec, _ode_stop_reason): (NalgebraMat<f64>, Vec<f64>, OdeSolverStopReason<f64>) =
         solver.solve(time_end).expect("Failed to solve ODE system");
-    println!("Integration completed");
+    println!("Integration completed, in {} time steps", solver.get_statistics().number_of_steps);
 
     // Extract results
     let calculated_times: Array1<f64> = Array1::from_vec(calculated_times_vec.clone());
