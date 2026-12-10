@@ -63,7 +63,7 @@ pub struct SettingsEquilibrium {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettingsEquilibriumTimeslices {
     /// How the time-slices to reconstruct are chosen.
-    /// One of: `arange`, `linspace`, `user_defined`, `good_pressure_sensors`.
+    /// One of: `arange`, `linspace`, `user_defined`.
     pub method: String,
     /// Equally spaced values within a given interval (numpy.arange).
     pub arange: SettingsEquilibriumTimeslicesArange,

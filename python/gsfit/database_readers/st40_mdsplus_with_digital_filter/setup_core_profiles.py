@@ -52,11 +52,11 @@ def get_good_pressure_sensor_times(
     """
     Return the times [second] at which the Thomson scattering, which the pressure constraints are made from, is considered "good".
 
-    This is for `Gsfit.setup_timeslices` when `timeslices.method == "good_pressure_sensors"`, so that
+    This is for `Gsfit_Ts.run`, which reconstructs only these times, as `user_defined` time-slices, so that
     GSFit only reconstructs the time-slices where good pressure data exists.
 
     :param ppts_pulseNo: Pulse number to read the PPTS tree from
-    :param ppts_run_name: The PPTS run to read, e.g. "BEST", from the active database reader's settings
+    :param ppts_run_name: The PPTS run to read, e.g. "BEST", from the `workflow.xml` which `core_profiles.xml` links to
 
     :return: The "good" times [second].
 
@@ -90,8 +90,8 @@ def setup_core_profiles(
        so it is NaN, which the equilibrium does not fit.
 
     Both are on the **experimental** timebase. `Equilibrium.copy_from_core_profiles_ids` makes the pressure constraints from
-    `pressure_thermal`, interpolated onto the reconstruction times itself, so do not interpolate here. To reconstruct only the good
-    time-slices, set `method` to "good_pressure_sensors" in `timeslices.xml`.
+    `pressure_thermal`, interpolated onto the reconstruction times itself, so do not interpolate here. `Gsfit_Ts` reconstructs only the
+    good time-slices, which it reads with `get_good_pressure_sensor_times`.
 
     See `python/gsfit/database_readers/interface.py` for more details on how a new database_reader should be implemented.
     """

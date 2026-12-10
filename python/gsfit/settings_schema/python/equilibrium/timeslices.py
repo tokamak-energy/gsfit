@@ -13,12 +13,11 @@ from __future__ import annotations
 import typing
 from dataclasses import dataclass
 
-# The ways of choosing the times to reconstruct, from `Gsfit.setup_timeslices` in python/gsfit/gsfit.py.
+# The ways of choosing the times to reconstruct, which `Equilibrium::new` in rust/gsfit_rs/src/equilibrium.rs makes.
 TimeslicesMethod: typing.TypeAlias = typing.Literal[
     "arange",
     "linspace",
     "user_defined",
-    "good_pressure_sensors",
 ]
 
 

@@ -26,7 +26,9 @@ def test_gsfit_ts_classes_configure_efit_and_edge_pressure(gsfit_ts_class: type[
 
     # Check the settings are for pressure-constrained
     equilibrium_settings = gsfit_controller.settings_xml.ids.equilibrium
-    assert equilibrium_settings.timeslices.method == "good_pressure_sensors"
+    # The times are the good time-slices of the PPTS tree, which `run` reads; until then there are none
+    assert equilibrium_settings.timeslices.method == "user_defined"
+    assert equilibrium_settings.timeslices.user_defined == []
     assert equilibrium_settings.constraints.pressure.include is True
     assert equilibrium_settings.source_function_p_prime.method == "efit_polynomial"
     assert equilibrium_settings.source_function_p_prime.pressure_edge.free is pressure_edge_free

@@ -11,7 +11,7 @@
     <xs:simpleType name="TimeslicesMethod">
         <xs:annotation>
             <xs:documentation>
-                The ways of choosing the times to reconstruct, from `Gsfit.setup_timeslices` in python/gsfit/gsfit.py.
+                The ways of choosing the times to reconstruct, which `Equilibrium::new` in rust/gsfit_rs/src/equilibrium.rs makes.
             </xs:documentation>
         </xs:annotation>
         <xs:restriction base="xs:string">
@@ -33,13 +33,6 @@
                 <xs:annotation>
                     <xs:documentation>
                         A list of times.
-                    </xs:documentation>
-                </xs:annotation>
-            </xs:enumeration>
-            <xs:enumeration value="good_pressure_sensors">
-                <xs:annotation>
-                    <xs:documentation>
-                        The times at which the pressure sensors are good (BAD_MA is false in the PPTS tree), for ST40's experimental MDSplus database. It has no settings: the PPTS run is in the workflow.xml which core_profiles.xml links to.
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>

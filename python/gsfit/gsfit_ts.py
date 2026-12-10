@@ -1,3 +1,9 @@
+import typing
+
+import numpy as np
+import numpy.typing as npt
+
+from .database_readers.st40_mdsplus_with_digital_filter.setup_core_profiles import get_good_pressure_sensor_times
 from .gsfit import Gsfit
 
 
@@ -8,6 +14,10 @@ class Gsfit_Ts(Gsfit):
       1. only reconstruct time-slices where the pressure (TS) sensors are "good",
       2. turn the pressure (Thomson scattering) sensors on, and
       3. use the EFIT polynomial for p', with either fixed or free edge pressure.
+
+    The "good" time-slices are those where the `BAD_MA` flag in ST40's PPTS tree is false. `run` reads them, and reconstructs them as
+    `user_defined` times, so the settings record the exact times reconstructed. They are read by `run`, rather than when constructing, so
+    that constructing reads no database, and the PPTS run read is the one in the settings when `run` is called.
 
     It also forces ``analysis_name="GSFIT_TS"`` so the results are written to the
     ``GSFIT_TS`` MDSplus tree rather than the default ``GSFIT`` tree (the tree name is
@@ -37,12 +47,60 @@ class Gsfit_Ts(Gsfit):
 
         equilibrium_settings = self.settings_xml.ids.equilibrium
         # 1. Only reconstruct the time-slices where the pressure (TS) sensors are "good".
-        equilibrium_settings.timeslices.method = "good_pressure_sensors"
+        #    `run` reads them from the PPTS tree; until then there are none
+        equilibrium_settings.timeslices.method = "user_defined"
+        equilibrium_settings.timeslices.user_defined = []  # [second]
         # 2. Turn on the pressure (Thomson scattering) sensors.
         equilibrium_settings.constraints.pressure.include = True
         # 3. Use the EFIT polynomial for p' and select the edge-pressure constraint.
         equilibrium_settings.source_function_p_prime.method = "efit_polynomial"
         equilibrium_settings.source_function_p_prime.pressure_edge.free = self.PRESSURE_EDGE_FREE
+
+    def run(self, **kwargs: typing.Any) -> None:
+        """
+        Read the times at which the pressure (Thomson scattering) sensors are "good", then run all components of GSFit at those times.
+
+        :param kwargs: Passed on to `Gsfit.run`
+        """
+
+        self.set_times_to_good_pressure_sensor_times()
+        super().run(**kwargs)
+
+    def set_times_to_good_pressure_sensor_times(self) -> None:
+        """
+        Set the times to reconstruct, `timeslices.user_defined`, to the times at which the pressure (Thomson scattering) sensors are "good",
+        where the `BAD_MA` flag in the PPTS tree is false.
+
+        The PPTS run, and its pulse, are those in the `workflow.xml` which `core_profiles.xml` links to: the same PPTS run which the
+        pressure constraints are made from.
+
+        **This method is specific to ST40's experimental MDSplus database.**
+        """
+
+        core_profiles_settings = self.settings_xml.ids.core_profiles
+        if core_profiles_settings is None or core_profiles_settings.workflow is None or not core_profiles_settings.workflow.tree.contains_key("PPTS"):
+            raise ValueError(
+                "`Gsfit_Ts` reconstructs the time-slices where the pressure sensors are good, which are read from the PPTS tree, so "
+                "`GSFIT_code_settings.xml` must link a `core_profiles.xml`, which links a `workflow.xml` holding the PPTS `tree`"
+            )
+        ppts_settings = core_profiles_settings.workflow.tree["PPTS"]
+
+        # A nil `pulseNo` reads the pulse being reconstructed
+        if ppts_settings.pulseNo is None:
+            ppts_pulseNo: int = self.pulseNo
+        else:
+            ppts_pulseNo = ppts_settings.pulseNo
+
+        good_times: npt.NDArray[np.float64] = get_good_pressure_sensor_times(ppts_pulseNo=ppts_pulseNo, ppts_run_name=ppts_settings.run_name)  # [second]
+        n_good_time: int = len(good_times)
+        if n_good_time == 0:
+            raise ValueError(
+                f"The PPTS run {ppts_settings.run_name} of pulse {ppts_pulseNo} has no good time-slices, as `GLOBAL:BAD_MA` is true at every time, "
+                "so there is nothing to reconstruct"
+            )
+
+        self.settings_xml.ids.equilibrium.timeslices.user_defined = good_times.tolist()  # [second]
+        self.logger.info(msg=f"Reconstructing the {n_good_time} good time-slices of PPTS run {ppts_settings.run_name}, of pulse {ppts_pulseNo}")
 
 
 class Gsfit_Ts_1(Gsfit_Ts):

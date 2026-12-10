@@ -20,19 +20,25 @@ for pulseNo in [11842]:
         settings_path="st40_P2p3_calibrations",
         pulseNo_write=pulseNo_write,
     )
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["method"] = "user_defined"
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["user_defined"] = [143.0e-3]
+    timeslices_settings = gsfit_controller.settings_xml.ids.equilibrium.timeslices
+    # timeslices_settings.method = "user_defined"
+    # timeslices_settings.user_defined = [143.0e-3]  # [second]
 
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["arange"]["time_start"] = 20.0e-03
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["arange"]["time_end"] = 230.0e-03
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["arange"]["dt"] = 0.05e-03
+    # timeslices_settings.arange.time_start = 20.0e-03  # [second]
+    # timeslices_settings.arange.time_end = 230.0e-03  # [second]
+    # timeslices_settings.arange.dt = 0.05e-03  # [second]
 
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["arange"]["time_start"] = 94.0e-03
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["arange"]["time_end"] = 112.0e-03
-    # gsfit_controller.settings["GSFIT_code_settings.json"]["timeslices"]["arange"]["dt"] = 0.01e-03
+    # timeslices_settings.arange.time_start = 94.0e-03  # [second]
+    # timeslices_settings.arange.time_end = 112.0e-03  # [second]
+    # timeslices_settings.arange.dt = 0.01e-03  # [second]
 
-    gsfit_controller.settings["GSFIT_code_settings.json"]["database_reader"]["method"] = "st40_mdsplus"
-    gsfit_controller.settings["GSFIT_code_settings.json"]["database_reader"]["st40_mdsplus"]["workflow"]["psu2coil"]["run_name"] = "RUN02"
+    # Read the magnetic signals from before the digital filter, which MAG#BEST holds
+    gsfit_controller.settings_xml.database_reader.method = "st40_mdsplus"
+    # Every IDS's settings link to the same `workflow.xml`, so changing a tree's run here changes it for all of them
+    workflow = gsfit_controller.settings_xml.ids.magnetics.workflow
+    assert workflow is not None
+    workflow.tree["MAG"].run_name = "BEST"
+    workflow.tree["PSU2COIL"].run_name = "RUN02"
 
     # Run
     gsfit_controller.run()

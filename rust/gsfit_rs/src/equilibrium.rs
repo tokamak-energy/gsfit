@@ -157,7 +157,6 @@ impl Equilibrium {
                 settings_timeslices.linspace.n_time,
             ),
             "user_defined" => settings_timeslices.user_defined.clone(),
-            // "good_pressure_sensors" is in the XML schema, but is not implemented yet
             method => {
                 return Err(PyValueError::new_err(format!(
                     "`equilibrium_settings/timeslices/method` = \"{method}\" is not recognized"
