@@ -24,7 +24,7 @@ import numpy.typing as npt
 import pytest
 from gsfit import Gsfit
 from gsfit.settings_schema.python.workflow import Workflow
-from gsfit_rs.imas import equilibrium_paths as ep
+from gsfit_rs.imas import equilibrium_paths
 
 
 def test_02_delta_z_shift_greater_than_d_z() -> None:
@@ -67,12 +67,12 @@ def test_02_delta_z_shift_greater_than_d_z() -> None:
     # To fix this we need to add more instrumentation into the Rust code "observability".
     gsfit_controller.run()
 
-    grid_z: npt.NDArray[np.float64] = gsfit_controller.equilibrium.get(ep.time_slice[0].profiles_2d[0].grid.dim2)  # [metre]
+    grid_z: npt.NDArray[np.float64] = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim2)  # [metre]
     d_z: float = float(grid_z[1] - grid_z[0])  # [metre]
     print(f"test_02_delta_z_shift_greater_than_d_z:  d_z = {d_z} m")
-    grad_shafranov_deviation_value: float = gsfit_controller.equilibrium.get(ep.time_slice[0].convergence.grad_shafranov_deviation_value)
-    mag_r: float = gsfit_controller.equilibrium.get(ep.time_slice[0].global_quantities.magnetic_axis.r)  # [metre]
-    mag_z: float = gsfit_controller.equilibrium.get(ep.time_slice[0].global_quantities.magnetic_axis.z)  # [metre]
+    grad_shafranov_deviation_value: float = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].convergence.grad_shafranov_deviation_value)
+    mag_r: float = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].global_quantities.magnetic_axis.r)  # [metre]
+    mag_z: float = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].global_quantities.magnetic_axis.z)  # [metre]
 
     assert np.isfinite(grad_shafranov_deviation_value), "GS reconstruction failed, should have converged"
     assert np.isfinite(mag_r) and np.isfinite(mag_z), "magnetic axis position is not finite"

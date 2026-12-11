@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING
 import mdsthin
 import numpy as np
 import numpy.typing as npt
-from gsfit_rs.imas import equilibrium_paths as ep
-from gsfit_rs.imas import pf_passive_paths as pp
+from gsfit_rs.imas import equilibrium_paths
+from gsfit_rs.imas import pf_passive_paths
 from scipy.constants import mu_0
 
 from ...settings_schema.python.equilibrium.constraints_diamagnetic_flux import DiamagneticFlux
@@ -24,158 +24,158 @@ if TYPE_CHECKING:
 # `time_slice[:]` gathers over every time-slice, giving the `[n_time, ...]` arrays MDSplus expects.
 _TIME_SERIES_PATH_PAIRS: list[tuple[tuple[str, ...], typing.Any]] = [
     # Time
-    (("TIME",), ep.time_slice[:].time),
+    (("TIME",), equilibrium_paths.time_slice[:].time),
     # Plasma boundary
-    (("BOUNDARY", "GEO_AXIS", "R"), ep.time_slice[:].boundary.geometric_axis.r),
-    (("BOUNDARY", "GEO_AXIS", "Z"), ep.time_slice[:].boundary.geometric_axis.z),
-    (("BOUNDARY", "MINOR_RADIUS"), ep.time_slice[:].boundary.minor_radius),
-    (("BOUNDARY", "ELONGATION"), ep.time_slice[:].boundary.elongation),
-    (("BOUNDARY", "TRIANG"), ep.time_slice[:].boundary.triangularity),
-    (("BOUNDARY", "TRIANG_L"), ep.time_slice[:].boundary.triangularity_lower),
-    (("BOUNDARY", "TRIANG_U"), ep.time_slice[:].boundary.triangularity_upper),
-    (("BOUNDARY", "SQUARE_L_I"), ep.time_slice[:].boundary.squareness_lower_inner),
-    (("BOUNDARY", "SQUARE_L_O"), ep.time_slice[:].boundary.squareness_lower_outer),
-    (("BOUNDARY", "SQUARE_U_I"), ep.time_slice[:].boundary.squareness_upper_inner),
-    (("BOUNDARY", "SQUARE_U_O"), ep.time_slice[:].boundary.squareness_upper_outer),
-    (("BOUNDARY", "PSI"), ep.time_slice[:].boundary.psi),
-    (("BOUNDARY", "PHI"), ep.time_slice[:].boundary.phi),
-    (("BOUNDARY", "PHI_POL_CUR"), ep.time_slice[:].boundary.phi_poloidal_current),
-    (("BOUNDARY", "RHO_TOR"), ep.time_slice[:].boundary.rho_tor),
-    (("BOUNDARY", "OUTLINE", "R"), ep.time_slice[:].boundary.outline.r),
-    (("BOUNDARY", "OUTLINE", "Z"), ep.time_slice[:].boundary.outline.z),
-    (("BOUNDARY", "BOUNDING", "R"), ep.time_slice[:].boundary.bounding.r),
-    (("BOUNDARY", "BOUNDING", "Z"), ep.time_slice[:].boundary.bounding.z),
+    (("BOUNDARY", "GEO_AXIS", "R"), equilibrium_paths.time_slice[:].boundary.geometric_axis.r),
+    (("BOUNDARY", "GEO_AXIS", "Z"), equilibrium_paths.time_slice[:].boundary.geometric_axis.z),
+    (("BOUNDARY", "MINOR_RADIUS"), equilibrium_paths.time_slice[:].boundary.minor_radius),
+    (("BOUNDARY", "ELONGATION"), equilibrium_paths.time_slice[:].boundary.elongation),
+    (("BOUNDARY", "TRIANG"), equilibrium_paths.time_slice[:].boundary.triangularity),
+    (("BOUNDARY", "TRIANG_L"), equilibrium_paths.time_slice[:].boundary.triangularity_lower),
+    (("BOUNDARY", "TRIANG_U"), equilibrium_paths.time_slice[:].boundary.triangularity_upper),
+    (("BOUNDARY", "SQUARE_L_I"), equilibrium_paths.time_slice[:].boundary.squareness_lower_inner),
+    (("BOUNDARY", "SQUARE_L_O"), equilibrium_paths.time_slice[:].boundary.squareness_lower_outer),
+    (("BOUNDARY", "SQUARE_U_I"), equilibrium_paths.time_slice[:].boundary.squareness_upper_inner),
+    (("BOUNDARY", "SQUARE_U_O"), equilibrium_paths.time_slice[:].boundary.squareness_upper_outer),
+    (("BOUNDARY", "PSI"), equilibrium_paths.time_slice[:].boundary.psi),
+    (("BOUNDARY", "PHI"), equilibrium_paths.time_slice[:].boundary.phi),
+    (("BOUNDARY", "PHI_POL_CUR"), equilibrium_paths.time_slice[:].boundary.phi_poloidal_current),
+    (("BOUNDARY", "RHO_TOR"), equilibrium_paths.time_slice[:].boundary.rho_tor),
+    (("BOUNDARY", "OUTLINE", "R"), equilibrium_paths.time_slice[:].boundary.outline.r),
+    (("BOUNDARY", "OUTLINE", "Z"), equilibrium_paths.time_slice[:].boundary.outline.z),
+    (("BOUNDARY", "BOUNDING", "R"), equilibrium_paths.time_slice[:].boundary.bounding.r),
+    (("BOUNDARY", "BOUNDING", "Z"), equilibrium_paths.time_slice[:].boundary.bounding.z),
     # Convergence
-    (("CONVERGENCE", "GS_ERROR"), ep.time_slice[:].convergence.grad_shafranov_deviation_value),
-    (("CONVERGENCE", "ITERATIONS_N"), ep.time_slice[:].convergence.iterations_n),
+    (("CONVERGENCE", "GS_ERROR"), equilibrium_paths.time_slice[:].convergence.grad_shafranov_deviation_value),
+    (("CONVERGENCE", "ITERATIONS_N"), equilibrium_paths.time_slice[:].convergence.iterations_n),
     # Global
-    (("GLOBAL", "CURRENT_CENT", "R"), ep.time_slice[:].global_quantities.current_centre.r),
-    (("GLOBAL", "CURRENT_CENT", "VELOCITY_Z"), ep.time_slice[:].global_quantities.current_centre.velocity_z),
-    (("GLOBAL", "CURRENT_CENT", "Z"), ep.time_slice[:].global_quantities.current_centre.z),
-    (("GLOBAL", "MAG_AXIS", "R"), ep.time_slice[:].global_quantities.magnetic_axis.r),
-    (("GLOBAL", "MAG_AXIS", "B_FIELD_PHI"), ep.time_slice[:].global_quantities.magnetic_axis.b_field_phi),
-    (("GLOBAL", "MAG_AXIS", "Z"), ep.time_slice[:].global_quantities.magnetic_axis.z),
-    (("GLOBAL", "Q_MIN", "VALUE"), ep.time_slice[:].global_quantities.q_min.value),
-    (("GLOBAL", "Q_MIN", "RHO_TOR_NORM"), ep.time_slice[:].global_quantities.q_min.rho_tor_norm),
-    (("GLOBAL", "Q_MIN", "PSI_NORM"), ep.time_slice[:].global_quantities.q_min.psi_norm),
-    (("GLOBAL", "Q_MIN", "PSI"), ep.time_slice[:].global_quantities.q_min.psi),
-    (("GLOBAL", "AREA"), ep.time_slice[:].global_quantities.area),
-    (("GLOBAL", "BETA_N"), ep.time_slice[:].global_quantities.beta_tor_norm),
-    (("GLOBAL", "BETA_P_1"), ep.time_slice[:].global_quantities.beta_pol_1),
-    (("GLOBAL", "BETA_P_2"), ep.time_slice[:].global_quantities.beta_pol_2),
-    (("GLOBAL", "BETA_P_3"), ep.time_slice[:].global_quantities.beta_pol_3),
-    (("GLOBAL", "BP_OMP"), ep.time_slice[:].global_quantities.bp_omp),
-    (("GLOBAL", "BT_VAC_RGEO"), ep.time_slice[:].global_quantities.bt_vac_at_r_geo),
-    (("GLOBAL", "DELTA_R_SEP"), ep.time_slice[:].global_quantities.delta_r_sep),
-    (("GLOBAL", "DELTA_Z"), ep.time_slice[:].convergence.delta_z),
-    (("GLOBAL", "ENERGY_MHD"), ep.time_slice[:].global_quantities.energy_mhd),
-    (("GLOBAL", "FX"), ep.time_slice[:].global_quantities.f_x),
-    (("GLOBAL", "IP"), ep.time_slice[:].global_quantities.ip),
-    (("GLOBAL", "LI_1"), ep.time_slice[:].global_quantities.li_1),
-    (("GLOBAL", "LI_2"), ep.time_slice[:].global_quantities.li_2),
-    (("GLOBAL", "LI_3"), ep.time_slice[:].global_quantities.li_3),
-    (("GLOBAL", "LENGTH_POL"), ep.time_slice[:].global_quantities.length_pol),
-    (("GLOBAL", "PHI_DIA"), ep.time_slice[:].constraints.diamagnetic_flux.reconstructed),
-    (("GLOBAL", "PSI_MAG_AXIS"), ep.time_slice[:].global_quantities.psi_magnetic_axis),
-    (("GLOBAL", "Q_AXIS"), ep.time_slice[:].global_quantities.q_axis),
-    (("GLOBAL", "Q_95"), ep.time_slice[:].global_quantities.q_95),
-    (("GLOBAL", "SURFACE"), ep.time_slice[:].global_quantities.surface),
-    (("GLOBAL", "V_LOOP"), ep.time_slice[:].global_quantities.v_loop),
-    (("GLOBAL", "VOLUME"), ep.time_slice[:].global_quantities.volume),
-    (("GLOBAL", "XPT_DIVERTED"), ep.time_slice[:].boundary.type),
+    (("GLOBAL", "CURRENT_CENT", "R"), equilibrium_paths.time_slice[:].global_quantities.current_centre.r),
+    (("GLOBAL", "CURRENT_CENT", "VELOCITY_Z"), equilibrium_paths.time_slice[:].global_quantities.current_centre.velocity_z),
+    (("GLOBAL", "CURRENT_CENT", "Z"), equilibrium_paths.time_slice[:].global_quantities.current_centre.z),
+    (("GLOBAL", "MAG_AXIS", "R"), equilibrium_paths.time_slice[:].global_quantities.magnetic_axis.r),
+    (("GLOBAL", "MAG_AXIS", "B_FIELD_PHI"), equilibrium_paths.time_slice[:].global_quantities.magnetic_axis.b_field_phi),
+    (("GLOBAL", "MAG_AXIS", "Z"), equilibrium_paths.time_slice[:].global_quantities.magnetic_axis.z),
+    (("GLOBAL", "Q_MIN", "VALUE"), equilibrium_paths.time_slice[:].global_quantities.q_min.value),
+    (("GLOBAL", "Q_MIN", "RHO_TOR_NORM"), equilibrium_paths.time_slice[:].global_quantities.q_min.rho_tor_norm),
+    (("GLOBAL", "Q_MIN", "PSI_NORM"), equilibrium_paths.time_slice[:].global_quantities.q_min.psi_norm),
+    (("GLOBAL", "Q_MIN", "PSI"), equilibrium_paths.time_slice[:].global_quantities.q_min.psi),
+    (("GLOBAL", "AREA"), equilibrium_paths.time_slice[:].global_quantities.area),
+    (("GLOBAL", "BETA_N"), equilibrium_paths.time_slice[:].global_quantities.beta_tor_norm),
+    (("GLOBAL", "BETA_P_1"), equilibrium_paths.time_slice[:].global_quantities.beta_pol_1),
+    (("GLOBAL", "BETA_P_2"), equilibrium_paths.time_slice[:].global_quantities.beta_pol_2),
+    (("GLOBAL", "BETA_P_3"), equilibrium_paths.time_slice[:].global_quantities.beta_pol_3),
+    (("GLOBAL", "BP_OMP"), equilibrium_paths.time_slice[:].global_quantities.bp_omp),
+    (("GLOBAL", "BT_VAC_RGEO"), equilibrium_paths.time_slice[:].global_quantities.bt_vac_at_r_geo),
+    (("GLOBAL", "DELTA_R_SEP"), equilibrium_paths.time_slice[:].global_quantities.delta_r_sep),
+    (("GLOBAL", "DELTA_Z"), equilibrium_paths.time_slice[:].convergence.delta_z),
+    (("GLOBAL", "ENERGY_MHD"), equilibrium_paths.time_slice[:].global_quantities.energy_mhd),
+    (("GLOBAL", "FX"), equilibrium_paths.time_slice[:].global_quantities.f_x),
+    (("GLOBAL", "IP"), equilibrium_paths.time_slice[:].global_quantities.ip),
+    (("GLOBAL", "LI_1"), equilibrium_paths.time_slice[:].global_quantities.li_1),
+    (("GLOBAL", "LI_2"), equilibrium_paths.time_slice[:].global_quantities.li_2),
+    (("GLOBAL", "LI_3"), equilibrium_paths.time_slice[:].global_quantities.li_3),
+    (("GLOBAL", "LENGTH_POL"), equilibrium_paths.time_slice[:].global_quantities.length_pol),
+    (("GLOBAL", "PHI_DIA"), equilibrium_paths.time_slice[:].constraints.diamagnetic_flux.reconstructed),
+    (("GLOBAL", "PSI_MAG_AXIS"), equilibrium_paths.time_slice[:].global_quantities.psi_magnetic_axis),
+    (("GLOBAL", "Q_AXIS"), equilibrium_paths.time_slice[:].global_quantities.q_axis),
+    (("GLOBAL", "Q_95"), equilibrium_paths.time_slice[:].global_quantities.q_95),
+    (("GLOBAL", "SURFACE"), equilibrium_paths.time_slice[:].global_quantities.surface),
+    (("GLOBAL", "V_LOOP"), equilibrium_paths.time_slice[:].global_quantities.v_loop),
+    (("GLOBAL", "VOLUME"), equilibrium_paths.time_slice[:].global_quantities.volume),
+    (("GLOBAL", "XPT_DIVERTED"), equilibrium_paths.time_slice[:].boundary.type),
     # Profiles_1d, on the psi_norm grid
-    (("PROFILES_1D", "PSI_NORM", "GEO_AXIS", "R"), ep.time_slice[:].profiles_1d.geometric_axis.r),
-    (("PROFILES_1D", "PSI_NORM", "GEO_AXIS", "Z"), ep.time_slice[:].profiles_1d.geometric_axis.z),
-    (("PROFILES_1D", "PSI_NORM", "AREA"), ep.time_slice[:].profiles_1d.area),
-    (("PROFILES_1D", "PSI_NORM", "DAREA_DPSI"), ep.time_slice[:].profiles_1d.darea_dpsi),
-    (("PROFILES_1D", "PSI_NORM", "DAREA_DRHO_T"), ep.time_slice[:].profiles_1d.darea_drho_tor),
-    (("PROFILES_1D", "PSI_NORM", "ELONGATION"), ep.time_slice[:].profiles_1d.elongation),
-    (("PROFILES_1D", "PSI_NORM", "F"), ep.time_slice[:].profiles_1d.f),
-    (("PROFILES_1D", "PSI_NORM", "FF_PRIME"), ep.time_slice[:].profiles_1d.f_df_dpsi),
-    (("PROFILES_1D", "PSI_NORM", "MAG_SHEAR"), ep.time_slice[:].profiles_1d.magnetic_shear),
-    (("PROFILES_1D", "PSI_NORM", "P_PRIME"), ep.time_slice[:].profiles_1d.dpressure_dpsi),
-    (("PROFILES_1D", "PSI_NORM", "PRESSURE"), ep.time_slice[:].profiles_1d.pressure),
-    (("PROFILES_1D", "PSI_NORM", "PSI"), ep.time_slice[:].profiles_1d.psi),
-    (("PROFILES_1D", "PSI_NORM", "PHI"), ep.time_slice[:].profiles_1d.phi),
-    (("PROFILES_1D", "PSI_NORM", "J_PHI"), ep.time_slice[:].profiles_1d.j_phi),
-    (("PROFILES_1D", "PSI_NORM", "J_PARALLEL"), ep.time_slice[:].profiles_1d.j_parallel),
-    (("PROFILES_1D", "PSI_NORM", "Q"), ep.time_slice[:].profiles_1d.q),
-    (("PROFILES_1D", "PSI_NORM", "RHO_POL"), ep.time_slice[:].profiles_1d.rho_pol),
-    (("PROFILES_1D", "PSI_NORM", "R_INBOARD"), ep.time_slice[:].profiles_1d.r_inboard),
-    (("PROFILES_1D", "PSI_NORM", "R_OUTBOARD"), ep.time_slice[:].profiles_1d.r_outboard),
-    (("PROFILES_1D", "PSI_NORM", "R_INBOARD_0"), ep.time_slice[:].profiles_1d.r_inboard_z_0),
-    (("PROFILES_1D", "PSI_NORM", "R_OUTBOARD_0"), ep.time_slice[:].profiles_1d.r_outboard_z_0),
-    (("PROFILES_1D", "PSI_NORM", "RHO_TOR"), ep.time_slice[:].profiles_1d.rho_tor),
-    (("PROFILES_1D", "PSI_NORM", "RHO_TOR_NORM"), ep.time_slice[:].profiles_1d.rho_tor_norm),
-    (("PROFILES_1D", "PSI_NORM", "SQUARE_L_I"), ep.time_slice[:].profiles_1d.squareness_lower_inner),
-    (("PROFILES_1D", "PSI_NORM", "SQUARE_L_O"), ep.time_slice[:].profiles_1d.squareness_lower_outer),
-    (("PROFILES_1D", "PSI_NORM", "SQUARE_U_I"), ep.time_slice[:].profiles_1d.squareness_upper_inner),
-    (("PROFILES_1D", "PSI_NORM", "SQUARE_U_O"), ep.time_slice[:].profiles_1d.squareness_upper_outer),
-    (("PROFILES_1D", "PSI_NORM", "TRIANG"), ep.time_slice[:].profiles_1d.triangularity),
-    (("PROFILES_1D", "PSI_NORM", "TRIANG_L"), ep.time_slice[:].profiles_1d.triangularity_lower),
-    (("PROFILES_1D", "PSI_NORM", "TRIANG_U"), ep.time_slice[:].profiles_1d.triangularity_upper),
-    (("PROFILES_1D", "PSI_NORM", "VOL"), ep.time_slice[:].profiles_1d.volume),
-    (("PROFILES_1D", "PSI_NORM", "RHO_VOL_NORM"), ep.time_slice[:].profiles_1d.rho_volume_norm),
-    (("PROFILES_1D", "PSI_NORM", "DVOL_DPSI"), ep.time_slice[:].profiles_1d.dvolume_dpsi),
-    (("PROFILES_1D", "PSI_NORM", "DVOL_DPSI_N"), ep.time_slice[:].profiles_1d.dvolume_dpsi_norm),
-    (("PROFILES_1D", "PSI_NORM", "DVOL_DRHO_T"), ep.time_slice[:].profiles_1d.dvolume_drho_tor),
-    (("PROFILES_1D", "PSI_NORM", "SURFACE"), ep.time_slice[:].profiles_1d.surface),
-    (("PROFILES_1D", "PSI_NORM", "GM1"), ep.time_slice[:].profiles_1d.gm1),
-    (("PROFILES_1D", "PSI_NORM", "GM2"), ep.time_slice[:].profiles_1d.gm2),
-    (("PROFILES_1D", "PSI_NORM", "GM3"), ep.time_slice[:].profiles_1d.gm3),
-    (("PROFILES_1D", "PSI_NORM", "GM4"), ep.time_slice[:].profiles_1d.gm4),
-    (("PROFILES_1D", "PSI_NORM", "GM5"), ep.time_slice[:].profiles_1d.gm5),
-    (("PROFILES_1D", "PSI_NORM", "GM6"), ep.time_slice[:].profiles_1d.gm6),
-    (("PROFILES_1D", "PSI_NORM", "GM7"), ep.time_slice[:].profiles_1d.gm7),
-    (("PROFILES_1D", "PSI_NORM", "GM8"), ep.time_slice[:].profiles_1d.gm8),
-    (("PROFILES_1D", "PSI_NORM", "GM9"), ep.time_slice[:].profiles_1d.gm9),
-    (("PROFILES_1D", "PSI_NORM", "B_FIELD_AV"), ep.time_slice[:].profiles_1d.b_field_average),
-    (("PROFILES_1D", "PSI_NORM", "B_FIELD_MIN"), ep.time_slice[:].profiles_1d.b_field_min),
-    (("PROFILES_1D", "PSI_NORM", "B_FIELD_MAX"), ep.time_slice[:].profiles_1d.b_field_max),
+    (("PROFILES_1D", "PSI_NORM", "GEO_AXIS", "R"), equilibrium_paths.time_slice[:].profiles_1d.geometric_axis.r),
+    (("PROFILES_1D", "PSI_NORM", "GEO_AXIS", "Z"), equilibrium_paths.time_slice[:].profiles_1d.geometric_axis.z),
+    (("PROFILES_1D", "PSI_NORM", "AREA"), equilibrium_paths.time_slice[:].profiles_1d.area),
+    (("PROFILES_1D", "PSI_NORM", "DAREA_DPSI"), equilibrium_paths.time_slice[:].profiles_1d.darea_dpsi),
+    (("PROFILES_1D", "PSI_NORM", "DAREA_DRHO_T"), equilibrium_paths.time_slice[:].profiles_1d.darea_drho_tor),
+    (("PROFILES_1D", "PSI_NORM", "ELONGATION"), equilibrium_paths.time_slice[:].profiles_1d.elongation),
+    (("PROFILES_1D", "PSI_NORM", "F"), equilibrium_paths.time_slice[:].profiles_1d.f),
+    (("PROFILES_1D", "PSI_NORM", "FF_PRIME"), equilibrium_paths.time_slice[:].profiles_1d.f_df_dpsi),
+    (("PROFILES_1D", "PSI_NORM", "MAG_SHEAR"), equilibrium_paths.time_slice[:].profiles_1d.magnetic_shear),
+    (("PROFILES_1D", "PSI_NORM", "P_PRIME"), equilibrium_paths.time_slice[:].profiles_1d.dpressure_dpsi),
+    (("PROFILES_1D", "PSI_NORM", "PRESSURE"), equilibrium_paths.time_slice[:].profiles_1d.pressure),
+    (("PROFILES_1D", "PSI_NORM", "PSI"), equilibrium_paths.time_slice[:].profiles_1d.psi),
+    (("PROFILES_1D", "PSI_NORM", "PHI"), equilibrium_paths.time_slice[:].profiles_1d.phi),
+    (("PROFILES_1D", "PSI_NORM", "J_PHI"), equilibrium_paths.time_slice[:].profiles_1d.j_phi),
+    (("PROFILES_1D", "PSI_NORM", "J_PARALLEL"), equilibrium_paths.time_slice[:].profiles_1d.j_parallel),
+    (("PROFILES_1D", "PSI_NORM", "Q"), equilibrium_paths.time_slice[:].profiles_1d.q),
+    (("PROFILES_1D", "PSI_NORM", "RHO_POL"), equilibrium_paths.time_slice[:].profiles_1d.rho_pol),
+    (("PROFILES_1D", "PSI_NORM", "R_INBOARD"), equilibrium_paths.time_slice[:].profiles_1d.r_inboard),
+    (("PROFILES_1D", "PSI_NORM", "R_OUTBOARD"), equilibrium_paths.time_slice[:].profiles_1d.r_outboard),
+    (("PROFILES_1D", "PSI_NORM", "R_INBOARD_0"), equilibrium_paths.time_slice[:].profiles_1d.r_inboard_z_0),
+    (("PROFILES_1D", "PSI_NORM", "R_OUTBOARD_0"), equilibrium_paths.time_slice[:].profiles_1d.r_outboard_z_0),
+    (("PROFILES_1D", "PSI_NORM", "RHO_TOR"), equilibrium_paths.time_slice[:].profiles_1d.rho_tor),
+    (("PROFILES_1D", "PSI_NORM", "RHO_TOR_NORM"), equilibrium_paths.time_slice[:].profiles_1d.rho_tor_norm),
+    (("PROFILES_1D", "PSI_NORM", "SQUARE_L_I"), equilibrium_paths.time_slice[:].profiles_1d.squareness_lower_inner),
+    (("PROFILES_1D", "PSI_NORM", "SQUARE_L_O"), equilibrium_paths.time_slice[:].profiles_1d.squareness_lower_outer),
+    (("PROFILES_1D", "PSI_NORM", "SQUARE_U_I"), equilibrium_paths.time_slice[:].profiles_1d.squareness_upper_inner),
+    (("PROFILES_1D", "PSI_NORM", "SQUARE_U_O"), equilibrium_paths.time_slice[:].profiles_1d.squareness_upper_outer),
+    (("PROFILES_1D", "PSI_NORM", "TRIANG"), equilibrium_paths.time_slice[:].profiles_1d.triangularity),
+    (("PROFILES_1D", "PSI_NORM", "TRIANG_L"), equilibrium_paths.time_slice[:].profiles_1d.triangularity_lower),
+    (("PROFILES_1D", "PSI_NORM", "TRIANG_U"), equilibrium_paths.time_slice[:].profiles_1d.triangularity_upper),
+    (("PROFILES_1D", "PSI_NORM", "VOL"), equilibrium_paths.time_slice[:].profiles_1d.volume),
+    (("PROFILES_1D", "PSI_NORM", "RHO_VOL_NORM"), equilibrium_paths.time_slice[:].profiles_1d.rho_volume_norm),
+    (("PROFILES_1D", "PSI_NORM", "DVOL_DPSI"), equilibrium_paths.time_slice[:].profiles_1d.dvolume_dpsi),
+    (("PROFILES_1D", "PSI_NORM", "DVOL_DPSI_N"), equilibrium_paths.time_slice[:].profiles_1d.dvolume_dpsi_norm),
+    (("PROFILES_1D", "PSI_NORM", "DVOL_DRHO_T"), equilibrium_paths.time_slice[:].profiles_1d.dvolume_drho_tor),
+    (("PROFILES_1D", "PSI_NORM", "SURFACE"), equilibrium_paths.time_slice[:].profiles_1d.surface),
+    (("PROFILES_1D", "PSI_NORM", "GM1"), equilibrium_paths.time_slice[:].profiles_1d.gm1),
+    (("PROFILES_1D", "PSI_NORM", "GM2"), equilibrium_paths.time_slice[:].profiles_1d.gm2),
+    (("PROFILES_1D", "PSI_NORM", "GM3"), equilibrium_paths.time_slice[:].profiles_1d.gm3),
+    (("PROFILES_1D", "PSI_NORM", "GM4"), equilibrium_paths.time_slice[:].profiles_1d.gm4),
+    (("PROFILES_1D", "PSI_NORM", "GM5"), equilibrium_paths.time_slice[:].profiles_1d.gm5),
+    (("PROFILES_1D", "PSI_NORM", "GM6"), equilibrium_paths.time_slice[:].profiles_1d.gm6),
+    (("PROFILES_1D", "PSI_NORM", "GM7"), equilibrium_paths.time_slice[:].profiles_1d.gm7),
+    (("PROFILES_1D", "PSI_NORM", "GM8"), equilibrium_paths.time_slice[:].profiles_1d.gm8),
+    (("PROFILES_1D", "PSI_NORM", "GM9"), equilibrium_paths.time_slice[:].profiles_1d.gm9),
+    (("PROFILES_1D", "PSI_NORM", "B_FIELD_AV"), equilibrium_paths.time_slice[:].profiles_1d.b_field_average),
+    (("PROFILES_1D", "PSI_NORM", "B_FIELD_MIN"), equilibrium_paths.time_slice[:].profiles_1d.b_field_min),
+    (("PROFILES_1D", "PSI_NORM", "B_FIELD_MAX"), equilibrium_paths.time_slice[:].profiles_1d.b_field_max),
     # Mid-plane profiles
-    (("PROFILES_1D", "R_MIDPLANE", "P_PRIME"), ep.time_slice[:].profiles_1d_r_midplane.dpressure_dpsi),
-    (("PROFILES_1D", "R_MIDPLANE", "F"), ep.time_slice[:].profiles_1d_r_midplane.f),
-    (("PROFILES_1D", "R_MIDPLANE", "FF_PRIME"), ep.time_slice[:].profiles_1d_r_midplane.f_df_dpsi),
-    (("PROFILES_1D", "R_MIDPLANE", "J_PHI"), ep.time_slice[:].profiles_1d_r_midplane.j_phi),
-    (("PROFILES_1D", "R_MIDPLANE", "PRESSURE"), ep.time_slice[:].profiles_1d_r_midplane.pressure),
-    (("PROFILES_1D", "R_MIDPLANE", "PSI_NORM"), ep.time_slice[:].profiles_1d_r_midplane.psi_norm),
-    (("PROFILES_1D", "R_MIDPLANE", "PSI"), ep.time_slice[:].profiles_1d_r_midplane.psi),
-    (("PROFILES_1D", "R_MIDPLANE", "Q"), ep.time_slice[:].profiles_1d_r_midplane.q),
+    (("PROFILES_1D", "R_MIDPLANE", "P_PRIME"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.dpressure_dpsi),
+    (("PROFILES_1D", "R_MIDPLANE", "F"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.f),
+    (("PROFILES_1D", "R_MIDPLANE", "FF_PRIME"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.f_df_dpsi),
+    (("PROFILES_1D", "R_MIDPLANE", "J_PHI"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.j_phi),
+    (("PROFILES_1D", "R_MIDPLANE", "PRESSURE"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.pressure),
+    (("PROFILES_1D", "R_MIDPLANE", "PSI_NORM"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.psi_norm),
+    (("PROFILES_1D", "R_MIDPLANE", "PSI"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.psi),
+    (("PROFILES_1D", "R_MIDPLANE", "Q"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.q),
     # SOL
-    (("PROFILES_1D", "R_MIDPLANE_H", "PSI_NORM"), ep.time_slice[:].profiles_1d_r_midplane_h.psi_norm),
-    (("PROFILES_1D", "R_MIDPLANE_H", "PSI"), ep.time_slice[:].profiles_1d_r_midplane_h.psi),
+    (("PROFILES_1D", "R_MIDPLANE_H", "PSI_NORM"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane_h.psi_norm),
+    (("PROFILES_1D", "R_MIDPLANE_H", "PSI"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane_h.psi),
     # Profiles_2d. `profiles_2d(0)` because GSFit solves on a single rectangular (R, Z) grid
-    (("PROFILES_2D", "R_Z", "B_FIELD_PHI"), ep.time_slice[:].profiles_2d[0].b_field_phi),
-    (("PROFILES_2D", "R_Z", "B_FIELD_R"), ep.time_slice[:].profiles_2d[0].b_field_r),
-    (("PROFILES_2D", "R_Z", "B_FIELD_Z"), ep.time_slice[:].profiles_2d[0].b_field_z),
-    (("PROFILES_2D", "R_Z", "MASK"), ep.time_slice[:].profiles_2d[0].mask),
-    (("PROFILES_2D", "R_Z", "PRESSURE"), ep.time_slice[:].profiles_2d[0].pressure),
-    (("PROFILES_2D", "R_Z", "PSI"), ep.time_slice[:].profiles_2d[0].psi),
-    (("PROFILES_2D", "R_Z", "PHI"), ep.time_slice[:].profiles_2d[0].phi),
-    (("PROFILES_2D", "R_Z", "THETA"), ep.time_slice[:].profiles_2d[0].theta),
-    (("PROFILES_2D", "R_Z", "J_PHI"), ep.time_slice[:].profiles_2d[0].j_phi),
-    (("PROFILES_2D", "R_Z", "J_PARALLEL"), ep.time_slice[:].profiles_2d[0].j_parallel),
+    (("PROFILES_2D", "R_Z", "B_FIELD_PHI"), equilibrium_paths.time_slice[:].profiles_2d[0].b_field_phi),
+    (("PROFILES_2D", "R_Z", "B_FIELD_R"), equilibrium_paths.time_slice[:].profiles_2d[0].b_field_r),
+    (("PROFILES_2D", "R_Z", "B_FIELD_Z"), equilibrium_paths.time_slice[:].profiles_2d[0].b_field_z),
+    (("PROFILES_2D", "R_Z", "MASK"), equilibrium_paths.time_slice[:].profiles_2d[0].mask),
+    (("PROFILES_2D", "R_Z", "PRESSURE"), equilibrium_paths.time_slice[:].profiles_2d[0].pressure),
+    (("PROFILES_2D", "R_Z", "PSI"), equilibrium_paths.time_slice[:].profiles_2d[0].psi),
+    (("PROFILES_2D", "R_Z", "PHI"), equilibrium_paths.time_slice[:].profiles_2d[0].phi),
+    (("PROFILES_2D", "R_Z", "THETA"), equilibrium_paths.time_slice[:].profiles_2d[0].theta),
+    (("PROFILES_2D", "R_Z", "J_PHI"), equilibrium_paths.time_slice[:].profiles_2d[0].j_phi),
+    (("PROFILES_2D", "R_Z", "J_PARALLEL"), equilibrium_paths.time_slice[:].profiles_2d[0].j_parallel),
     # Constraints
-    (("CONSTRAINTS", "CHI_SQ_MAG"), ep.time_slice[:].constraints.chi_squared_reduced),
+    (("CONSTRAINTS", "CHI_SQ_MAG"), equilibrium_paths.time_slice[:].constraints.chi_squared_reduced),
     # Scrape off layer (SOL)
-    (("SOL", "HFS", "CONTOUR", "R"), ep.time_slice[:].sol.hfs.contour.r),
-    (("SOL", "HFS", "CONTOUR", "Z"), ep.time_slice[:].sol.hfs.contour.z),
-    (("SOL", "HFS", "STRIKE_POINT", "R"), ep.time_slice[:].sol.hfs.strike_point.r),
-    (("SOL", "HFS", "STRIKE_POINT", "Z"), ep.time_slice[:].sol.hfs.strike_point.z),
-    (("SOL", "LFS", "CONTOUR", "R"), ep.time_slice[:].sol.lfs.contour.r),
-    (("SOL", "LFS", "CONTOUR", "Z"), ep.time_slice[:].sol.lfs.contour.z),
-    (("SOL", "LFS", "STRIKE_POINT", "R"), ep.time_slice[:].sol.lfs.strike_point.r),
-    (("SOL", "LFS", "STRIKE_POINT", "Z"), ep.time_slice[:].sol.lfs.strike_point.z),
+    (("SOL", "HFS", "CONTOUR", "R"), equilibrium_paths.time_slice[:].sol.hfs.contour.r),
+    (("SOL", "HFS", "CONTOUR", "Z"), equilibrium_paths.time_slice[:].sol.hfs.contour.z),
+    (("SOL", "HFS", "STRIKE_POINT", "R"), equilibrium_paths.time_slice[:].sol.hfs.strike_point.r),
+    (("SOL", "HFS", "STRIKE_POINT", "Z"), equilibrium_paths.time_slice[:].sol.hfs.strike_point.z),
+    (("SOL", "LFS", "CONTOUR", "R"), equilibrium_paths.time_slice[:].sol.lfs.contour.r),
+    (("SOL", "LFS", "CONTOUR", "Z"), equilibrium_paths.time_slice[:].sol.lfs.contour.z),
+    (("SOL", "LFS", "STRIKE_POINT", "R"), equilibrium_paths.time_slice[:].sol.lfs.strike_point.r),
+    (("SOL", "LFS", "STRIKE_POINT", "Z"), equilibrium_paths.time_slice[:].sol.lfs.strike_point.z),
 ]
 
 # The same, for quantities which are the same on every time-slice. The IDS stores them per
 # time-slice all the same, so the gather returns `[n_time, n_points]` and the first row is taken.
 _TIME_INDEPENDENT_PATH_PAIRS: list[tuple[tuple[str, ...], typing.Any]] = [
-    (("PROFILES_1D", "PSI_NORM", "PSI_NORM"), ep.time_slice[:].profiles_1d.psi_norm),
-    (("PROFILES_1D", "R_MIDPLANE", "R"), ep.time_slice[:].profiles_1d_r_midplane.r),
-    (("PROFILES_1D", "R_MIDPLANE_H", "R"), ep.time_slice[:].profiles_1d_r_midplane_h.r),
-    (("PROFILES_2D", "R_Z", "R"), ep.time_slice[:].profiles_2d[0].grid.dim1),
-    (("PROFILES_2D", "R_Z", "Z"), ep.time_slice[:].profiles_2d[0].grid.dim2),
+    (("PROFILES_1D", "PSI_NORM", "PSI_NORM"), equilibrium_paths.time_slice[:].profiles_1d.psi_norm),
+    (("PROFILES_1D", "R_MIDPLANE", "R"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane.r),
+    (("PROFILES_1D", "R_MIDPLANE_H", "R"), equilibrium_paths.time_slice[:].profiles_1d_r_midplane_h.r),
+    (("PROFILES_2D", "R_Z", "R"), equilibrium_paths.time_slice[:].profiles_2d[0].grid.dim1),
+    (("PROFILES_2D", "R_Z", "Z"), equilibrium_paths.time_slice[:].profiles_2d[0].grid.dim2),
 ]
 
 
@@ -245,7 +245,7 @@ def map_results_to_database(
     n_time: int = len(results["TIME"])
     contour_tree_node_n: npt.NDArray[np.int32] = np.zeros(n_time, dtype=np.int32)
     for i_time in range(n_time):
-        contour_tree_node_n[i_time] = len(equilibrium.get(ep.time_slice[i_time].contour_tree.node[:].r))
+        contour_tree_node_n[i_time] = len(equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[:].r))
     n_node_max: int = int(np.max(contour_tree_node_n, initial=0))
     contour_tree_node_critical_type: npt.NDArray[np.float64] = np.full((n_time, n_node_max), np.nan)
     contour_tree_node_psi: npt.NDArray[np.float64] = np.full((n_time, n_node_max), np.nan)
@@ -253,10 +253,10 @@ def map_results_to_database(
     contour_tree_node_z: npt.NDArray[np.float64] = np.full((n_time, n_node_max), np.nan)
     for i_time in range(n_time):
         n_node: int = int(contour_tree_node_n[i_time])
-        contour_tree_node_critical_type[i_time, :n_node] = equilibrium.get(ep.time_slice[i_time].contour_tree.node[:].critical_type)
-        contour_tree_node_psi[i_time, :n_node] = equilibrium.get(ep.time_slice[i_time].contour_tree.node[:].psi)
-        contour_tree_node_r[i_time, :n_node] = equilibrium.get(ep.time_slice[i_time].contour_tree.node[:].r)
-        contour_tree_node_z[i_time, :n_node] = equilibrium.get(ep.time_slice[i_time].contour_tree.node[:].z)
+        contour_tree_node_critical_type[i_time, :n_node] = equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[:].critical_type)
+        contour_tree_node_psi[i_time, :n_node] = equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[:].psi)
+        contour_tree_node_r[i_time, :n_node] = equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[:].r)
+        contour_tree_node_z[i_time, :n_node] = equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[:].z)
     results["CONTOUR_TREE"]["NODE"]["CRIT_TYPE"] = contour_tree_node_critical_type  # shape = [n_time, n_node_max]
     results["CONTOUR_TREE"]["NODE"]["N"] = contour_tree_node_n  # shape = [n_time]
     results["CONTOUR_TREE"]["NODE"]["PSI"] = contour_tree_node_psi  # shape = [n_time, n_node_max]
@@ -278,7 +278,7 @@ def map_results_to_database(
     levelset_leg_names_above_axis: list[str] = ["LFS_UPPER", "HFS_UPPER", "LFS_LOWER", "HFS_LOWER"]
     levelset_leg_names_below_axis: list[str] = ["LFS_LOWER", "HFS_LOWER", "LFS_UPPER", "HFS_UPPER"]
     n_levelset: int = len(levelset_leg_names_above_axis)
-    mag_z: npt.NDArray[np.float64] = np.asarray(equilibrium.get(ep.time_slice[:].global_quantities.magnetic_axis.z))  # shape = [n_time] [metre]
+    mag_z: npt.NDArray[np.float64] = np.asarray(equilibrium.get(equilibrium_paths.time_slice[:].global_quantities.magnetic_axis.z))  # shape = [n_time] [metre]
     # Each leg on each time-slice, without padding; empty on a time-slice without legs
     secondary_xpt_leg_r: dict[str, list[npt.NDArray[np.float64]]] = {}  # [metre]
     secondary_xpt_leg_z: dict[str, list[npt.NDArray[np.float64]]] = {}  # [metre]
@@ -289,7 +289,9 @@ def map_results_to_database(
         n_node = int(contour_tree_node_n[i_time])
         for i_node in range(n_node):
             # One row per contour, the shorter ones padded with NaN; no rows for a node without a `levelset`
-            levelset_r: npt.NDArray[np.float64] = np.asarray(equilibrium.get(ep.time_slice[i_time].contour_tree.node[i_node].levelset[:].r))  # [metre]
+            levelset_r: npt.NDArray[np.float64] = np.asarray(
+                equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[i_node].levelset[:].r)
+            )  # [metre]
             if levelset_r.shape[0] == 0:
                 continue
             if levelset_r.shape[0] != n_levelset:
@@ -297,8 +299,10 @@ def map_results_to_database(
                     f"`time_slice({i_time})/contour_tree/node({i_node})/levelset` has {levelset_r.shape[0]} contours, but the secondary "
                     f"X-point has {n_levelset} legs: see `contour_tree/node_levelset__r__z.rs`"
                 )
-            levelset_z: npt.NDArray[np.float64] = np.asarray(equilibrium.get(ep.time_slice[i_time].contour_tree.node[i_node].levelset[:].z))  # [metre]
-            secondary_xpt_z: float = equilibrium.get(ep.time_slice[i_time].contour_tree.node[i_node].z)  # [metre]
+            levelset_z: npt.NDArray[np.float64] = np.asarray(
+                equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[i_node].levelset[:].z)
+            )  # [metre]
+            secondary_xpt_z: float = equilibrium.get(equilibrium_paths.time_slice[i_time].contour_tree.node[i_node].z)  # [metre]
             if secondary_xpt_z > mag_z[i_time]:
                 levelset_leg_names: list[str] = levelset_leg_names_above_axis
             else:
@@ -314,8 +318,8 @@ def map_results_to_database(
     # traced up to, `limiter/unit(0)/outline`; otherwise, and on a time-slice without the leg, the strike point is NaN.
     # The limiter is the segment from each of its points to the next, and from the last back to the first. A point repeated, as the first
     # is at the end of an outline which closes itself, makes a segment of no length, which is left out
-    limiter_r: npt.NDArray[np.float64] = np.asarray(equilibrium.get(ep.limiter.unit[0].outline.r))  # [metre]
-    limiter_z: npt.NDArray[np.float64] = np.asarray(equilibrium.get(ep.limiter.unit[0].outline.z))  # [metre]
+    limiter_r: npt.NDArray[np.float64] = np.asarray(equilibrium.get(equilibrium_paths.limiter.unit[0].outline.r))  # [metre]
+    limiter_z: npt.NDArray[np.float64] = np.asarray(equilibrium.get(equilibrium_paths.limiter.unit[0].outline.z))  # [metre]
     limiter_delta_r: npt.NDArray[np.float64] = np.roll(limiter_r, -1) - limiter_r  # [metre]
     limiter_delta_z: npt.NDArray[np.float64] = np.roll(limiter_z, -1) - limiter_z  # [metre]
     is_limiter_segment: npt.NDArray[np.bool_] = (limiter_delta_r != 0.0) | (limiter_delta_z != 0.0)
@@ -365,12 +369,12 @@ def map_results_to_database(
 
     # The data dictionary defines `beta_tor` as a fraction, but this MDSplus node has always held a
     # percentage, so the factor of 100 is put back here rather than changing what consumers read
-    results["GLOBAL"]["BETA_T"] = 100.0 * np.asarray(equilibrium.get(ep.time_slice[:].global_quantities.beta_tor))
+    results["GLOBAL"]["BETA_T"] = 100.0 * np.asarray(equilibrium.get(equilibrium_paths.time_slice[:].global_quantities.beta_tor))
 
     # The rod current is not a data dictionary node. It is recovered from the vacuum toroidal
     # field, `f_vac = r0 * b0 = mu_0 * i_rod / (2 * pi)`
-    r0 = equilibrium.get(ep.vacuum_toroidal_field.r0)
-    b0 = np.asarray(equilibrium.get(ep.vacuum_toroidal_field.b0))
+    r0 = equilibrium.get(equilibrium_paths.vacuum_toroidal_field.r0)
+    b0 = np.asarray(equilibrium.get(equilibrium_paths.vacuum_toroidal_field.b0))
     results["GLOBAL"]["I_ROD"] = 2.0 * np.pi * r0 * b0 / mu_0
 
     # The magnetic sensors, from `constraints/b_field_pol_probe`, `constraints/flux_loop` and `constraints/rogowski_coil`, which
@@ -382,11 +386,11 @@ def map_results_to_database(
     b_field_pol_probe_include: dict[str, np.int32] = {}
     for b_field_pol_probe_settings in constraints_settings.b_field_pol_probe:
         b_field_pol_probe_include[b_field_pol_probe_settings.name] = np.int32(b_field_pol_probe_settings.include)
-    b_field_pol_probe_names: npt.NDArray[np.str_] = equilibrium.get(ep.time_slice[0].constraints.b_field_pol_probe[:].name)
-    b_field_pol_probe_weight: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[0].constraints.b_field_pol_probe[:].weight)
+    b_field_pol_probe_names: npt.NDArray[np.str_] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.b_field_pol_probe[:].name)
+    b_field_pol_probe_weight: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.b_field_pol_probe[:].weight)
     # shape = [n_time, n_b_field_pol_probe]
-    b_field_pol_probe_measured: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.b_field_pol_probe[:].measured)
-    b_field_pol_probe_reconstructed: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.b_field_pol_probe[:].reconstructed)
+    b_field_pol_probe_measured: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.b_field_pol_probe[:].measured)
+    b_field_pol_probe_reconstructed: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.b_field_pol_probe[:].reconstructed)
     n_b_field_pol_probe: int = len(b_field_pol_probe_names)
     for i_b_field_pol_probe in range(n_b_field_pol_probe):
         sensor_name: str = str(b_field_pol_probe_names[i_b_field_pol_probe])
@@ -399,11 +403,11 @@ def map_results_to_database(
     flux_loop_include: dict[str, np.int32] = {}
     for flux_loop_settings in constraints_settings.flux_loop:
         flux_loop_include[flux_loop_settings.name] = np.int32(flux_loop_settings.include)
-    flux_loop_names: npt.NDArray[np.str_] = equilibrium.get(ep.time_slice[0].constraints.flux_loop[:].name)
-    flux_loop_weight: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[0].constraints.flux_loop[:].weight)
+    flux_loop_names: npt.NDArray[np.str_] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.flux_loop[:].name)
+    flux_loop_weight: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.flux_loop[:].weight)
     # shape = [n_time, n_flux_loop]
-    flux_loop_measured: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.flux_loop[:].measured)
-    flux_loop_reconstructed: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.flux_loop[:].reconstructed)
+    flux_loop_measured: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.flux_loop[:].measured)
+    flux_loop_reconstructed: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.flux_loop[:].reconstructed)
     n_flux_loop: int = len(flux_loop_names)
     for i_flux_loop in range(n_flux_loop):
         sensor_name = str(flux_loop_names[i_flux_loop])
@@ -455,42 +459,48 @@ def map_results_to_database(
     rogowski_coil_include: dict[str, np.int32] = {}
     for rogowski_coil_settings in constraints_settings.rogowski_coil:
         rogowski_coil_include[rogowski_coil_settings.name] = np.int32(rogowski_coil_settings.include)
-    rogowski_coil_names: npt.NDArray[np.str_] = equilibrium.get(ep.time_slice[0].constraints.rogowski_coil[:].name)
+    rogowski_coil_names: npt.NDArray[np.str_] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.rogowski_coil[:].name)
     for rogowski_coil_name in rogowski_coil_names:
         sensor_name = str(rogowski_coil_name)
         # results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["EXACT"]
         results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["INCLUDE"] = rogowski_coil_include[sensor_name]
-        results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["MEASURED"] = equilibrium.get(ep.time_slice[:].constraints.rogowski_coil[sensor_name].measured)
-        results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["RECONSTRUCT"] = equilibrium.get(ep.time_slice[:].constraints.rogowski_coil[sensor_name].reconstructed)
-        results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["WEIGHT"] = float(equilibrium.get(ep.time_slice[0].constraints.rogowski_coil[sensor_name].weight))
+        results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["MEASURED"] = equilibrium.get(
+            equilibrium_paths.time_slice[:].constraints.rogowski_coil[sensor_name].measured
+        )
+        results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["RECONSTRUCT"] = equilibrium.get(
+            equilibrium_paths.time_slice[:].constraints.rogowski_coil[sensor_name].reconstructed
+        )
+        results["CONSTRAINTS"]["ROGOWSKI"][sensor_name]["WEIGHT"] = float(
+            equilibrium.get(equilibrium_paths.time_slice[0].constraints.rogowski_coil[sensor_name].weight)
+        )
 
     # Diamagnetic flux, from `constraints/diamagnetic_flux`, whose `reconstructed` the equilibrium post-processor calculates. GSFit fits a
     # single diamagnetic flux, `magnetics/diamagnetic_flux(0)`, which `Equilibrium.copy_from_magnetics_ids` copies in only when the fit
     # settings have a diamagnetic flux, recording where from in `source`
-    diamagnetic_flux_source: str = str(equilibrium.get(ep.time_slice[0].constraints.diamagnetic_flux.source))
+    diamagnetic_flux_source: str = str(equilibrium.get(equilibrium_paths.time_slice[0].constraints.diamagnetic_flux.source))
     diamagnetic_flux_settings: DiamagneticFlux | None = constraints_settings.diamagnetic_flux
     if diamagnetic_flux_source != "" and diamagnetic_flux_settings is not None:
         results["CONSTRAINTS"]["DIAMAG_FLUX"]["INCLUDE"] = np.int32(diamagnetic_flux_settings.include)
-        results["CONSTRAINTS"]["DIAMAG_FLUX"]["MEASURED"] = equilibrium.get(ep.time_slice[:].constraints.diamagnetic_flux.measured)
-        results["CONSTRAINTS"]["DIAMAG_FLUX"]["RECONSTRUCT"] = equilibrium.get(ep.time_slice[:].constraints.diamagnetic_flux.reconstructed)
-        results["CONSTRAINTS"]["DIAMAG_FLUX"]["WEIGHT"] = float(equilibrium.get(ep.time_slice[0].constraints.diamagnetic_flux.weight))
+        results["CONSTRAINTS"]["DIAMAG_FLUX"]["MEASURED"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.diamagnetic_flux.measured)
+        results["CONSTRAINTS"]["DIAMAG_FLUX"]["RECONSTRUCT"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.diamagnetic_flux.reconstructed)
+        results["CONSTRAINTS"]["DIAMAG_FLUX"]["WEIGHT"] = float(equilibrium.get(equilibrium_paths.time_slice[0].constraints.diamagnetic_flux.weight))
 
     # The PF coil currents, from `constraints/pf_current`, which `Equilibrium.copy_from_pf_active_ids` filled on every time-slice
-    pf_current_names = [str(pf_name) for pf_name in equilibrium.get(ep.time_slice[0].constraints.pf_current[:].name)]
+    pf_current_names = [str(pf_name) for pf_name in equilibrium.get(equilibrium_paths.time_slice[0].constraints.pf_current[:].name)]
     for pf_name in pf_current_names:
         # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["EXACT"]
         # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["INCLUDE"]
-        results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["MEASURED"] = equilibrium.get(ep.time_slice[:].constraints.pf_current[pf_name].measured)
-        # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["RECONSTRUCT"] = equilibrium.get(ep.time_slice[:].constraints.pf_current[i_pf].reconstructed)
-        # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["WEIGHT"] = equilibrium.get(ep.time_slice[:].constraints.pf_current[i_pf].weight)
+        results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["MEASURED"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pf_current[pf_name].measured)
+        # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["RECONSTRUCT"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pf_current[i_pf].reconstructed)
+        # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["WEIGHT"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pf_current[i_pf].weight)
 
-    # pf_current_measured = equilibrium.get(ep.time_slice[:].constraints.pf_current[:].measured)  # shape = (n_time, n_pf)
+    # pf_current_measured = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pf_current[:].measured)  # shape = (n_time, n_pf)
     # for i_pf, pf_name in enumerate(pf_current_names):
     #     # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["EXACT"]
     #     # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["INCLUDE"]
     #     results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["MEASURED"] = pf_current_measured[:, i_pf]
-    #     # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["RECONSTRUCT"] = equilibrium.get(ep.time_slice[:].constraints.pf_current[i_pf].reconstructed)
-    #     # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["WEIGHT"] = equilibrium.get(ep.time_slice[:].constraints.pf_current[i_pf].weight)
+    #     # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["RECONSTRUCT"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pf_current[i_pf].reconstructed)
+    #     # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["WEIGHT"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pf_current[i_pf].weight)
     # # # TODO: need to handle circuits vs coils better
     # # results["CONSTRAINTS"]["PF_CURRENT"]["BVL"]["MEASURED"] = pf_current_measured[:, pf_current_names.index("BVLT")]
     # # results["CONSTRAINTS"]["PF_CURRENT"]["DIV"]["MEASURED"] = pf_current_measured[:, pf_current_names.index("DIVT")]
@@ -501,10 +511,10 @@ def map_results_to_database(
     # The loops the equilibrium fits, and their degrees of freedom, are `constraints/pf_passive_current(:)/dof(:)`, which
     # `Equilibrium.copy_from_pf_passive_ids` made, the same on every time-slice. The fitted amplitudes are each time-slice's
     # `passive_dof_values`, NaN on a time-slice which failed, in that order, which is also the order of the Greens tables, `greens_tables/grid/pf_passive`
-    passive_dof_values: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].passive_dof_values)  # shape = [n_time, n_dof_total]
+    passive_dof_values: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].passive_dof_values)  # shape = [n_time, n_dof_total]
     # Each name is gathered into a numpy array of strings, which `tolist` turns into a list of `str`
-    loop_names: list[str] = pf_passive.get(pp.loop[:].name).tolist()
-    fitted_loop_names: list[str] = equilibrium.get(ep.time_slice[0].constraints.pf_passive_current[:].name).tolist()
+    loop_names: list[str] = pf_passive.get(pf_passive_paths.loop[:].name).tolist()
+    fitted_loop_names: list[str] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.pf_passive_current[:].name).tolist()
     n_fitted_loop: int = len(fitted_loop_names)
     i_dof_total: int = 0
     for i_fitted_loop in range(n_fitted_loop):
@@ -512,7 +522,7 @@ def map_results_to_database(
         # The loop, found in the pf_passive IDS by its name, which holds its filaments
         i_loop: int = loop_names.index(passive_name)
 
-        pf_passive_current = ep.time_slice[0].constraints.pf_passive_current[i_fitted_loop]
+        pf_passive_current = equilibrium_paths.time_slice[0].constraints.pf_passive_current[i_fitted_loop]
         dof_names: list[str] = equilibrium.get(pf_passive_current.dof[:].name).tolist()
         n_dof: int = len(dof_names)
         for i_dof in range(n_dof):
@@ -530,12 +540,12 @@ def map_results_to_database(
         # The filaments, which the pf_passive IDS describes as parallelograms from one corner (`oblique`), converted back into the centre, the
         # radial width and vertical height, and the angles of the sides from the R axis, zero for a side which is not sheared, which these nodes
         # have always held. This is the conversion `passive_filaments` does in `gsfit_rs`
-        oblique_r: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.r)  # [metre]
-        oblique_z: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.z)  # [metre]
-        oblique_length_alpha: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.length_alpha)  # [metre]
-        oblique_length_beta: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.length_beta)  # [metre]
-        oblique_alpha: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.alpha)  # [radian]
-        oblique_beta: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.beta)  # [radian]
+        oblique_r: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.r)  # [metre]
+        oblique_z: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.z)  # [metre]
+        oblique_length_alpha: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.length_alpha)  # [metre]
+        oblique_length_beta: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.length_beta)  # [metre]
+        oblique_alpha: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.alpha)  # [radian]
+        oblique_beta: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.beta)  # [radian]
         # The bottom side, inclined at `alpha` from the R axis, and the left side, inclined at `beta` from the Z axis, from the reference point,
         # the bottom left corner
         side_alpha_r: npt.NDArray[np.float64] = oblique_length_alpha * np.cos(oblique_alpha)  # [metre]
@@ -552,16 +562,20 @@ def map_results_to_database(
     # Pressure, from `constraints/pressure`, which `Equilibrium.copy_from_core_profiles_ids` makes from the core_profiles IDS when the fit
     # settings include pressure, one constraint per point of `core_profiles/profiles_2d`, the same on every time-slice. Their
     # `reconstructed` and `position/psi` the equilibrium post-processor calculates
-    pressure_names: npt.NDArray[np.str_] = equilibrium.get(ep.time_slice[0].constraints.pressure[:].name)
+    pressure_names: npt.NDArray[np.str_] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.pressure[:].name)
     n_pressure: int = len(pressure_names)
     if n_pressure > 0:
-        pressure_weight: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[0].constraints.pressure[:].weight)  # shape = [n_pressure]
-        pressure_position_r: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[0].constraints.pressure[:].position.r)  # shape = [n_pressure]
-        pressure_position_z: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[0].constraints.pressure[:].position.z)  # shape = [n_pressure]
+        pressure_weight: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.pressure[:].weight)  # shape = [n_pressure]
+        pressure_position_r: npt.NDArray[np.float64] = equilibrium.get(
+            equilibrium_paths.time_slice[0].constraints.pressure[:].position.r
+        )  # shape = [n_pressure]
+        pressure_position_z: npt.NDArray[np.float64] = equilibrium.get(
+            equilibrium_paths.time_slice[0].constraints.pressure[:].position.z
+        )  # shape = [n_pressure]
         # shape = [n_time, n_pressure]
-        pressure_measured: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.pressure[:].measured)
-        pressure_reconstructed: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.pressure[:].reconstructed)
-        pressure_position_psi: npt.NDArray[np.float64] = equilibrium.get(ep.time_slice[:].constraints.pressure[:].position.psi)
+        pressure_measured: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pressure[:].measured)
+        pressure_reconstructed: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pressure[:].reconstructed)
+        pressure_position_psi: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.pressure[:].position.psi)
 
         # Per-constraint nodes (keyed by constraint name)
         for i_pressure in range(n_pressure):

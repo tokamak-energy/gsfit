@@ -1,7 +1,7 @@
 import gsfit_rs
 import numpy as np
 import numpy.typing as npt
-from gsfit_rs.imas import equilibrium_paths as ep
+from gsfit_rs.imas import equilibrium_paths
 
 
 def greens_with_boundary_points(plasma: gsfit_rs.Equilibrium) -> npt.NDArray[np.float64]:
@@ -21,8 +21,8 @@ def greens_with_boundary_points(plasma: gsfit_rs.Equilibrium) -> npt.NDArray[np.
     """
 
     # `profiles_2d(0)` because GSFit solves on a single rectangular (R, Z) grid
-    r = plasma.get(ep.time_slice[0].profiles_2d[0].grid.dim1)
-    z = plasma.get(ep.time_slice[0].profiles_2d[0].grid.dim2)
+    r = plasma.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim1)
+    z = plasma.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim2)
     r_min = np.min(r)
     r_max = np.max(r)
     z_min = np.min(z)

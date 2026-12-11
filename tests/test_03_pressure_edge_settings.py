@@ -13,7 +13,7 @@ from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_pytho
 from gsfit.settings_schema import XSD_DIRECTORY_PATH
 from gsfit.settings_schema.python.gsfit_code_settings import GsfitCodeSettings
 from gsfit_rs import Equilibrium
-from gsfit_rs.imas import equilibrium_paths as ep
+from gsfit_rs.imas import equilibrium_paths
 
 SETTINGS_ROOT_PATH: Path = Path(__file__).resolve().parents[1] / "python" / "gsfit" / "settings"
 
@@ -55,7 +55,7 @@ def test_equilibrium_reads_pressure_edge_from_p_prime_settings(free: bool, regul
     )
 
     # The equilibrium records the settings it was built with in `code/parameters`
-    parameters: ElementTree.Element = ElementTree.fromstring(equilibrium.get(ep.code.parameters))
+    parameters: ElementTree.Element = ElementTree.fromstring(equilibrium.get(equilibrium_paths.code.parameters))
     free_element: ElementTree.Element | None = parameters.find(".//source_function_p_prime/pressure_edge/free")
     regularisation_weight_element: ElementTree.Element | None = parameters.find(".//source_function_p_prime/pressure_edge/regularisation_weight")
     assert free_element is not None and free_element.text == str(free).lower()
