@@ -4,12 +4,12 @@ import numpy.typing as npt
 from gsfit_rs.imas import equilibrium_paths
 
 
-def greens_with_boundary_points(plasma: gsfit_rs.Equilibrium) -> npt.NDArray[np.float64]:
+def greens_with_boundary_points(equilibrium: gsfit_rs.Equilibrium) -> npt.NDArray[np.float64]:
     """
     Calculate the Greens table with the boundary points.
     In this context "boundary" means the 2D (R, Z) grid, not the plasma boundary.
 
-    :param plasma: Equilibrium object containing the grid information.
+    :param equilibrium: Equilibrium object containing the grid information.
 
     Boundary points are ordered clockwise from the bottom left, i.e.
     * (bottom, left) = (r_min, z_min)
@@ -21,8 +21,8 @@ def greens_with_boundary_points(plasma: gsfit_rs.Equilibrium) -> npt.NDArray[np.
     """
 
     # `profiles_2d(0)` because GSFit solves on a single rectangular (R, Z) grid
-    r = plasma.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim1)
-    z = plasma.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim2)
+    r = equilibrium.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim1)
+    z = equilibrium.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim2)
     r_min = np.min(r)
     r_max = np.max(r)
     z_min = np.min(z)
