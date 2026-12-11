@@ -1,7 +1,7 @@
 import matplotlib.axes
 import numpy as np
 import numpy.typing as npt
-from gsfit_rs.imas import pf_passive_paths as pp
+from gsfit_rs.imas import pf_passive_paths
 
 from ..gsfit import Gsfit
 
@@ -28,14 +28,14 @@ def plot(
     # Fixed vessel grey (matches plot_elmag.py); drawn with no edge so filaments are not larger than reality
     facecolor: str = "#979A9A"
 
-    n_loop: int = len(pf_passive.get(pp.loop[:].name))
+    n_loop: int = len(pf_passive.get(pf_passive_paths.loop[:].name))
     for i_loop in range(n_loop):
-        filaments_r: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.r)  # [metre]
-        filaments_z: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.z)  # [metre]
-        filaments_length_alpha: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.length_alpha)  # [metre]
-        filaments_length_beta: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.length_beta)  # [metre]
-        filaments_alpha: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.alpha)  # [radian]
-        filaments_beta: npt.NDArray[np.float64] = pf_passive.get(pp.loop[i_loop].element[:].geometry.oblique.beta)  # [radian]
+        filaments_r: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.r)  # [metre]
+        filaments_z: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.z)  # [metre]
+        filaments_length_alpha: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.length_alpha)  # [metre]
+        filaments_length_beta: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.length_beta)  # [metre]
+        filaments_alpha: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.alpha)  # [radian]
+        filaments_beta: npt.NDArray[np.float64] = pf_passive.get(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.beta)  # [radian]
 
         n_filaments: int = filaments_r.shape[0]
         for i_filament in range(n_filaments):

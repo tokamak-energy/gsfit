@@ -1,6 +1,8 @@
 # Note, this example will only run inside Tokamak Energy's network
 
 from gsfit import Gsfit
+from gsfit.settings_schema.python.equilibrium.timeslices import Timeslices
+from gsfit.settings_schema.python.workflow import Workflow
 
 # pulseNo = 13662
 # 12739 = no ELMAG ??
@@ -10,7 +12,7 @@ for pulseNo in [11842]:
     pulseNo_write = pulseNo + 11_000_000  # Write to a "million" modelling pulse number
 
     # Construct the GSFit object
-    gsfit_controller = Gsfit(
+    gsfit_controller: Gsfit = Gsfit(
         pulseNo=pulseNo,
         run_name="RUN04",
         run_description="Same as RUN03, more equilibrium post-processing",
@@ -20,7 +22,7 @@ for pulseNo in [11842]:
         settings_path="st40_P2p3_calibrations",
         pulseNo_write=pulseNo_write,
     )
-    timeslices_settings = gsfit_controller.settings_xml.ids.equilibrium.timeslices
+    timeslices_settings: Timeslices = gsfit_controller.settings_xml.ids.equilibrium.timeslices
     # timeslices_settings.method = "user_defined"
     # timeslices_settings.user_defined = [143.0e-3]  # [second]
 
@@ -35,7 +37,7 @@ for pulseNo in [11842]:
     # Read the magnetic signals from before the digital filter, which MAG#BEST holds
     gsfit_controller.settings_xml.database_reader.method = "st40_mdsplus"
     # Every IDS's settings link to the same `workflow.xml`, so changing a tree's run here changes it for all of them
-    workflow = gsfit_controller.settings_xml.ids.magnetics.workflow
+    workflow: Workflow | None = gsfit_controller.settings_xml.ids.magnetics.workflow
     assert workflow is not None
     workflow.tree["MAG"].run_name = "BEST"
     workflow.tree["PSU2COIL"].run_name = "RUN02"

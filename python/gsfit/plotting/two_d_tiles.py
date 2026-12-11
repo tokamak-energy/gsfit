@@ -5,6 +5,8 @@ import numpy as np
 import numpy.typing as npt
 
 from ..gsfit import Gsfit
+from ..settings_schema.python.workflow import Workflow
+from ..settings_schema.python.workflow import WorkflowTree
 from .filament_corners import filament_corners
 
 
@@ -31,13 +33,13 @@ def plot(
     # imported by `gsfit.plotting`, so it is imported here rather than at the top of the file
     from st40_database import GetData
 
-    workflow = gsfit_controller.settings_xml.ids.wall.workflow
+    workflow: Workflow | None = gsfit_controller.settings_xml.ids.wall.workflow
     if workflow is None or not workflow.tree.contains_key("ELMAG"):
         raise ValueError(
             "The tiles are read from ST40's ELMAG tree, but `wall/wall.xml` does not link to a `workflow.xml` holding the ELMAG `tree`, "
             f"with database_reader = {gsfit_controller.settings_xml.database_reader.method}"
         )
-    elmag_settings = workflow.tree["ELMAG"]
+    elmag_settings: WorkflowTree = workflow.tree["ELMAG"]
 
     # A nil `pulseNo` reads the pulse being reconstructed
     if elmag_settings.pulseNo is None:

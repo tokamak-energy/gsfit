@@ -1,6 +1,6 @@
 import matplotlib.axes
 import numpy as np
-from gsfit_rs.imas import pf_active_paths as pp
+from gsfit_rs.imas import pf_active_paths
 
 from ..gsfit import Gsfit
 
@@ -32,12 +32,12 @@ def plot(
     """
     pf_active = gsfit_controller.pf_active
 
-    n_coils: int = len(pf_active.get(pp.coil[:].name))
+    n_coils: int = len(pf_active.get(pf_active_paths.coil[:].name))
     for i_coil in range(n_coils):
-        filaments_r = pf_active.get(pp.coil[i_coil].element[:].geometry.rectangle.r)  # [metre]
-        filaments_z = pf_active.get(pp.coil[i_coil].element[:].geometry.rectangle.z)  # [metre]
-        filaments_width = pf_active.get(pp.coil[i_coil].element[:].geometry.rectangle.width)  # [metre]
-        filaments_height = pf_active.get(pp.coil[i_coil].element[:].geometry.rectangle.height)  # [metre]
+        filaments_r = pf_active.get(pf_active_paths.coil[i_coil].element[:].geometry.rectangle.r)  # [metre]
+        filaments_z = pf_active.get(pf_active_paths.coil[i_coil].element[:].geometry.rectangle.z)  # [metre]
+        filaments_width = pf_active.get(pf_active_paths.coil[i_coil].element[:].geometry.rectangle.width)  # [metre]
+        filaments_height = pf_active.get(pf_active_paths.coil[i_coil].element[:].geometry.rectangle.height)  # [metre]
 
         n_filaments: int = filaments_r.shape[0]
         for i_filament in range(n_filaments):

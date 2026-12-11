@@ -5,6 +5,9 @@ import numpy.typing as npt
 
 from .database_readers.st40_mdsplus_with_digital_filter.setup_core_profiles import get_good_pressure_sensor_times
 from .gsfit import Gsfit
+from .settings_schema.python.core_profiles.core_profiles import CoreProfilesSettings
+from .settings_schema.python.equilibrium.equilibrium import EquilibriumSettings
+from .settings_schema.python.workflow import WorkflowTree
 
 
 class Gsfit_Ts(Gsfit):
@@ -45,7 +48,7 @@ class Gsfit_Ts(Gsfit):
             link_run_to_best=link_run_to_best,
         )
 
-        equilibrium_settings = self.settings_xml.ids.equilibrium
+        equilibrium_settings: EquilibriumSettings = self.settings_xml.ids.equilibrium
         # 1. Only reconstruct the time-slices where the pressure (TS) sensors are "good".
         #    `run` reads them from the PPTS tree; until then there are none
         equilibrium_settings.timeslices.method = "user_defined"
@@ -77,13 +80,13 @@ class Gsfit_Ts(Gsfit):
         **This method is specific to ST40's experimental MDSplus database.**
         """
 
-        core_profiles_settings = self.settings_xml.ids.core_profiles
+        core_profiles_settings: CoreProfilesSettings | None = self.settings_xml.ids.core_profiles
         if core_profiles_settings is None or core_profiles_settings.workflow is None or not core_profiles_settings.workflow.tree.contains_key("PPTS"):
             raise ValueError(
                 "`Gsfit_Ts` reconstructs the time-slices where the pressure sensors are good, which are read from the PPTS tree, so "
                 "`GSFIT_code_settings.xml` must link a `core_profiles.xml`, which links a `workflow.xml` holding the PPTS `tree`"
             )
-        ppts_settings = core_profiles_settings.workflow.tree["PPTS"]
+        ppts_settings: WorkflowTree = core_profiles_settings.workflow.tree["PPTS"]
 
         # A nil `pulseNo` reads the pulse being reconstructed
         if ppts_settings.pulseNo is None:
