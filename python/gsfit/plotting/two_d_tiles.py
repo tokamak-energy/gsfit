@@ -17,9 +17,9 @@ def plot(
     Plot the plasma facing tiles.
 
     The tile geometry is not stored in any IDS, so it is read directly from ST40's ELMAG MDSplus tree
-    under `LIMITER.TILES`, using the `elmag` workflow of the selected `database_reader`. The tiles are
-    (possibly sheared) parallelograms; the corner construction and colours follow the ST40 physics
-    viewer (`plot_elmag.py`).
+    under `LIMITER.TILES`, from the ELMAG run in the `workflow.xml` which `wall/wall.xml` links to:
+    the run the wall's limiter is read from. The tiles are (possibly sheared) parallelograms; the
+    corner construction and colours follow the ST40 physics viewer (`plot_elmag.py`).
 
     **This plotter is specific to ST40's experimental MDSplus database.**
 
@@ -31,19 +31,20 @@ def plot(
     # imported by `gsfit.plotting`, so it is imported here rather than at the top of the file
     from st40_database import GetData
 
-    database_reader_settings = gsfit_controller.settings["GSFIT_code_settings.json"]["database_reader"]
-    database_reader_method = database_reader_settings["method"]
-    workflow = database_reader_settings.get(database_reader_method, {}).get("workflow", {})
-    if "elmag" not in workflow:
-        raise ValueError(f"The tiles are read from ST40's ELMAG tree, but database_reader={database_reader_method} has no `elmag` workflow")
+    workflow = gsfit_controller.settings_xml.ids.wall.workflow
+    if workflow is None or not workflow.tree.contains_key("ELMAG"):
+        raise ValueError(
+            "The tiles are read from ST40's ELMAG tree, but `wall/wall.xml` does not link to a `workflow.xml` holding the ELMAG `tree`, "
+            f"with database_reader = {gsfit_controller.settings_xml.database_reader.method}"
+        )
+    elmag_settings = workflow.tree["ELMAG"]
 
-    # `pulseNo = null` means "use the shot's pulse"
-    if workflow["elmag"]["pulseNo"] is None:
-        elmag_pulseNo = gsfit_controller.pulseNo
+    # A nil `pulseNo` reads the pulse being reconstructed
+    if elmag_settings.pulseNo is None:
+        elmag_pulseNo: int = gsfit_controller.pulseNo
     else:
-        elmag_pulseNo = workflow["elmag"]["pulseNo"]
-    elmag_run_name = workflow["elmag"]["run_name"]
-    elmag = GetData(elmag_pulseNo, f"ELMAG#{elmag_run_name}", is_fail_quiet=False)
+        elmag_pulseNo = elmag_settings.pulseNo
+    elmag = GetData(elmag_pulseNo, f"ELMAG#{elmag_settings.run_name}", is_fail_quiet=False)
 
     tiles_r = typing.cast(npt.NDArray[np.float64], elmag.get("LIMITER.TILES.R"))  # [metre]
     tiles_z = typing.cast(npt.NDArray[np.float64], elmag.get("LIMITER.TILES.Z"))  # [metre]
