@@ -957,7 +957,7 @@ def calculate_plasma_current_components(
 
     and the electron collisionality, `nu_e*`, which the bootstrap current and the neoclassical conductivity take, is written to the kinetic
     profiles, as `core_profiles/profiles_1d(:)/electrons/collisionality_norm`, at the points of their own grid; it is infinite on the
-    magnetic axis, and NaN where the equilibrium's `q` is NaN, as on the boundary.
+    magnetic axis, and NaN where the equilibrium's `q` is NaN, as on a diverted boundary.
 
     A time-slice the solver could not use, or without the kinetic profiles, or the neutral beams' source, which a component needs at its
     time, has NaN in that component. The sources written are on the equilibrium's flux surfaces and times, and every source of

@@ -71,10 +71,17 @@ mod tests {
     /// whatever the discretisation
     #[test]
     fn uniform_f_scales_the_vacuum_toroidal_flux() {
-        // psi = 1 - a rho ** 2 about (0.5, 0), with the boundary at psi = 0
+        // psi = 1 - a rho ** 2 about (0.5, 0), with a limited boundary at rho = 0.2, whose outline is a polygon inscribed in that circle
         let a: f64 = 25.0;
-        let mut time_slice: EquilibriumTimeSlice = time_slice_with_elliptical_psi(0.5, 0.0, a, 0.0, a);
-        time_slice.boundary.psi = 1.0 - a * 0.2_f64.powi(2);
+        let mag_r: f64 = 0.5;
+        let minor_radius: f64 = 0.2;
+        let mut time_slice: EquilibriumTimeSlice = time_slice_with_elliptical_psi(mag_r, 0.0, a, 0.0, a);
+        time_slice.boundary.psi = 1.0 - a * minor_radius.powi(2);
+        time_slice.boundary.r#type = 0;
+        let n_outline: usize = 2001;
+        let outline_theta: Array1<f64> = Array1::linspace(0.0, 2.0 * PI, n_outline);
+        time_slice.boundary.outline.r = outline_theta.mapv(|theta: f64| mag_r + minor_radius * theta.cos());
+        time_slice.boundary.outline.z = outline_theta.mapv(|theta: f64| minor_radius * theta.sin());
         let psi_norm_profile: Array1<f64> = array![0.0, 0.25, 0.5, 0.75, 1.0];
         let n_psi_norm: usize = psi_norm_profile.len();
         let psi_a: f64 = time_slice.global_quantities.psi_magnetic_axis;

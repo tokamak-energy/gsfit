@@ -23,7 +23,7 @@ pub(super) const F_PARAMAGNETIC: f64 = 0.02;
 ///   current, so `psi_norm = ((r - R_AXIS) ** 2 + z ** 2) / MINOR_RADIUS ** 2`
 /// * the pressure `p = PRESSURE_AXIS (1 - psi_norm) ** 2`, in `profiles_1d/dpressure_dpsi`
 /// * `F = R_AXIS B0 (1 + F_PARAMAGNETIC (1 - psi_norm))`, the vacuum field on the boundary, with `profiles_1d/f_df_dpsi`
-/// * `q` NaN on the boundary, as the post-processor leaves it
+/// * `q` NaN on the boundary, as the post-processor leaves it on a diverted boundary
 ///
 /// Not a solution of the Grad-Shafranov equation, but enough to trace and average over.
 pub(super) fn circular_equilibrium(times: &[f64]) -> EquilibriumIds {

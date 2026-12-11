@@ -20,8 +20,8 @@ use ndarray::{Array1, Array2};
 /// before interpolating, because it can sit a rounding error outside `[0, 1]`; the reasons are the
 /// ones set out in `profiles_2d/phi.rs`.
 ///
-/// `profiles_1d/q` is deliberately `NaN` at `psi_norm = 1`, where a diverted plasma's safety factor
-/// is singular, so the mid-plane points in the last interval of the profile are `NaN` too.
+/// For a diverted plasma `profiles_1d/q` is deliberately `NaN` at `psi_norm = 1`, where its safety
+/// factor is singular, so the mid-plane points in the last interval of the profile are `NaN` too.
 ///
 /// # Arguments
 /// * `time_slice` - the solved time-slice; `profiles_1d_r_midplane/q` is written into it

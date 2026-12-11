@@ -147,6 +147,10 @@ def map_results_to_database(
         dpressure_dpsi: npt.NDArray[np.float64] = np.interp(
             psi_norm_geqdsk, psi_norm, equilibrium.get(time_slice.profiles_1d.dpressure_dpsi)
         )  # [pascal / weber]
+        # For a diverted plasma we deliberately do not include `q` at `psi_norm = 1`: the boundary passes through an X-point, where the
+        # poloidal field is zero, so `q` is infinite there, and GSFit leaves it NaN rather than writing an arbitrary, grid-dependent
+        # finite value. Interpolating carries the NaN into every point in GSFit's last `psi_norm` interval, so `qpsi` ends in NaN.
+        # A limited plasma's `q` is finite at `psi_norm = 1`, and is written.
         q: npt.NDArray[np.float64] = np.interp(psi_norm_geqdsk, psi_norm, equilibrium.get(time_slice.profiles_1d.q))  # [dimensionless]
 
         boundary_r: npt.NDArray[np.float64] = np.asarray(equilibrium.get(time_slice.boundary.outline.r), dtype=np.float64)  # [metre]

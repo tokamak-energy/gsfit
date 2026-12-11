@@ -95,8 +95,8 @@ pub(super) fn ions_collisionality(
 /// `psi_norm = rho_pol_norm ** 2`, in which it is smooth on the magnetic axis, and `r_inboard` and `r_outboard` linearly in
 /// `rho_pol_norm`, in which they are close to linear there: the minor radius grows as `sqrt(psi_norm)`, so interpolated in `psi_norm` it
 /// would be too small inside the innermost surface, and `nu_e*`, which goes as `epsilon ** -1.5`, too large. `nu_e*` is infinite on the
-/// magnetic axis, where the inverse aspect ratio is zero, and NaN where `q` is NaN, as on the boundary, where the post-processor leaves it
-/// NaN.
+/// magnetic axis, where the inverse aspect ratio is zero, and NaN where `q` is NaN, as on a diverted boundary, where the post-processor
+/// leaves it NaN.
 ///
 /// A `profiles_1d(itime)` without a usable equilibrium time-slice at its time, or with a negative `code/output_flag`, is not changed.
 ///

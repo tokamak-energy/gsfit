@@ -547,24 +547,6 @@ pub struct SettingsEquilibriumPressure {
     /// Free text, about the pressure constraints; not used by the fit. Needed when `include` is true.
     /// `None` when the element is left out.
     pub comment: Option<String>,
-    /// Synthetic pressure constraints from the FreeGSNKE equilibria. Needed by the freegsnke reader when `include` is true.
-    /// `None` when the element is left out.
-    pub synthetic: Option<SettingsEquilibriumSynthetic>,
-}
-
-/// Synthetic pressure constraints, from the pressure profile of the FreeGSNKE equilibria, along the midplane outboard of the magnetic axis. Read by the freegsnke reader.
-///
-/// Read from the element `equilibrium_settings/constraints/pressure/pressure/synthetic`, of the XML schema type `Synthetic`, declared in `python/gsfit/settings_schema/xsd/equilibrium/constraints_pressure.xsd`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct SettingsEquilibriumSynthetic {
-    /// Major radius of the first sensor, relative to the magnetic axis. [metre]
-    pub r_start: f64,
-    /// Major radius of the last sensor, relative to the magnetic axis. [metre]
-    pub r_end: f64,
-    /// Number of sensors, evenly spaced from r_start to r_end.
-    pub n_sensors: usize,
-    /// Pressures at or below this are ignored, e.g. those of sensors outside the plasma. A sensor with none above it gets no constraint. [pascal]
-    pub minimum_pressure: f64,
 }
 
 /// Fitting settings for one Rogowski coil.
@@ -2197,7 +2179,6 @@ fn read_settings_equilibrium_pressure(node: Node<'_, '_>, path: &str) -> Result<
     let mut expected_value: Option<f64> = None;
     let mut weight: Option<f64> = None;
     let mut comment: Option<String> = None;
-    let mut synthetic: Option<SettingsEquilibriumSynthetic> = None;
     for child in child_elements(node, path)? {
         let child_name: &str = child.tag_name().name();
         let child_path: String = format!("{path}/{child_name}");
@@ -2232,12 +2213,6 @@ fn read_settings_equilibrium_pressure(node: Node<'_, '_>, path: &str) -> Result<
                 }
                 comment = Some(read_string(child, &child_path)?);
             }
-            "synthetic" => {
-                if synthetic.is_some() {
-                    return Err(repeated_element(&child_path));
-                }
-                synthetic = Some(read_settings_equilibrium_synthetic(child, &child_path)?);
-            }
             _ => return Err(unexpected_element(&child_path, GENERATOR_PATH)),
         }
     }
@@ -2248,53 +2223,6 @@ fn read_settings_equilibrium_pressure(node: Node<'_, '_>, path: &str) -> Result<
         expected_value,
         weight,
         comment,
-        synthetic,
-    })
-}
-
-/// Read `SettingsEquilibriumSynthetic` from its XML element, whose path is `path`
-fn read_settings_equilibrium_synthetic(node: Node<'_, '_>, path: &str) -> Result<SettingsEquilibriumSynthetic, String> {
-    let mut r_start: Option<f64> = None;
-    let mut r_end: Option<f64> = None;
-    let mut n_sensors: Option<usize> = None;
-    let mut minimum_pressure: Option<f64> = None;
-    for child in child_elements(node, path)? {
-        let child_name: &str = child.tag_name().name();
-        let child_path: String = format!("{path}/{child_name}");
-        match child_name {
-            "r_start" => {
-                if r_start.is_some() {
-                    return Err(repeated_element(&child_path));
-                }
-                r_start = Some(read_double(child, &child_path)?);
-            }
-            "r_end" => {
-                if r_end.is_some() {
-                    return Err(repeated_element(&child_path));
-                }
-                r_end = Some(read_double(child, &child_path)?);
-            }
-            "n_sensors" => {
-                if n_sensors.is_some() {
-                    return Err(repeated_element(&child_path));
-                }
-                n_sensors = Some(read_unsigned_integer(child, &child_path)?);
-            }
-            "minimum_pressure" => {
-                if minimum_pressure.is_some() {
-                    return Err(repeated_element(&child_path));
-                }
-                minimum_pressure = Some(read_double(child, &child_path)?);
-            }
-            _ => return Err(unexpected_element(&child_path, GENERATOR_PATH)),
-        }
-    }
-
-    Ok(SettingsEquilibriumSynthetic {
-        r_start: r_start.ok_or_else(|| missing_element(&format!("{path}/r_start")))?,
-        r_end: r_end.ok_or_else(|| missing_element(&format!("{path}/r_end")))?,
-        n_sensors: n_sensors.ok_or_else(|| missing_element(&format!("{path}/n_sensors")))?,
-        minimum_pressure: minimum_pressure.ok_or_else(|| missing_element(&format!("{path}/minimum_pressure")))?,
     })
 }
 

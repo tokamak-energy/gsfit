@@ -29,7 +29,7 @@ const NBI_IDENTIFIER_INDEX: i32 = 2;
 ///
 /// with `Z_b` the beam ions' charge, the source's `species/ion/z_ion`, and `L31` Redl's coefficient of the pressure gradient, with the same
 /// trapped fraction, `f_t`, electron collisionality, `nu_e*`, and `Z_eff` as the bootstrap current (`current_bootstrap`). On the magnetic
-/// axis `f_t = 0`, and where `nu_e*` is infinite, as on the boundary, where the equilibrium's `q` is NaN, `L31` tends to zero, so the factor
+/// axis `f_t = 0`, and where `nu_e*` is infinite, as on a diverted boundary, where the equilibrium's `q` is NaN, `L31` tends to zero, so the factor
 /// is `1 - Z_b / Z_eff` there.
 ///
 /// `<J_fast . B>` is interpolated onto the flux surfaces linearly in `psi_norm = rho_pol_norm ** 2`, and is NaN outside the source's grid.
@@ -223,7 +223,7 @@ fn j_dot_b_on_time_slice(
             let r_outboard: f64 = equilibrium_profiles_1d.r_outboard[i_psi_norm];
             let epsilon: f64 = (r_outboard - r_inboard) / (r_outboard + r_inboard);
             let r_major: f64 = 0.5 * (r_outboard + r_inboard);
-            // The post-processor leaves `q` NaN on the boundary, as it is infinite on a separatrix
+            // The post-processor leaves `q` NaN on a diverted boundary, as it is infinite on the separatrix
             let q: f64 = if i_psi_norm == n_psi_norm - 1 && equilibrium_profiles_1d.q[i_psi_norm].is_nan() {
                 f64::INFINITY
             } else {

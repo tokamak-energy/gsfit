@@ -38,7 +38,6 @@ class Pressure:
     :param expected_value: The typical size of the measured pressure. The fit divides the residual by it. Needed when `include` is true. [pascal]
     :param weight: Relative weight of each pressure constraint in the fit. Its least-squares weight is weight / expected_value. Needed when `include` is true. [dimensionless]
     :param comment: Free text, about the pressure constraints; not used by the fit. Needed when `include` is true.
-    :param synthetic: Synthetic pressure constraints from the FreeGSNKE equilibria. Needed by the freegsnke reader when `include` is true.
     """
 
     include: bool
@@ -46,21 +45,3 @@ class Pressure:
     expected_value: float | None = None  # [pascal]
     weight: float | None = None  # [dimensionless]
     comment: str | None = None
-    synthetic: Synthetic | None = None
-
-
-@dataclass(kw_only=True)
-class Synthetic:
-    """
-    Synthetic pressure constraints, from the pressure profile of the FreeGSNKE equilibria, along the midplane outboard of the magnetic axis. Read by the freegsnke reader.
-
-    :param r_start: Major radius of the first sensor, relative to the magnetic axis. [metre]
-    :param r_end: Major radius of the last sensor, relative to the magnetic axis. [metre]
-    :param n_sensors: Number of sensors, evenly spaced from r_start to r_end.
-    :param minimum_pressure: Pressures at or below this are ignored, e.g. those of sensors outside the plasma. A sensor with none above it gets no constraint. [pascal]
-    """
-
-    r_start: float  # [metre]
-    r_end: float  # [metre]
-    n_sensors: int
-    minimum_pressure: float  # [pascal]

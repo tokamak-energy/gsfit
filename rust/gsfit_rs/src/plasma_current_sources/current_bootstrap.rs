@@ -209,7 +209,7 @@ fn j_dot_b_on_time_slice(
         let r_outboard: f64 = equilibrium_profiles_1d.r_outboard[i_psi_norm];
         let epsilon: f64 = (r_outboard - r_inboard) / (r_outboard + r_inboard);
         let r_major: f64 = 0.5 * (r_outboard + r_inboard);
-        // The post-processor leaves `q` NaN on the boundary, as it is infinite on a separatrix
+        // The post-processor leaves `q` NaN on a diverted boundary, as it is infinite on the separatrix
         let q: f64 = if i_psi_norm == n_psi_norm - 1 && equilibrium_profiles_1d.q[i_psi_norm].is_nan() {
             f64::INFINITY
         } else {

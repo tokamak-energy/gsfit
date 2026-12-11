@@ -85,53 +85,6 @@
 
     <!-- ================================= Complex types ================================= -->
 
-    <xs:complexType name="Synthetic">
-        <xs:annotation>
-            <xs:documentation>
-                Synthetic pressure constraints, from the pressure profile of the FreeGSNKE equilibria, along the midplane outboard of the magnetic axis. Read by the freegsnke reader.
-            </xs:documentation>
-        </xs:annotation>
-        <xs:all>
-            <xs:element name="r_start" type="FiniteDouble">
-                <xs:annotation>
-                    <xs:documentation>
-                        Major radius of the first sensor, relative to the magnetic axis.
-                    </xs:documentation>
-                    <xs:appinfo>
-                        <units>metre</units>
-                    </xs:appinfo>
-                </xs:annotation>
-            </xs:element>
-            <xs:element name="r_end" type="FiniteDouble">
-                <xs:annotation>
-                    <xs:documentation>
-                        Major radius of the last sensor, relative to the magnetic axis.
-                    </xs:documentation>
-                    <xs:appinfo>
-                        <units>metre</units>
-                    </xs:appinfo>
-                </xs:annotation>
-            </xs:element>
-            <xs:element name="n_sensors" type="xs:nonNegativeInteger">
-                <xs:annotation>
-                    <xs:documentation>
-                        Number of sensors, evenly spaced from r_start to r_end.
-                    </xs:documentation>
-                </xs:annotation>
-            </xs:element>
-            <xs:element name="minimum_pressure" type="FiniteNonNegativeDouble">
-                <xs:annotation>
-                    <xs:documentation>
-                        Pressures at or below this are ignored, e.g. those of sensors outside the plasma. A sensor with none above it gets no constraint.
-                    </xs:documentation>
-                    <xs:appinfo>
-                        <units>pascal</units>
-                    </xs:appinfo>
-                </xs:annotation>
-            </xs:element>
-        </xs:all>
-    </xs:complexType>
-
     <xs:complexType name="Pressure">
         <xs:annotation>
             <xs:documentation>
@@ -177,13 +130,6 @@
                 <xs:annotation>
                     <xs:documentation>
                         Free text, about the pressure constraints; not used by the fit. Needed when `include` is true.
-                    </xs:documentation>
-                </xs:annotation>
-            </xs:element>
-            <xs:element name="synthetic" type="Synthetic" minOccurs="0">
-                <xs:annotation>
-                    <xs:documentation>
-                        Synthetic pressure constraints from the FreeGSNKE equilibria. Needed by the freegsnke reader when `include` is true.
                     </xs:documentation>
                 </xs:annotation>
             </xs:element>

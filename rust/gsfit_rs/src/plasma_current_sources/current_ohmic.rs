@@ -30,8 +30,8 @@ const IDENTIFIER_DESCRIPTION: &str = "Source from ohmic heating";
 /// [siemens / metre, with `T_e` in electron_volt], reduced by the trapped electrons, which carry no current, with Redl's equations 17 and 18,
 /// `sigma_neo = sigma_spitzer F33(f_t, nu_e*, Z_eff)`. `f_t` is Lin-Liu and Miller's trapped fraction (`trapped_fraction.rs`) and `nu_e*`
 /// the electron collisionality (`collisionality.rs`), with the inverse aspect ratio and major radius of each surface from its radii at the
-/// height of the magnetic axis, as in the bootstrap current. On the magnetic axis, and on the boundary, where the equilibrium's `q` is NaN
-/// as it is infinite on a separatrix, `nu_e*` is infinite, no electron is trapped, and `sigma_neo = sigma_spitzer`.
+/// height of the magnetic axis, as in the bootstrap current. On the magnetic axis, and on a diverted boundary, where the equilibrium's `q` is
+/// NaN as it is infinite on the separatrix, `nu_e*` is infinite, no electron is trapped, and `sigma_neo = sigma_spitzer`.
 ///
 /// `<E . B>` is the kinetic profiles' `core_profiles/profiles_1d(itime)/e_field/parallel` times their `core_profiles/vacuum_toroidal_field/b0`.
 /// Without it, only the conductivity is written, and the current is NaN.
@@ -201,7 +201,7 @@ fn conductivity_on_time_slice(
         let r_outboard: f64 = equilibrium_profiles_1d.r_outboard[i_psi_norm];
         let epsilon: f64 = (r_outboard - r_inboard) / (r_outboard + r_inboard);
         let r_major: f64 = 0.5 * (r_outboard + r_inboard);
-        // The post-processor leaves `q` NaN on the boundary, as it is infinite on a separatrix
+        // The post-processor leaves `q` NaN on a diverted boundary, as it is infinite on the separatrix
         let q: f64 = if i_psi_norm == n_psi_norm - 1 && equilibrium_profiles_1d.q[i_psi_norm].is_nan() {
             f64::INFINITY
         } else {
