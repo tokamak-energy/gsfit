@@ -138,6 +138,7 @@ pub fn calculate(time_slice: &mut EquilibriumTimeSlice, constant_values: &Consta
 ///
 /// # Returns
 /// * `d_psi_d_r` - [weber / metre]
+#[allow(clippy::too_many_arguments)]
 fn d_psi_d_r_at(
     r: &Array1<f64>,
     z: &Array1<f64>,

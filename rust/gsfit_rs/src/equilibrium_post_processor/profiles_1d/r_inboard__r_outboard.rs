@@ -354,7 +354,7 @@ mod tests {
         time_slice.boundary.psi = 3.0;
         time_slice.profiles_2d = vec![profiles_2d];
 
-        return time_slice;
+        time_slice
     }
 
     #[test]

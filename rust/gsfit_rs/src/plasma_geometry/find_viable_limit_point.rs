@@ -23,6 +23,7 @@ use ndarray_stats::QuantileExt;
 ///
 /// # Returns
 /// * `BoundaryContour` - A `BoundaryContour` object representing the plasma boundary
+#[allow(clippy::too_many_arguments)]
 pub fn find_viable_limit_point(
     r: &Array1<f64>,
     z: &Array1<f64>,

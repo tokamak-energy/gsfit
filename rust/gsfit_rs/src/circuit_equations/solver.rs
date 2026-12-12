@@ -52,7 +52,6 @@ struct CircuitEquationModel {
     pf_current_prescribed_current_derivative_interpolators: Vec<interpolation::Dim1Linear>, // d(I_PF_I)/d(t)
     n_current_prescribed: usize,
     n_voltage_prescribed: usize,
-    n_passive_filaments: usize,
     n_plasma: usize,
     n_states: usize,
     state_identifiers: Vec<StateIdentifier>,
@@ -217,12 +216,12 @@ impl CircuitEquationModel {
         let mut mutual_11: Array2<f64> = Array2::from_elem((n_current_prescribed, n_current_prescribed), f64::NAN);
         let mut mutual_12: Array2<f64> = Array2::from_elem((n_current_prescribed, n_voltage_prescribed), f64::NAN);
         let mut mutual_13: Array2<f64> = Array2::from_elem((n_current_prescribed, n_passive_filaments), f64::NAN);
-        let mut mutual_14: Array2<f64> = Array2::from_elem((n_current_prescribed, n_plasma), f64::NAN); // plasma
+        let mutual_14: Array2<f64> = Array2::from_elem((n_current_prescribed, n_plasma), f64::NAN); // plasma
 
         let mut mutual_21: Array2<f64> = Array2::from_elem((n_voltage_prescribed, n_current_prescribed), f64::NAN);
         let mut mutual_22: Array2<f64> = Array2::from_elem((n_voltage_prescribed, n_voltage_prescribed), f64::NAN);
         let mut mutual_23: Array2<f64> = Array2::from_elem((n_voltage_prescribed, n_passive_filaments), f64::NAN);
-        let mut mutual_24: Array2<f64> = Array2::from_elem((n_voltage_prescribed, n_plasma), f64::NAN); // plasma
+        let mutual_24: Array2<f64> = Array2::from_elem((n_voltage_prescribed, n_plasma), f64::NAN); // plasma
 
         let mutual_31: Array2<f64>; // symmetric with mutual_13; shape = (n_passive_filaments, n_current_prescribed)
         let mutual_32: Array2<f64>; // symmetric with mutual_23; shape = (n_passive_filaments, n_voltage_prescribed)
@@ -241,17 +240,17 @@ impl CircuitEquationModel {
         let mutual_33: Array2<f64> = Greens::conductor_to_self(&passive_conductor, conductor_model.clone())
             .and_then(|greens_calculator: Greens| greens_calculator.psi())
             .expect("Failed to calculate the mutual inductances between the passive filaments"); // shape = (n_passive_filaments, n_passive_filaments)
-        let mut mutual_34: Array2<f64> = Array2::from_elem((n_passive_filaments, n_plasma), f64::NAN); // plasma
+        let mutual_34: Array2<f64> = Array2::from_elem((n_passive_filaments, n_plasma), f64::NAN); // plasma
 
-        let mut mutual_41: Array2<f64> = Array2::from_elem((n_plasma, n_current_prescribed), f64::NAN);
-        let mut mutual_42: Array2<f64> = Array2::from_elem((n_plasma, n_voltage_prescribed), f64::NAN);
-        let mut mutual_43: Array2<f64> = Array2::from_elem((n_plasma, n_passive_filaments), f64::NAN);
-        let mut mutual_44: Array2<f64> = Array2::from_elem((n_plasma, n_plasma), f64::NAN); // plasma
+        let mutual_41: Array2<f64> = Array2::from_elem((n_plasma, n_current_prescribed), f64::NAN);
+        let mutual_42: Array2<f64> = Array2::from_elem((n_plasma, n_voltage_prescribed), f64::NAN);
+        let mutual_43: Array2<f64> = Array2::from_elem((n_plasma, n_passive_filaments), f64::NAN);
+        let mutual_44: Array2<f64> = Array2::from_elem((n_plasma, n_plasma), f64::NAN); // plasma
 
         let mut res_1: Array2<f64> = Array2::zeros((n_current_prescribed, n_current_prescribed)); // PF_I
         let mut res_2: Array2<f64> = Array2::zeros((n_voltage_prescribed, n_voltage_prescribed)); // PF_V
         let mut res_3: Array2<f64> = Array2::zeros((n_passive_filaments, n_passive_filaments)); // passives
-        let mut res_4: Array2<f64> = Array2::zeros((n_plasma, n_plasma)); // plasma
+        let res_4: Array2<f64> = Array2::zeros((n_plasma, n_plasma)); // plasma
 
         // Each PF coil's filaments, `element(i2)/geometry/rectangle`, described from their centres. As obliques they are described from
         // their corners at the smallest r and z, with both angles zero
@@ -465,7 +464,6 @@ impl CircuitEquationModel {
         CircuitEquationModel {
             n_current_prescribed,
             n_voltage_prescribed,
-            n_passive_filaments,
             n_plasma,
             n_states: n_voltage_prescribed + n_passive_filaments + n_current_prescribed + n_plasma,
             state_space_matrix_a,
@@ -828,9 +826,6 @@ pub fn solve_circuit_equations(
                 index_pf_current_counter += 1;
             }
             CurrentSourceType::Beta => {
-                let circuit_name: &String = &state_identifier.circuit_name;
-                // println!("Storing results for Beta: {}", circuit_name);
-
                 // TODO
             }
         }

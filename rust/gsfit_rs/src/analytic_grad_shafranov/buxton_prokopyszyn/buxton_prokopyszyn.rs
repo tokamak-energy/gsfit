@@ -508,12 +508,11 @@ impl Problem {
         let n_fit: usize = fits.len();
         let mut kept: Option<Solution> = None;
         'fit_loop: for i_fit in 0..n_fit {
-            if i_fit > 0 {
-                if let Some(solution) = &kept {
-                    if solution.gs_residual <= 1.0e-12 {
-                        break 'fit_loop;
-                    }
-                }
+            if i_fit > 0
+                && let Some(solution) = &kept
+                && solution.gs_residual <= 1.0e-12
+            {
+                break 'fit_loop;
             }
             let options: PerturbationOptions = PerturbationOptions {
                 n_wave: self.n_wave,
@@ -946,10 +945,10 @@ impl BuxtonProkopyszyn {
                 "n_boundary_lawson_iteration_max = {n_boundary_lawson_iteration_max}: Lawson's weighting needs LcfsPoints; use 0 with a model surface"
             )));
         }
-        if let Some(ip) = ip {
-            if !(ip.is_finite() && ip != 0.0) {
-                return Err(error(format!("ip must be finite and non-zero, not {ip}")));
-            }
+        if let Some(ip) = ip
+            && !(ip.is_finite() && ip != 0.0)
+        {
+            return Err(error(format!("ip must be finite and non-zero, not {ip}")));
         }
         if !(r0.is_finite() && r0 > 0.0) {
             return Err(error(format!("r0 must be finite and positive, not {r0}")));

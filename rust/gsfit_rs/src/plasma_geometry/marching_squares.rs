@@ -61,8 +61,7 @@ pub fn marching_squares(
 
                 let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                     cubic_interpolation(left_r, left_psi, left_d_psi_d_r, right_r, right_psi, right_d_psi_d_r, psi_b);
-                if cubic_interpolation_or_error.is_ok() {
-                    let cubic_interpolation_r: Array1<f64> = cubic_interpolation_or_error.unwrap();
+                if let Ok(cubic_interpolation_r) = cubic_interpolation_or_error {
                     if cubic_interpolation_r.len() != 1 {
                         println!("Warning: Found {} crossing points, in left to right march", cubic_interpolation_r.len());
                     }
@@ -89,9 +88,7 @@ pub fn marching_squares(
 
                 let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                     cubic_interpolation(bottom_z, bottom_psi, bottom_d_psi_d_z, top_z, top_psi, top_d_psi_d_z, psi_b);
-                if cubic_interpolation_or_error.is_ok() {
-                    let cubic_interpolation_z: Array1<f64> = cubic_interpolation_or_error.unwrap();
-
+                if let Ok(cubic_interpolation_z) = cubic_interpolation_or_error {
                     // TODO: after some testing, it would appear that the difference between cubic_interpolation_z[0] and cubic_interpolation_z[1]
                     // doesn't affect anything?
 
@@ -254,8 +251,7 @@ pub fn marching_squares(
             let right_d_psi_d_r: f64 = d_psi_d_r_2d[(i_z_from, i_r_to)];
             let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                 cubic_interpolation(left_r, left_psi, left_d_psi_d_r, right_r, right_psi, right_d_psi_d_r, psi_b);
-            if cubic_interpolation_or_error.is_ok() {
-                let cubic_interpolation_r: Array1<f64> = cubic_interpolation_or_error.unwrap();
+            if let Ok(cubic_interpolation_r) = cubic_interpolation_or_error {
                 for i_r in 0..cubic_interpolation_r.len() {
                     boundary_points_near_xpt_r.push(cubic_interpolation_r[i_r]);
                     boundary_points_near_xpt_z.push(z[i_z_from]);
@@ -271,8 +267,7 @@ pub fn marching_squares(
             let top_d_psi_d_z: f64 = d_psi_d_z_2d[(i_z_to, i_r_from)];
             let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                 cubic_interpolation(bottom_z, bottom_psi, bottom_d_psi_d_z, top_z, top_psi, top_d_psi_d_z, psi_b);
-            if cubic_interpolation_or_error.is_ok() {
-                let cubic_interpolation_z: Array1<f64> = cubic_interpolation_or_error.unwrap();
+            if let Ok(cubic_interpolation_z) = cubic_interpolation_or_error {
                 for i_z in 0..cubic_interpolation_z.len() {
                     boundary_points_near_xpt_r.push(r[i_r_from]);
                     boundary_points_near_xpt_z.push(cubic_interpolation_z[i_z]);
@@ -313,9 +308,10 @@ pub fn marching_squares(
         boundary_points_near_xpt_z_sorted.push(boundary_points_near_xpt_z[i]);
     }
 
-    let mut first_and_last_boundary_points: Vec<(f64, f64)> = Vec::new();
-    first_and_last_boundary_points.push((boundary_points_near_xpt_r_sorted[0], boundary_points_near_xpt_z_sorted[0]));
-    first_and_last_boundary_points.push((boundary_points_near_xpt_r_sorted[1], boundary_points_near_xpt_z_sorted[1]));
+    let first_and_last_boundary_points: Vec<(f64, f64)> = vec![
+        (boundary_points_near_xpt_r_sorted[0], boundary_points_near_xpt_z_sorted[0]),
+        (boundary_points_near_xpt_r_sorted[1], boundary_points_near_xpt_z_sorted[1]),
+    ];
 
     let mut boundary_sorted_r: Vec<f64> = Vec::new();
     let mut boundary_sorted_z: Vec<f64> = Vec::new();
@@ -357,6 +353,7 @@ pub fn marching_squares(
 /// Check if two line segments intersect
 /// Segment 1: (r1, z1) to (r2, z2)
 /// Segment 2: (r3, z3) to (r4, z4)
+#[allow(clippy::too_many_arguments)]
 fn segments_intersect(r1: f64, z1: f64, r2: f64, z2: f64, r3: f64, z3: f64, r4: f64, z4: f64) -> bool {
     // Vector from p1 to p2
     let d1r = r2 - r1;

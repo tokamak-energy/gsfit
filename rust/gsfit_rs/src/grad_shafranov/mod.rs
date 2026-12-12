@@ -15,6 +15,10 @@ pub(crate) use nonlinear_solvers::{NewtonKrylov, NewtonPicard, Picard, SharedNon
 
 // Define the possible **external** failures this module can produce
 #[derive(Debug)]
+#[allow(
+    dead_code,
+    reason = "the fields are read through the derived `Debug`, which `set_to_failed_time_slice` writes to `convergence/result/description`"
+)]
 pub enum Error {
     InvalidInitialCurrent(String),
     NoBoundaryFound { no_xpt_reason: String, no_limit_point_reason: String },

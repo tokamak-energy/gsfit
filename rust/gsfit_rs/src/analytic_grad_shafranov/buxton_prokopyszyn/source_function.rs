@@ -25,10 +25,6 @@ impl SourceFunctionTraits for EfitPolynomialWithConstant {
         psi_norm.mapv(|value: f64| (1.0 - value) * value.powi(i_dof as i32))
     }
 
-    fn source_function_derivative_single_dof(&self, _psi_norm: &Array1<f64>, _i_dof: usize) -> Array1<f64> {
-        unimplemented!("EfitPolynomialWithConstant: the derivative is not implemented, as for EfitPolynomial");
-    }
-
     /// The integral from 1 to `psi_norm`, zero at `psi_norm = 1`: `psi_n - 1` for the constant, and as `EfitPolynomial`'s for the
     /// EFIT terms
     fn source_function_integral_single_dof(&self, psi_norm: &Array1<f64>, i_dof: usize) -> Array1<f64> {
@@ -47,10 +43,6 @@ impl SourceFunctionTraits for EfitPolynomialWithConstant {
             value = value + polynomial_dof[i_dof] * self.source_function_value_single_dof(psi_norm, i_dof);
         }
         value
-    }
-
-    fn source_function_derivative(&self, _psi_norm: &Array1<f64>, _polynomial_dof: &Array1<f64>) -> Array1<f64> {
-        unimplemented!("EfitPolynomialWithConstant: the derivative is not implemented, as for EfitPolynomial");
     }
 
     fn source_function_integral(&self, psi_norm: &Array1<f64>, polynomial_dof: &Array1<f64>) -> Array1<f64> {

@@ -110,11 +110,11 @@ mod tests {
     fn no_calculation(_time_slice: &mut EquilibriumTimeSlice, _constant_values: &ConstantValues<'_>, _intermediate_values: &mut IntermediateValues) {}
 
     fn entry(identifier: CI, dependencies: &'static [CI]) -> CalculatorEntry {
-        return CalculatorEntry {
+        CalculatorEntry {
             identifier,
             calculator_function: no_calculation,
             dependencies,
-        };
+        }
     }
 
     fn identifiers(calculators: &[CalculatorEntry]) -> Vec<CI> {
@@ -122,7 +122,7 @@ mod tests {
         for calculator in calculators {
             identifiers.push(calculator.identifier);
         }
-        return identifiers;
+        identifiers
     }
 
     #[test]

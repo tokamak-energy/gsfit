@@ -280,7 +280,7 @@ mod tests {
         time_slice.profiles_2d[0].d2_psi_d_r_d_z = Array2::from_elem((n_z, n_r), psi_rz);
         time_slice.profiles_2d[0].d2_psi_d_z2 = Array2::from_elem((n_z, n_r), psi_zz);
 
-        return time_slice;
+        time_slice
     }
 
     #[test]

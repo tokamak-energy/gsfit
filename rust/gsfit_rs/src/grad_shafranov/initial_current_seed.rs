@@ -21,6 +21,7 @@ const INITIAL_ELLIPSE_BOUNDARY_POINTS: usize = 4096;
 /// lie inside the vessel and computational grid, and no limiter point may lie
 /// inside its support. The discrete current is normalised to `initial_guess_ip`
 /// within floating-point precision.
+#[allow(clippy::too_many_arguments)]
 pub fn quadratic_current_density_seed(
     r: &Array1<f64>,
     z: &Array1<f64>,

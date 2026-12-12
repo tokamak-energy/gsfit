@@ -196,7 +196,7 @@ fn r_at_psi(
     }
 
     // The surface does not reach `z = 0` on this side of the grid
-    return f64::NAN;
+    f64::NAN
 }
 
 /// Solve one radial cell's cubic for the crossing on one side of the magnetic axis.
@@ -375,7 +375,7 @@ mod tests {
         time_slice.boundary.psi = 3.0;
         time_slice.profiles_2d = vec![profiles_2d];
 
-        return time_slice;
+        time_slice
     }
 
     /// The major radius of a surface on the fixture's `z = 0` row, from the closed form rather than
@@ -386,10 +386,10 @@ mod tests {
     fn r_at_z_0_for_test(psi_norm: f64, side: MidplaneSide) -> f64 {
         let discriminant: f64 = (16.0 * psi_norm - 0.069375).sqrt();
 
-        return match side {
+        match side {
             MidplaneSide::Outboard => 0.65 + (0.175 + discriminant) / 8.0,
             MidplaneSide::Inboard => 0.65 + (0.175 - discriminant) / 8.0,
-        };
+        }
     }
 
     #[test]

@@ -21,6 +21,7 @@ use ndarray::{Array1, Array2};
 ///
 /// # Returns
 /// * `boundary_contour` - A `BoundaryContour` object representing the plasma boundary
+#[allow(clippy::too_many_arguments)]
 pub fn find_boundary(
     r: &Array1<f64>,
     z: &Array1<f64>,
@@ -117,14 +118,7 @@ pub fn find_boundary(
         xpt_diverted = true;
         boundary_r = xpt_boundary_r;
         boundary_z = xpt_boundary_z;
-    } else if xpt_boundary_or_error.is_err() {
-        psi_b = limit_pt_psi_b;
-        bounding_r = limit_pt_r;
-        bounding_z = limit_pt_z;
-        xpt_diverted = false;
-        boundary_r = limit_pt_boundary_r;
-        boundary_z = limit_pt_boundary_z;
-    } else if limit_pt_psi_b > xpt_psi_b {
+    } else if xpt_boundary_or_error.is_err() || limit_pt_psi_b > xpt_psi_b {
         psi_b = limit_pt_psi_b;
         bounding_r = limit_pt_r;
         bounding_z = limit_pt_z;

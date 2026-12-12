@@ -46,13 +46,13 @@ use std::collections::HashMap;
 /// To calculate the winding number, we trace the path around the cell edges (in real space) and plot the quadrants.
 /// The winding number is then the number of full CCW rotations, going through all quadrants.
 /// * `winding_number=-2`
-///     ==> indicates two saddle points (or one saddle point with multiplicity 2).
+///   ==> indicates two saddle points (or one saddle point with multiplicity 2).
 /// * `winding_number=-1`, e.g. "Q1 → Q4 → Q3 → Q2 → Q1" (CW loop)
-///    ==> indicates saddle point
+///   ==> indicates saddle point
 /// * `winding_number=0`, e.g. "Q1 → Q2 → Q1" or "Q1 → Q2 → Q3 → Q2 → Q1" (no complete loop)
-///    ==> indicates no stationary points
+///   ==> indicates no stationary points
 /// * `winding_number=+1`, e.g. "Q1 → Q2 → Q3 → Q4 → Q1" (CCW loop)
-///    ==> indicates a local extremum (minimum or maximum; need to check Hessian trace to determine minimum or maximum)
+///   ==> indicates a local extremum (minimum or maximum; need to check Hessian trace to determine minimum or maximum)
 /// * `winding_number=+2`
 ///   ==> indicates two local extrema (minimum or maximum) (or one local extremum with multiplicity 2)
 ///
@@ -89,6 +89,7 @@ use std::collections::HashMap;
 /// number was computed from, so "winding number is non-zero" and "an interior root exists" are
 /// consistent by construction. `psi` is used only to report the flux **value** once the location is
 /// known.
+#[allow(clippy::too_many_arguments)]
 pub fn find_stationary_points_using_winding_number(
     r: ArrayView1<f64>,
     z: ArrayView1<f64>,

@@ -643,10 +643,11 @@ pub fn solve_perturbation(
     let mut lattice: Lattice = shape.lattice;
     let basis: Vec<LatticeSeries> = shape.basis;
     let mut operator: ReferenceOperator = shape.operator;
-    if let Some(reference) = reference_operator {
-        if reference.k_max_0 == operator.k_max_0 && reference.p_prime_term == operator.p_prime_term {
-            operator = reference.clone();
-        }
+    if let Some(reference) = reference_operator
+        && reference.k_max_0 == operator.k_max_0
+        && reference.p_prime_term == operator.p_prime_term
+    {
+        operator = reference.clone();
     }
     if options.n_wave_cosh > 0 {
         // The plasma's half-height at the radial quadrature nodes, from the LCFS points of the conditions (the upper half, single valued

@@ -51,5 +51,5 @@ pub(super) fn time_slice_for_test() -> EquilibriumTimeSlice {
     time_slice.profiles_1d.q = array![1.0, 2.0, 8.0];
     time_slice.profiles_2d = vec![profiles_2d];
 
-    return time_slice;
+    time_slice
 }

@@ -871,11 +871,6 @@ impl SourceFunctionTraits for TensionedCubicBSpline {
         value
     }
 
-    fn source_function_derivative_single_dof(&self, psi_norm: &Array1<f64>, i_dof: usize) -> Array1<f64> {
-        // This function is not implemented yet
-        unimplemented!("Source function is not implemented yet");
-    }
-
     /// Integral of a single degree of freedom
     ///
     /// We take the integral from 1 to `psi_norm`, this ensures that the integral is zero at `psi_norm = 1`
@@ -917,11 +912,6 @@ impl SourceFunctionTraits for TensionedCubicBSpline {
         }
 
         value
-    }
-
-    fn source_function_derivative(&self, psi_norm: &Array1<f64>, spline_dof: &Array1<f64>) -> Array1<f64> {
-        // This function is not implemented yet
-        unimplemented!("Source function is not implemented yet");
     }
 
     fn source_function_integral(&self, psi_norm: &Array1<f64>, spline_dof: &Array1<f64>) -> Array1<f64> {

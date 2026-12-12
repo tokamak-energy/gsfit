@@ -707,10 +707,10 @@ impl Configuration {
                         ));
                     }
                 }
-                if let (Some(r), Some(z)) = (x_point_r, x_point_z) {
-                    if !(r.is_finite() && *r > 0.0 && z.is_finite()) {
-                        return Err(format!("LcfsPoints: the X-point needs R > 0 and finite Z; got ({r}, {z})"));
-                    }
+                if let (Some(r), Some(z)) = (x_point_r, x_point_z)
+                    && !(r.is_finite() && *r > 0.0 && z.is_finite())
+                {
+                    return Err(format!("LcfsPoints: the X-point needs R > 0 and finite Z; got ({r}, {z})"));
                 }
                 if !(x_point_weight.is_finite() && *x_point_weight >= 0.0) {
                     return Err(format!("LcfsPoints: x_point_weight must be finite and not negative, not {x_point_weight}"));

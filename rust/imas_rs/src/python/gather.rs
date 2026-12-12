@@ -393,40 +393,40 @@ mod tests {
     /// `time_slice` is the only array-of-structures level used by these tests.
     fn time_slice_lengths(equilibrium: &Equilibrium, level: usize, _at: &[usize]) -> Option<usize> {
         match level {
-            0 => return Some(equilibrium.time_slice.len()),
-            _ => return None,
+            0 => Some(equilibrium.time_slice.len()),
+            _ => None,
         }
     }
 
     /// `time_slice` and the `profiles_2d` under each time slice.
     fn time_slice_profiles_2d_lengths(equilibrium: &Equilibrium, level: usize, at: &[usize]) -> Option<usize> {
         match level {
-            0 => return Some(equilibrium.time_slice.len()),
-            1 => return Some(equilibrium.time_slice.get(at[0])?.profiles_2d.len()),
-            _ => return None,
+            0 => Some(equilibrium.time_slice.len()),
+            1 => Some(equilibrium.time_slice.get(at[0])?.profiles_2d.len()),
+            _ => None,
         }
     }
 
     fn project_ip(equilibrium: &Equilibrium, at: &[usize]) -> f64 {
-        return equilibrium.time_slice[at[0]].global_quantities.ip;
+        equilibrium.time_slice[at[0]].global_quantities.ip
     }
 
     fn gather_ip(equilibrium: &Equilibrium, index: IndexSpec) -> Result<Value, String> {
-        return gather(equilibrium, &[index], 1, time_slice_lengths, no_names, project_ip);
+        gather(equilibrium, &[index], 1, time_slice_lengths, no_names, project_ip)
     }
 
     fn everything() -> IndexSpec {
-        return IndexSpec::Slice {
+        IndexSpec::Slice {
             start: None,
             stop: None,
             step: None,
-        };
+        }
     }
 
     /// Read a gathered array, or fail loudly.
     fn expect_float_array(value: Value) -> ArrayD<f64> {
         match value {
-            Value::FltNd(values) => return values,
+            Value::FltNd(values) => values,
             _ => panic!("expected a gathered float array"),
         }
     }
@@ -440,7 +440,7 @@ mod tests {
             }
             equilibrium.time_slice[i_time].global_quantities.ip = 1.0e6 * (i_time as f64);
         }
-        return equilibrium;
+        equilibrium
     }
 
     /// An equilibrium with `n_profiles_2d` entries in every time slice, each with a distinct `psi`
@@ -454,15 +454,15 @@ mod tests {
                 equilibrium.time_slice[i_time].profiles_2d[i_profiles_2d].r#type.name = format!("T{i_time}P{i_profiles_2d}");
             }
         }
-        return equilibrium;
+        equilibrium
     }
 
     fn project_psi_2d(equilibrium: &Equilibrium, at: &[usize]) -> Array2<f64> {
-        return equilibrium.time_slice[at[0]].profiles_2d[at[1]].psi.clone();
+        equilibrium.time_slice[at[0]].profiles_2d[at[1]].psi.clone()
     }
 
     fn project_profiles_2d_type_name(equilibrium: &Equilibrium, at: &[usize]) -> String {
-        return equilibrium.time_slice[at[0]].profiles_2d[at[1]].r#type.name.clone();
+        equilibrium.time_slice[at[0]].profiles_2d[at[1]].r#type.name.clone()
     }
 
     /// A scalar index drops the dimension; every other selection keeps it.
@@ -520,7 +520,7 @@ mod tests {
         // time_slice[2] is left unset, so its profile is empty
 
         fn project_psi(equilibrium: &Equilibrium, at: &[usize]) -> Array1<f64> {
-            return equilibrium.time_slice[at[0]].profiles_1d.psi.clone();
+            equilibrium.time_slice[at[0]].profiles_1d.psi.clone()
         }
 
         let gathered: ArrayD<f64> =
@@ -639,22 +639,22 @@ mod tests {
     /// `time_slice` and the `constraints/pf_current` under each time slice.
     fn time_slice_pf_current_lengths(equilibrium: &Equilibrium, level: usize, at: &[usize]) -> Option<usize> {
         match level {
-            0 => return Some(equilibrium.time_slice.len()),
-            1 => return Some(equilibrium.time_slice.get(at[0])?.constraints.pf_current.len()),
-            _ => return None,
+            0 => Some(equilibrium.time_slice.len()),
+            1 => Some(equilibrium.time_slice.get(at[0])?.constraints.pf_current.len()),
+            _ => None,
         }
     }
 
     /// The `constraints/pf_current` elements have a `name`; `time_slice` has none.
     fn time_slice_pf_current_position_of_name(equilibrium: &Equilibrium, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
         match level {
-            1 => return index_of_name(&equilibrium.time_slice[at[0]].constraints.pf_current, name),
-            _ => return no_names(equilibrium, level, at, name),
+            1 => index_of_name(&equilibrium.time_slice[at[0]].constraints.pf_current, name),
+            _ => no_names(equilibrium, level, at, name),
         }
     }
 
     fn project_pf_current_measured(equilibrium: &Equilibrium, at: &[usize]) -> f64 {
-        return equilibrium.time_slice[at[0]].constraints.pf_current[at[1]].measured;
+        equilibrium.time_slice[at[0]].constraints.pf_current[at[1]].measured
     }
 
     /// An equilibrium whose PF coils are in a different order in every time slice, with `measured` equal to
@@ -671,7 +671,7 @@ mod tests {
                 equilibrium.time_slice[i_time].constraints.pf_current[i_pf].measured = (1000 * i_time + i_pf_name) as f64;
             }
         }
-        return equilibrium;
+        equilibrium
     }
 
     /// A name selects the element with that name under every element above it, wherever it is, and drops the

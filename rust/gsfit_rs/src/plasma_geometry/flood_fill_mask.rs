@@ -28,6 +28,7 @@ use std::collections::VecDeque;
 ///
 /// # Algorithm
 /// This is a Breadth-First Search (BFS) flood fill using 4 neighbour connectivity
+#[allow(clippy::too_many_arguments)]
 pub fn flood_fill_mask(
     r: &Array1<f64>,
     z: &Array1<f64>,

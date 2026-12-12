@@ -47,7 +47,7 @@ pub fn constant_values_for_test() -> ConstantValues<'static> {
     static GREENS: LazyLock<GreensTables> = LazyLock::new(GreensTables::default);
     static LIMITER: LazyLock<EquilibriumLimiter> = LazyLock::new(EquilibriumLimiter::default);
 
-    return ConstantValues {
+    ConstantValues {
         b0: f64::NAN,
         ff_prime_source_function: &SOURCE_FUNCTION,
         greens: &GREENS,
@@ -55,5 +55,5 @@ pub fn constant_values_for_test() -> ConstantValues<'static> {
         limiter: &LIMITER,
         p_prime_source_function: &SOURCE_FUNCTION,
         r0: f64::NAN,
-    };
+    }
 }

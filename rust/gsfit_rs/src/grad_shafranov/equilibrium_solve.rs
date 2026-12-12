@@ -62,31 +62,6 @@ fn flatten_grid_r(r: &Array1<f64>, n_z: usize) -> Array1<f64> {
     flat_r
 }
 
-#[cfg(test)]
-mod tests {
-    use super::flatten_grid_r;
-    use ndarray::{Array1, Array2, ArrayView2, MeshIndex, meshgrid};
-
-    /// `flatten_grid_r` rebuilds the flattened radial mesh from `grid/dim1` alone, so it has to
-    /// agree with the mesh `Equilibrium::new` actually builds. If the meshgrid convention or the
-    /// flattening order ever changes, this catches it rather than the solver quietly using the
-    /// wrong radius in `j_2d * r` integrals.
-    #[test]
-    fn flattened_grid_r_matches_the_meshgrid() {
-        let r: Array1<f64> = Array1::linspace(0.2, 1.0, 7);
-        let z: Array1<f64> = Array1::linspace(-1.5, 1.5, 11);
-
-        let (_mesh_z_view, mesh_r_view): (ArrayView2<f64>, ArrayView2<f64>) = meshgrid((&z, &r), MeshIndex::IJ);
-        let mesh_r: Array2<f64> = mesh_r_view.to_owned();
-        let expected: Array1<f64> = mesh_r.flatten().to_owned();
-
-        let flat_r: Array1<f64> = flatten_grid_r(&r, z.len());
-
-        assert_eq!(flat_r.len(), r.len() * z.len());
-        assert_eq!(flat_r, expected);
-    }
-}
-
 /// Greens tables reorganised for `calculate_psi_and_derivatives`.
 ///
 /// Precomputed **once per time-slice** (the tables do not change between Picard iterations),
@@ -1558,7 +1533,7 @@ impl<'a> EquilibriumSolver<'a> {
             for i_singular_value in 0..s_col.nrows() {
                 s.push(s_col[i_singular_value]);
             }
-            if let (Some(&sigma_max), Some(&sigma_min)) = (s.first(), s.iter().filter(|&&x| x > 0.0).last()) {
+            if let (Some(&sigma_max), Some(&sigma_min)) = (s.first(), s.iter().rfind(|&&x| x > 0.0)) {
                 let _condition_number: f64 = sigma_max / sigma_min;
             } else {
                 println!("Matrix is rank-deficient or singular, condition number is undefined.");
@@ -1647,7 +1622,8 @@ impl<'a> EquilibriumSolver<'a> {
     ///     * `d2_psi_d_r2 = d2_psi_d_r2_unshifted + delta_z * d3_psi_d_r2_d_z_unshifted`
     ///     * `d2_psi_d_r_d_z = d2_psi_d_r_d_z_unshifted + delta_z * d3_psi_d_r_d_z2_unshifted`
     ///     * `d2_psi_d_z2 = d2_psi_d_z2_unshifted + delta_z * d3_psi_d_z3_unshifted`
-    /// These are the derivatives we require for the bicubic interpolation to find the x-point and magnetic axis
+    ///
+    ///    These are the derivatives we require for the bicubic interpolation to find the x-point and magnetic axis
     /// 3. Store the shifted flux and derivatives in the class.
     ///
     /// Only `psi` and its derivatives are used; `br` and `bz` do not appear.
@@ -2075,8 +2051,8 @@ pub(crate) fn contour_tree_nodes(stationary_points: &[StationaryPoint]) -> Vec<E
 ///
 /// The sensors, the source functions and the nonlinear solver are solver *inputs*, and the source
 /// functions and the nonlinear solver are behaviour (`Arc<dyn SourceFunctionTraits>` and
-/// `Arc<dyn NonlinearSolverTraits>`) rather than data, so none of them can live in `imas_rs`
-/// - it would have to depend on `gsfit_rs`, which already depends on it. They are passed in here
+/// `Arc<dyn NonlinearSolverTraits>`) rather than data, so none of them can live in `imas_rs`: it
+/// would have to depend on `gsfit_rs`, which already depends on it. They are passed in here
 /// instead.
 ///
 /// Everything here is already down-selected to a single time-slice by the caller, so the solver
@@ -2102,4 +2078,29 @@ pub struct GradShafranovInputs<'a> {
     pub ff_prime_source_function: &'a Arc<dyn SourceFunctionTraits + Send + Sync>,
     /// The nonlinear solver, made with its settings from `equilibrium_settings/numerics` by `Equilibrium::new`
     pub nonlinear_solver: &'a SharedNonlinearSolver,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::flatten_grid_r;
+    use ndarray::{Array1, Array2, ArrayView2, MeshIndex, meshgrid};
+
+    /// `flatten_grid_r` rebuilds the flattened radial mesh from `grid/dim1` alone, so it has to
+    /// agree with the mesh `Equilibrium::new` actually builds. If the meshgrid convention or the
+    /// flattening order ever changes, this catches it rather than the solver quietly using the
+    /// wrong radius in `j_2d * r` integrals.
+    #[test]
+    fn flattened_grid_r_matches_the_meshgrid() {
+        let r: Array1<f64> = Array1::linspace(0.2, 1.0, 7);
+        let z: Array1<f64> = Array1::linspace(-1.5, 1.5, 11);
+
+        let (_mesh_z_view, mesh_r_view): (ArrayView2<f64>, ArrayView2<f64>) = meshgrid((&z, &r), MeshIndex::IJ);
+        let mesh_r: Array2<f64> = mesh_r_view.to_owned();
+        let expected: Array1<f64> = mesh_r.flatten().to_owned();
+
+        let flat_r: Array1<f64> = flatten_grid_r(&r, z.len());
+
+        assert_eq!(flat_r.len(), r.len() * z.len());
+        assert_eq!(flat_r, expected);
+    }
 }
