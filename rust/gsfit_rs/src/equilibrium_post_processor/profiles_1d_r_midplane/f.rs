@@ -97,6 +97,6 @@ mod tests {
     /// The closed form `f` [tesla metre] must follow inside the plasma, for this test's
     /// `d(psi)/d(psi_norm) = -1`
     fn f_expected(psi_norm: f64, f_vac: f64, ff_prime_coefficient: f64) -> f64 {
-        return (f_vac * f_vac + ff_prime_coefficient * (1.0 - psi_norm).powi(2)).sqrt();
+        (f_vac * f_vac + ff_prime_coefficient * (1.0 - psi_norm).powi(2)).sqrt()
     }
 }

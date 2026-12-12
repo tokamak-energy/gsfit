@@ -5,7 +5,6 @@ import sys
 import textwrap
 import traceback
 import typing
-from importlib import resources as resources_py  # BUXTON: this is deprecated and needs removing
 from multiprocessing.connection import Connection
 from pathlib import Path
 from time import time as time_py
@@ -15,7 +14,10 @@ import f90nml
 from . import version_storage
 from .nested_dictionary import NestedDict
 from .utility import logging as util_logging
+from .utility.make_best_links import make_best_links
+from .utility.make_settings_from_xml_xsd import make_settings_from_xml_xsd
 from .utility.make_settings_json import make_settings_json
+from .xml_reader_and_writer.read_to_python_dataclasses import read_xml_settings_to_dataclasses
 
 
 def _create_script_nodes(
@@ -27,10 +29,15 @@ def _create_script_nodes(
     workflows: list[str],
     link_best: bool,
 ) -> float:
-    """Creates the MDSplus nodes. Returns how long the creation took [second].
+    """Creates the MDSplus nodes, and, when `link_best`, links `BEST` to the run. Returns how long the creation took
+    [second].
 
     A module level function taking nothing but primitives, because it is also the body of the
     child process started by `start_mds_node_creation`, which must not reach back into the parent.
+
+    `BEST` is made by `make_best_links`, with the `LINK_TO_BEST` TDI function as `make_BEST_links2` in
+    `st40_mds_trees` makes it, not by `standard_utility`, whose `link_best` writes fixed references to the run's nodes
+    and keeps the nodes of the runs `BEST` was linked to before.
     """
 
     # Lazy loading of `standard_utility` because it's specific to Tokamak Energy.
@@ -44,8 +51,13 @@ def _create_script_nodes(
         run_name=run_name,
         run_info=run_description,
         workflows=workflows,
-        link_best=link_best,
+        link_best=False,
     )
+    if link_best:
+        # The MDSplus tree the analysis writes to, and the server `standard_utility` writes to
+        tree_name: str = util.load_script_data_from_json(analysis_name)["tree"]
+        server: str = util.mdswrapper.config.mdsplus_server_ip
+        make_best_links(server=server, tree_name=tree_name, pulseNo=pulseNo_write, run_name=run_name)
     toc = time_py()
 
     return toc - tic
@@ -68,10 +80,31 @@ def _create_script_nodes_in_child(connection: Connection, **keyword_arguments: t
         connection.close()
 
 
-class DiagnosticAndSimulationBase:
+# The dataclass which a code's *.xml settings are read into, e.g. GSFit's settings
+SettingsXmlT = typing.TypeVar("SettingsXmlT")
+
+
+class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
     """Class for creating Diagnostic Analysis codes, such as: `Gas`, `Efit`, `Ppts`, `Zeff_pi`"""
 
     log_records: list[logging.LogRecord] = []
+
+    # The dataclass to read `<code_name>_code_settings.xml`, and the XML files it links to, into, with one field per link.
+    # Every code must set it, e.g. `class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings])` with `settings_xml_class = GsfitCodeSettings`,
+    # so that this package does not depend on any one code's settings
+    settings_xml_class: type[SettingsXmlT] | None = None
+
+    # The *.xml settings, read into `settings_xml_class` by `_load_settings_from_files`. They can be changed in Python until the analysis starts, e.g.
+    # `gsfit_controller.settings_xml.ids.equilibrium.timeslices.method = "user_defined"`
+    settings_xml: SettingsXmlT
+
+    # The path of each *.xml file read into `settings_xml`, by where its settings are, e.g. `("ids", "wall")` for `settings_xml.ids.wall`;
+    # see `read_xml_settings_to_dataclasses`. The dataclasses hold no file names, so this names the files when the settings are written to MDSplus
+    settings_xml_file_paths: dict[tuple[str, ...], Path]
+
+    # The XML schemas of the *.xml settings, as text, by their path relative to the code's `settings_schema/xsd/`, e.g. "wall/wall.xsd",
+    # which are written to MDSplus with the settings
+    settings_xsd: dict[str, str]
 
     @property
     def log_string(self) -> str:
@@ -101,8 +134,16 @@ class DiagnosticAndSimulationBase:
         """
         self.analysis_time_start = time_py()
 
-        # code_name: is the package name from "pip list" in upper case (note, this includes "_")
-        code_name = self.__class__.__module__.split(".")[0].upper()  # BUXTON: I don't like this!!
+        # The code's directory: the directory of the module which defines the code's class, e.g. `gsfit/` for `Gsfit`.
+        # It holds the code's `settings/` and `settings_schema/xsd/`, and names the code
+        module_file_path: str | None = sys.modules[type(self).__module__].__file__
+        if module_file_path is None:
+            raise FileNotFoundError(f"The module `{type(self).__module__}`, which defines `{type(self).__name__}`, has no file")
+        self.code_directory_path: Path = Path(module_file_path).resolve().parent
+
+        # code_name: the code's directory name in upper case, e.g. "GSFIT" or "BUXTON_PROKOPYSZYN".
+        # Every settings directory's root *.xml file is `<code_name>_code_settings.xml`, e.g. `GSFIT_code_settings.xml`
+        code_name = self.code_directory_path.name.upper()
 
         # analysis_name
         if analysis_name is None:
@@ -149,10 +190,9 @@ class DiagnosticAndSimulationBase:
         self.pulseNo_write = pulseNo_write
 
         # Test if "settings_path" is a directory.
-        # If directory doesn't exist, then treat as "relative path"
+        # If directory doesn't exist, then treat it as the name of one of the code's settings directories, e.g. "default"
         if not (Path(settings_path).is_dir()):
-            python_module = self.code_name.lower()
-            settings_path = f"{resources_py.files(python_module)}/settings/{settings_path}"
+            settings_path = str(self.code_directory_path / "settings" / settings_path)
 
         # Test if settings directory exists
         if not Path(settings_path).is_dir():
@@ -199,7 +239,10 @@ class DiagnosticAndSimulationBase:
 
     def _load_settings_from_files(self) -> None:
         """Look in the "settings_path" directory and load all settings files.
-        Will recursively load *.json and *.nml files
+        Will recursively load *.json and *.nml files.
+        Will also read `<code_name>_code_settings.xml`, e.g. `GSFIT_code_settings.xml`, which every settings directory must have, and the *.xml files
+        it links to, into `settings_xml_class`, stored as `self.settings_xml`, with the path of each *.xml file in
+        `self.settings_xml_file_paths`, and the XML schemas, as text, in `self.settings_xsd`
 
         TODO: add *.csv reader #SUNDAR - is ths even needed?
         """
@@ -209,7 +252,7 @@ class DiagnosticAndSimulationBase:
         # Load *.json settings, including sub-directories
         for file in Path(settings_path).glob("**/*.json"):
             with open(file, "r") as file_id:
-                step_name = f'Loading settings from: "{file.name}"'
+                step_name: str = f'Loading settings from: "{file.name}"'
                 try:
                     relative_path = str(file.relative_to(settings_path))
                     self.settings[relative_path] = json.load(file_id)
@@ -229,6 +272,32 @@ class DiagnosticAndSimulationBase:
                 except Exception as exception_obj:
                     self.logger.exception(msg=step_name)
                     raise exception_obj
+
+        # Load *.xml settings, which every settings directory must have.
+        # `<code_name>_code_settings.xml` holds no settings itself: each element with an `href` links to the XML file which holds one group of them
+        code_settings_path: Path = Path(settings_path) / f"{self.code_name}_code_settings.xml"
+        if not code_settings_path.is_file():
+            raise FileNotFoundError(f"Every settings directory of `{type(self).__name__}` must have {code_settings_path.name}: {code_settings_path}")
+        if self.settings_xml_class is None:
+            raise TypeError(f"`{type(self).__name__}` sets no `settings_xml_class`, so cannot read {code_settings_path}")
+
+        # The XML schemas are part of the code, not of the settings, so the files are checked against what this version of the code reads
+        xsd_directory_path: Path = self.code_directory_path / "settings_schema" / "xsd"
+
+        step_name = f'Loading settings from: "{code_settings_path.name}", and the XML files it links to'
+
+        self.settings_xml, self.settings_xml_file_paths = read_xml_settings_to_dataclasses(
+            xml_file_path=code_settings_path,
+            xsd_directory_path=xsd_directory_path,
+            settings_class=self.settings_xml_class,
+        )
+
+        # Store the *.xsd files as text strings, by their path relative to `xsd_directory_path`, as `XSD_PATH` gives it; later these will get written into MDSplus
+        self.settings_xsd = {}
+        for xsd_file_path in sorted(xsd_directory_path.glob("**/*.xsd")):
+            self.settings_xsd[xsd_file_path.relative_to(xsd_directory_path).as_posix()] = xsd_file_path.read_text(encoding="utf-8")
+
+        self.logger.info(msg=step_name)
 
     def _get_pulseNo_cal(self) -> int | None:
         """The calibration pulse number, taken from this code's MDSplus settings file.
@@ -301,7 +370,15 @@ class DiagnosticAndSimulationBase:
 
         # Add settings files to results.
         # We do this right at the end, as they can be programatially changed, e.g. for scans
-        self.results["INPUT"]["SETTINGS"] = make_settings_json(data=self.settings, json_indent=2)
+        # self.results["INPUT"]["SETTINGS"] = make_settings_json(data=self.settings, json_indent=2)
+
+        # Dump the *.xml settings, written from `self.settings_xml` so that any changes made in Python are included, and the *.xsd files they follow,
+        # into the results input, as one string, `{"file_path.xml": "xml contents", "file_path.xsd": "xsd contents"}`
+        self.results["INPUT"]["SETTINGS"] = make_settings_from_xml_xsd(
+            settings_xml=self.settings_xml,
+            settings_xsd=self.settings_xsd,
+            settings_xml_file_paths=self.settings_xml_file_paths,
+        )
 
         util.write_script_data(
             script_name=self.analysis_name,
@@ -438,10 +515,7 @@ class DiagnosticAndSimulationBase:
         if "seconds" not in result:
             # Killed, or died without managing to say why. Either way the nodes are not trustworthy
             self.logger.error(msg="Creating the MDSplus nodes failed; not writing")
-            raise RuntimeError(
-                f"Creating the MDSplus nodes failed: the process exited with code {process.exitcode} "
-                "without reporting a result"
-            )
+            raise RuntimeError(f"Creating the MDSplus nodes failed: the process exited with code {process.exitcode} without reporting a result")
 
         # Logged so that we can see how much of the node creation was hidden behind the analysis
         self.logger.info(msg=f"MDSplus nodes created;  {result['seconds'] * 1e3:,.2f}ms")

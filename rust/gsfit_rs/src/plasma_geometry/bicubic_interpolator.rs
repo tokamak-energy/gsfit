@@ -427,7 +427,7 @@ fn quadratic_gradient_interpolators(x_peak: f64, y_peak: f64) -> (BicubicInterpo
     let u_interpolator: BicubicInterpolator = BicubicInterpolator::new(d_x, d_y, u.view(), minus_two.view(), zeros.view(), zeros.view());
     let v_interpolator: BicubicInterpolator = BicubicInterpolator::new(d_x, d_y, v.view(), zeros.view(), minus_two.view(), zeros.view());
 
-    return (u_interpolator, v_interpolator);
+    (u_interpolator, v_interpolator)
 }
 
 /// The root lies just inside the cell, very close to the top-right corner

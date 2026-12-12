@@ -66,8 +66,10 @@ mod tests {
         let d_r: f64 = r[1] - r[0];
         let d_z: f64 = z[1] - z[0];
 
-        let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice::default();
-        time_slice.profiles_2d = vec![EquilibriumProfiles2d::default()];
+        let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice {
+            profiles_2d: vec![EquilibriumProfiles2d::default()],
+            ..EquilibriumTimeSlice::default()
+        };
         time_slice.profiles_2d[0].grid.dim1 = r.clone();
         time_slice.profiles_2d[0].grid.dim2 = z.clone();
         time_slice.profiles_2d[0].grid.d_area = d_r * d_z;

@@ -43,7 +43,7 @@ fn main() {
             // matters for tools like `cargo test`, `cargo llvm-cov`, and `cargo mutants` (the
             // latter copies the tree to a temp dir and runs the standalone test executable there).
             "windows" => {
-                link_python_dll_next_to_binaries(&lib_dir, &lib_name);
+                link_python_dll_next_to_binaries(lib_dir, lib_name);
             }
             _ => {}
         }
@@ -93,14 +93,14 @@ fn link_python_dll_next_to_binaries(lib_dir: &str, lib_name: &str) {
             // `hard_link` fails if the destination already exists, so clear any stale entry first.
             let _ = fs::remove_file(&dll_dest);
             // Prefer a hard-link (no data duplication); fall back to a copy across volumes.
-            if fs::hard_link(&dll_source, &dll_dest).is_err() {
-                if let Err(copy_error) = fs::copy(&dll_source, &dll_dest) {
-                    println!(
-                        "cargo:warning=failed to place {} next to the test binaries at {}: {copy_error}; test executables may fail to load libpython",
-                        dll_source.display(),
-                        dll_dest.display()
-                    );
-                }
+            if fs::hard_link(&dll_source, &dll_dest).is_err()
+                && let Err(copy_error) = fs::copy(&dll_source, &dll_dest)
+            {
+                println!(
+                    "cargo:warning=failed to place {} next to the test binaries at {}: {copy_error}; test executables may fail to load libpython",
+                    dll_source.display(),
+                    dll_dest.display()
+                );
             }
         }
     }

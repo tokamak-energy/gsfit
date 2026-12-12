@@ -56,7 +56,7 @@ mod tests {
     fn test_write_and_read_npy_0d() {
         let file_path: std::path::PathBuf = std::env::temp_dir().join(format!("gsfit_testing_npy_writer_0d_{}.npy", unique_suffix()));
 
-        let original: f64 = 3.14159;
+        let original: f64 = 1.2345678901234567;
         write_npy_0d(&file_path, original);
 
         let loaded: f64 = read_npy_0d(&file_path);

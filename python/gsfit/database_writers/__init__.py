@@ -17,10 +17,6 @@ def get_database_writer(method: str) -> DatabaseWriterProtocol:
     """
 
     match method:
-        case "tokamak_energy_mdsplus":
-            from .tokamak_energy_mdsplus import DatabaseWriterTokamakEnergyMDSplus
-
-            return DatabaseWriterTokamakEnergyMDSplus()
         case "tokamak_energy_mdsplus_new":
             from .tokamak_energy_mdsplus_new import DatabaseWriterTokamakEnergyMDSplusNew
 
@@ -33,5 +29,13 @@ def get_database_writer(method: str) -> DatabaseWriterProtocol:
             from .imas import DatabaseWriterIMAS
 
             return DatabaseWriterIMAS()
+        case "geqdsk":
+            from .geqdsk import DatabaseWriterGeqdsk
+
+            return DatabaseWriterGeqdsk()
+        case "log_file":
+            from .log_file import DatabaseWriterLogFile
+
+            return DatabaseWriterLogFile()
         case _:
             raise ValueError(f"Unknown database writer method: {method}")

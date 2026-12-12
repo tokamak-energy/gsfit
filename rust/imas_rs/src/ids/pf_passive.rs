@@ -9,9 +9,8 @@
 #![allow(dead_code)]
 #![allow(non_camel_case_types)]
 
-use crate::dd_base_types::{Accumulator, EMPTY_INT, Elements, FLT_0D, FLT_1D, INT_0D, INT_1D, STR_0D};
-use ndarray::{Dimension, Ix1};
-use std::slice::SliceIndex;
+use crate::dd_base_types::{Accumulator, ArrayOfStructuresElement, EMPTY_INT, Elements, FLT_0D, FLT_1D, INT_0D, INT_1D, Named, STR_0D, Selection};
+use ndarray::Dimension;
 
 // ============================================================================
 // Complex Types
@@ -537,6 +536,26 @@ impl<'a, D: Dimension> PfCoilsElementsSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PfCoilsElements {
+    type SliceView<'a, D>
+        = PfCoilsElementsSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PfCoilsElementsSliceView::new(elements)
+    }
+}
+
+impl Named for PfCoilsElements {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- Library View Types ---
 
 /// View over multiple Library with field accumulation
@@ -583,6 +602,26 @@ impl<'a, D: Dimension> LibrarySliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for Library {
+    type SliceView<'a, D>
+        = LibrarySliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        LibrarySliceView::new(elements)
+    }
+}
+
+impl Named for Library {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- PfPassiveLoops View Types ---
 
 /// View over multiple PfPassiveLoops with field accumulation
@@ -624,16 +663,35 @@ impl<'a, D: Dimension> PfPassiveLoopsSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `element` under every element, e.g. `.element(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `element` under every element. A range, e.g. `.element(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
+    /// A name, `.element(name)`, takes the one element with that `name` under every element, and adds none.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn element<R>(&self, range: R) -> PfCoilsElementsSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    /// If, under any element, no element or more than one has the name.
+    pub fn element<S: Selection<'a, PfCoilsElements>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("element", &self.slice_elements, |item: &PfPassiveLoops| item.element.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for PfPassiveLoops {
+    type SliceView<'a, D>
+        = PfPassiveLoopsSliceView<'a, D>
     where
-        R: SliceIndex<[PfCoilsElements], Output = [PfCoilsElements]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        PfCoilsElementsSliceView::new(self.slice_elements.nest("element", |item: &PfPassiveLoops| item.element.as_slice(), range))
+        PfPassiveLoopsSliceView::new(elements)
+    }
+}
+
+impl Named for PfPassiveLoops {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -642,13 +700,16 @@ impl<'a, D: Dimension> PfPassiveLoopsSliceView<'a, D> {
 // ============================================================================
 
 impl PfPassiveLoops {
-    /// The slice view over a range of element, e.g. `.element(0..2)` or `.element(..)`,
-    /// whose leaves gather one value per element. A single element is `.element[i]`.
-    pub fn element<R>(&self, range: R) -> PfCoilsElementsSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PfCoilsElements], Output = [PfCoilsElements]>,
-    {
-        PfCoilsElementsSliceView::new(Elements::from_slice(&self.element[range]))
+    /// Select from `element`. A range, e.g. `.element(0..2)` or `.element(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.element(name)`, gives the one element with that `name`.
+    /// A single element is `.element[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn element<'a, S: Selection<'a, PfCoilsElements>>(&'a self, selection: S) -> S::Output {
+        selection.select("element", &self.element)
     }
 
     /// Get the number of element elements
@@ -658,13 +719,16 @@ impl PfPassiveLoops {
 }
 
 impl Code {
-    /// The slice view over a range of library, e.g. `.library(0..2)` or `.library(..)`,
-    /// whose leaves gather one value per element. A single element is `.library[i]`.
-    pub fn library<R>(&self, range: R) -> LibrarySliceView<'_, Ix1>
-    where
-        R: SliceIndex<[Library], Output = [Library]>,
-    {
-        LibrarySliceView::new(Elements::from_slice(&self.library[range]))
+    /// Select from `library`. A range, e.g. `.library(0..2)` or `.library(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.library(name)`, gives the one element with that `name`.
+    /// A single element is `.library[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn library<'a, S: Selection<'a, Library>>(&'a self, selection: S) -> S::Output {
+        selection.select("library", &self.library)
     }
 
     /// Get the number of library elements
@@ -674,13 +738,16 @@ impl Code {
 }
 
 impl PfPassive {
-    /// The slice view over a range of r#loop, e.g. `.r#loop(0..2)` or `.r#loop(..)`,
-    /// whose leaves gather one value per element. A single element is `.r#loop[i]`.
-    pub fn r#loop<R>(&self, range: R) -> PfPassiveLoopsSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PfPassiveLoops], Output = [PfPassiveLoops]>,
-    {
-        PfPassiveLoopsSliceView::new(Elements::from_slice(&self.r#loop[range]))
+    /// Select from `loop`. A range, e.g. `.r#loop(0..2)` or `.r#loop(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.r#loop(name)`, gives the one element with that `name`.
+    /// A single element is `.r#loop[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn r#loop<'a, S: Selection<'a, PfPassiveLoops>>(&'a self, selection: S) -> S::Output {
+        selection.select("loop", &self.r#loop)
     }
 
     /// Get the number of r#loop elements

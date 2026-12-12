@@ -34,6 +34,7 @@ use ndarray_stats::QuantileExt;
 /// 5. Draw a vector from (mag_r, mag_z) to (r.max(), mag_z)
 /// 6. Find intersection with boundary ==> we now know the x-point flux and x-point location (if there are multiple intersections, use the one )
 /// 7. Collect all contours for x-point flux
+#[allow(clippy::too_many_arguments)]
 pub fn find_viable_xpt(
     r: &Array1<f64>,
     z: &Array1<f64>,
