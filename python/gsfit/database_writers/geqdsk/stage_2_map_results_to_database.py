@@ -37,7 +37,6 @@ f, the pressure, ip, `rcentr` and `bcentr` are the same in both.
 """
 
 import datetime
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -49,12 +48,10 @@ if TYPE_CHECKING:
     from . import DatabaseWriterGeqdsk
 
 
-def map_results_to_database(
-    self: "DatabaseWriterGeqdsk",
-    gsfit_controller: "Gsfit",
-) -> None:
+def stage_2_map_results_to_database(self: "DatabaseWriterGeqdsk", gsfit_controller: "Gsfit") -> None:
     """
-    Write one G EQDSK file for each selected time-slice, into the current working directory.
+    Make one G EQDSK file for each time-slice selected in `self.settings`, into `self.results`: the contents of each file, by its name, e.g.
+    `gsfit_shot=14928_time=120ms.geqdsk`. Nothing is written.
 
     :param gsfit_controller: the `Gsfit` controller, holding the solved Rust objects
     """
@@ -62,10 +59,7 @@ def map_results_to_database(
     logger = gsfit_controller.logger
     equilibrium = gsfit_controller.equilibrium
 
-    settings_geqdsk = gsfit_controller.settings_xml.database_writer.geqdsk
-    if settings_geqdsk is None:
-        raise ValueError("`database_writer/geqdsk` is needed when `database_writer/method` includes geqdsk")
-    settings_timeslices = settings_geqdsk.timeslices
+    settings_timeslices = self.settings.timeslices
 
     time: npt.NDArray[np.float64] = np.asarray(equilibrium.get(equilibrium_paths.time_slice[:].time), dtype=np.float64)  # [second]
     n_time: int = len(time)
@@ -101,6 +95,7 @@ def map_results_to_database(
 
     date_today: str = datetime.date.today().strftime("%d/%m/%Y")
 
+    contents_by_file_name: dict[str, str] = {}
     for i_time in time_indices:
         time_slice = equilibrium_paths.time_slice[i_time]
 
@@ -194,9 +189,9 @@ def map_results_to_database(
         content += _format_values(boundary_r_z)
         content += _format_values(limiter_r_z)
 
-        file_path: Path = Path.cwd() / f"gsfit_shot={gsfit_controller.pulseNo}_time={time_ms_text}ms.geqdsk"
-        file_path.write_text(content)
-        logger.info(f"G EQDSK written: {file_path}")
+        contents_by_file_name[f"gsfit_shot={gsfit_controller.pulseNo}_time={time_ms_text}ms.geqdsk"] = content
+
+    self.results = contents_by_file_name
 
 
 def _format_values(values: npt.NDArray[np.float64]) -> str:

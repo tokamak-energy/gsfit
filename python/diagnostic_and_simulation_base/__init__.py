@@ -2,6 +2,7 @@
 import diagnostic_and_simulation_base.version_storage as version_storage
 
 from .diagnostic_and_simulation_base import DiagnosticAndSimulationBase
+from .mdsplus_script import MdsplusScript
 from .nested_dictionary import NestedDict
 from .utility.get_version import get_version
 from .utility.logging import logger
@@ -17,6 +18,7 @@ __version__ = version_storage.__version__
 # Define interfaces
 __all__ = [
     "DiagnosticAndSimulationBase",
+    "MdsplusScript",
     "NestedDict",
     "get_version",
     "logger",

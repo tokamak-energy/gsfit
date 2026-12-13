@@ -14,7 +14,7 @@ import typing
 from dataclasses import dataclass
 from dataclasses import field
 
-# The database writers, from `get_database_writer` in python/gsfit/database_writers/__init__.py.
+# The database writers, from `database_writers_from_settings` in python/gsfit/database_writers/__init__.py.
 DatabaseWriterMethod: typing.TypeAlias = typing.Literal[
     "tokamak_energy_mdsplus_new",
     "rtgsfit_mdsplus",
@@ -35,7 +35,9 @@ class DatabaseWriter:
     """
     Where the results are written.
 
-    :param method: Write results to a database from: `gsfit/database_writers/`
+    :param method: Write results to a database from: `gsfit/database_writers/`. Each writer keeps what it writes, its `results`, on `gsfit_controller.database_writers`, and they write in the order they are listed.
+    :param tokamak_energy_mdsplus_new: Settings for the tokamak_energy_mdsplus_new writer.
+    :param rtgsfit_mdsplus: Settings for the rtgsfit_mdsplus writer.
     :param geqdsk: Settings for the geqdsk writer. A `gsfit_shot=<pulseNo>_time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.
     :param log_file: Settings for the log_file writer. A `gsfit_shot=<pulseNo>_date=<year>_<month>_<day>_time=<hour>_<minute>.log` file is written into `directory` for each run, using the date and time it is written. A second run of the same shot in the same minute is added to the end of the same file.
     """
@@ -44,8 +46,32 @@ class DatabaseWriter:
     XSD_PATH: typing.ClassVar[str] = "database_writer.xsd"
 
     method: list[DatabaseWriterMethod] = field(default_factory=list)
+    tokamak_energy_mdsplus_new: TokamakEnergyMdsplusNew | None = None
+    rtgsfit_mdsplus: RtgsfitMdsplus | None = None
     geqdsk: Geqdsk | None = None
     log_file: LogFile | None = None
+
+
+@dataclass(kw_only=True)
+class TokamakEnergyMdsplusNew:
+    """
+    Settings for the tokamak_energy_mdsplus_new writer.
+
+    :param script_name: The MDSplus script the results are written as, which sets the tree, e.g. "GSFIT", or "GSFIT_TS" for `Gsfit_Ts`.
+    """
+
+    script_name: str
+
+
+@dataclass(kw_only=True)
+class RtgsfitMdsplus:
+    """
+    Settings for the rtgsfit_mdsplus writer.
+
+    :param script_name: The MDSplus script the results are written as, which sets the tree, e.g. "RTGSFIT".
+    """
+
+    script_name: str
 
 
 @dataclass(kw_only=True)

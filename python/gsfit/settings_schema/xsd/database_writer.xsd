@@ -11,28 +11,28 @@
     <xs:simpleType name="DatabaseWriterMethod">
         <xs:annotation>
             <xs:documentation>
-                The database writers, from `get_database_writer` in python/gsfit/database_writers/__init__.py.
+                The database writers, from `database_writers_from_settings` in python/gsfit/database_writers/__init__.py.
             </xs:documentation>
         </xs:annotation>
         <xs:restriction base="xs:string">
             <xs:enumeration value="tokamak_energy_mdsplus_new">
                 <xs:annotation>
                     <xs:documentation>
-                        Tokamak Energy's MDSplus database.
+                        Tokamak Energy's MDSplus database. Its settings, including the tree it writes to, are in `tokamak_energy_mdsplus_new`.
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="rtgsfit_mdsplus">
                 <xs:annotation>
                     <xs:documentation>
-                        MDSplus, with what RTGSFit (real-time GSFit) needs, such as its Greens functions and Poisson matrix. Needs the rtgsfit_code_settings and rtgsfit_initial_conditions links in GSFIT_code_settings.xml.
+                        MDSplus, with what RTGSFit (real-time GSFit) needs, such as its Greens functions and Poisson matrix. Its settings, including the tree it writes to, are in `rtgsfit_mdsplus`. Needs the rtgsfit_code_settings and rtgsfit_initial_conditions links in GSFIT_code_settings.xml.
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>
             <xs:enumeration value="imas">
                 <xs:annotation>
                     <xs:documentation>
-                        An IMAS Equilibrium IDS, built with imas-python and kept on `gsfit_controller.equilibrium_ids`; nothing is written to a database.
+                        An IMAS Equilibrium IDS, built with imas-python and kept on `gsfit_controller.database_writers.imas.results`; nothing is written to a database.
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>
@@ -61,6 +61,17 @@
         </xs:annotation>
         <xs:restriction base="xs:string">
             <xs:pattern value="\S(.*\S)?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ScriptName">
+        <xs:annotation>
+            <xs:documentation>
+                The name of an MDSplus "script" of `standard_utility`, e.g. "GSFIT", which sets the MDSplus tree the results are written to, and the structure of the nodes in it. Upper case letters, digits and underscores, starting with a letter.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z][A-Z0-9_]*"/>
         </xs:restriction>
     </xs:simpleType>
 
@@ -125,9 +136,45 @@
                 <xs:element name="method" type="DatabaseWriterMethod" minOccurs="0" maxOccurs="unbounded">
                     <xs:annotation>
                         <xs:documentation>
-                            Write results to a database from: `gsfit/database_writers/`
+                            Write results to a database from: `gsfit/database_writers/`. Each writer keeps what it writes, its `results`, on `gsfit_controller.database_writers`, and they write in the order they are listed.
                         </xs:documentation>
                     </xs:annotation>
+                </xs:element>
+                <xs:element name="tokamak_energy_mdsplus_new" minOccurs="0">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Settings for the tokamak_energy_mdsplus_new writer.
+                        </xs:documentation>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:all>
+                            <xs:element name="script_name" type="ScriptName">
+                                <xs:annotation>
+                                    <xs:documentation>
+                                        The MDSplus script the results are written as, which sets the tree, e.g. "GSFIT", or "GSFIT_TS" for `Gsfit_Ts`.
+                                    </xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                        </xs:all>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="rtgsfit_mdsplus" minOccurs="0">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Settings for the rtgsfit_mdsplus writer.
+                        </xs:documentation>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:all>
+                            <xs:element name="script_name" type="ScriptName">
+                                <xs:annotation>
+                                    <xs:documentation>
+                                        The MDSplus script the results are written as, which sets the tree, e.g. "RTGSFIT".
+                                    </xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                        </xs:all>
+                    </xs:complexType>
                 </xs:element>
                 <xs:element name="geqdsk" minOccurs="0">
                     <xs:annotation>

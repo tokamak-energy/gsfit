@@ -1,4 +1,3 @@
-import mdsthin
 import numpy as np
 
 
@@ -10,6 +9,9 @@ def create_mdsplus_links(pulseNo_write: int, run_name: str, tree_name: str = "gs
     :param run_name: Run name, e.g. "TEST07"
     :param tree_name: MDSplus tree to open, e.g. "gsfit" or "GSFIT_TS" [dimensionless]
     """
+
+    # Lazy loading because `mdsthin` is not a required dependency, and is only needed for writers using MDSplus
+    import mdsthin
 
     conn = mdsthin.Connection("smaug")
     conn.openTree(tree_name, pulseNo_write)

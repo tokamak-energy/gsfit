@@ -1,16 +1,16 @@
 import typing
 from typing import TYPE_CHECKING
 
-import mdsthin
 import numpy as np
 import numpy.typing as npt
+from diagnostic_and_simulation_base import NestedDict
 from gsfit_rs.imas import equilibrium_paths
 from gsfit_rs.imas import pf_passive_paths
 from scipy.constants import mu_0
 
 from ...settings_schema.python.equilibrium.constraints_diamagnetic_flux import DiamagneticFlux
 from ...settings_schema.python.equilibrium.equilibrium import EquilibriumConstraints
-from ..workflow_names import workflow_from_settings
+from .workflow_names import workflow_from_settings
 
 if TYPE_CHECKING:
     from ...gsfit import Gsfit
@@ -200,20 +200,21 @@ def _n_points_per_time(padded: npt.NDArray[np.float64]) -> npt.NDArray[np.int32]
     return n_points
 
 
-def map_results_to_database(
-    self: "DatabaseWriterTokamakEnergyMDSplusNew",
-    gsfit_controller: "Gsfit",
-) -> None:
-    """Map the results to MDSplus structure.
-    `gsfit_controller.results` is a `NestedDict` object, which is a 1:1 mapping to the MDSplus structure.
-    This function will mutate the `gsfit_controller` object.
+def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew", gsfit_controller: "Gsfit") -> None:
     """
+    Map the results to the MDSplus structure, into `self.results`, a 1:1 mapping to the MDSplus nodes of the run.
+    They start from what every MDSplus script stores, `CODE_VERSION` and `INPUT.SETTINGS`; see `DiagnosticAndSimulationBase.new_mdsplus_results`.
+    Nothing is written.
+
+    :param gsfit_controller: the `Gsfit` controller, holding the solved Rust objects
+    """
+
+    results: NestedDict = gsfit_controller.new_mdsplus_results()
 
     # Take class object out of the `gsfit_controller` object
     pulseNo = gsfit_controller.pulseNo
     equilibrium = gsfit_controller.equilibrium
     pf_passive = gsfit_controller.pf_passive
-    results = gsfit_controller.results
 
     # Everything below comes out of the `equilibrium` IDS through the (MDSplus path, IMAS path)
     # tables at the top of this file. `equilibrium.get` reads in place, so reading quantity by quantity
@@ -607,6 +608,9 @@ def map_results_to_database(
         # "BEST" is a link to whichever run we believe is the most accurate, and which run that is can change after GSFit has run.
         # So we store the run it pointed to, which the tree marks in the text node `BEST:BEST_RUN`, e.g. `\PSU2COIL::TOP.BEST:BEST_RUN` = "RUN06"
         if workflow_tree.run_name == "BEST":
+            # Lazy loading of `mdsthin`, as only Tokamak Energy's MDSplus server is read
+            import mdsthin
+
             with mdsthin.Connection("smaug") as conn:
                 conn.openTree(tree_name, workflow_pulseNo)
                 workflow_run_name: str = str(conn.get(f"\\{tree_name}::TOP.BEST:BEST_RUN").data()).strip()
@@ -614,3 +618,5 @@ def map_results_to_database(
             workflow_run_name = workflow_tree.run_name
         results["INPUT"]["WORKFLOW"][tree_name]["RUN"] = workflow_run_name
         results["INPUT"]["WORKFLOW"][tree_name]["USAGE"] = workflow_tree.usage
+
+    self.results = results

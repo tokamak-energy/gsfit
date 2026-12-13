@@ -1,6 +1,6 @@
-from ..settings_schema.python.gsfit_code_settings import GsfitCodeSettings
-from ..settings_schema.python.workflow import Workflow
-from ..settings_schema.python.workflow import WorkflowTree
+from ...settings_schema.python.gsfit_code_settings import GsfitCodeSettings
+from ...settings_schema.python.workflow import Workflow
+from ...settings_schema.python.workflow import WorkflowTree
 
 
 def workflow_from_settings(settings: GsfitCodeSettings) -> dict[str, WorkflowTree]:
@@ -12,7 +12,7 @@ def workflow_from_settings(settings: GsfitCodeSettings) -> dict[str, WorkflowTre
     The IDSs' files normally all link to the same `workflow.xml`. If they link to different ones, a tree in several must have the same
     run in each, as `INPUT.WORKFLOW` holds one run per tree. An IDS's file which links to no `workflow.xml` adds no trees.
 
-    These are what `map_results_to_database` stores under `INPUT.WORKFLOW`, and what the MDSplus `INPUT.WORKFLOW` nodes have to be
+    These are what `stage_2_map_results_to_database` stores under `INPUT.WORKFLOW`, and what the MDSplus `INPUT.WORKFLOW` nodes have to be
     created for. They come from the settings alone, so they are known before GSFit has read a single byte from the database.
 
     :param settings: `GsfitCodeSettings` object containing the XML settings read from the `settings` directory
@@ -53,7 +53,7 @@ def workflow_names_from_settings(settings: GsfitCodeSettings) -> list[str]:
     """
     The names of the MDSplus trees ("workflow") which the `database_reader` reads from, for example `["ELMAG", "MAG", "PSU2COIL"]`.
 
-    These are the names which `map_results_to_database` stores under `INPUT.WORKFLOW`, and which
+    These are the names which `stage_2_map_results_to_database` stores under `INPUT.WORKFLOW`, and which
     the MDSplus `INPUT.WORKFLOW` nodes have to be created for; see `workflow_from_settings`.
 
     :param settings: `GsfitCodeSettings` object containing the XML settings read from the `settings` directory

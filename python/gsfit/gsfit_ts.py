@@ -6,6 +6,7 @@ import numpy.typing as npt
 from .database_readers.st40_mdsplus_with_digital_filter.setup_core_profiles import get_good_pressure_sensor_times
 from .gsfit import Gsfit
 from .settings_schema.python.core_profiles.core_profiles import CoreProfilesSettings
+from .settings_schema.python.database_writer import TokamakEnergyMdsplusNew
 from .settings_schema.python.equilibrium.equilibrium import EquilibriumSettings
 from .settings_schema.python.workflow import WorkflowTree
 
@@ -22,9 +23,9 @@ class Gsfit_Ts(Gsfit):
     `user_defined` times, so the settings record the exact times reconstructed. They are read by `run`, rather than when constructing, so
     that constructing reads no database, and the PPTS run read is the one in the settings when `run` is called.
 
-    It also forces ``analysis_name="GSFIT_TS"`` so the results are written to the
-    ``GSFIT_TS`` MDSplus tree rather than the default ``GSFIT`` tree (the tree name is
-    derived from ``analysis_name`` in ``DiagnosticAndSimulationBase``).
+    It also writes the results to the ``GSFIT_TS`` MDSplus tree rather than the default ``GSFIT`` tree, by setting the script of the
+    ``tokamak_energy_mdsplus_new`` database writer, ``database_writer/tokamak_energy_mdsplus_new/script_name``, and names its logger
+    ``GSFIT_TS``, with ``analysis_name``.
     """
 
     PRESSURE_EDGE_FREE: bool
@@ -58,6 +59,8 @@ class Gsfit_Ts(Gsfit):
         # 3. Use the EFIT polynomial for p' and select the edge-pressure constraint.
         equilibrium_settings.source_function_p_prime.method = "efit_polynomial"
         equilibrium_settings.source_function_p_prime.pressure_edge.free = self.PRESSURE_EDGE_FREE
+        # 4. Write to the `GSFIT_TS` tree, rather than `GSFIT`
+        self.settings_xml.database_writer.tokamak_energy_mdsplus_new = TokamakEnergyMdsplusNew(script_name="GSFIT_TS")
 
     def run(self, **kwargs: typing.Any) -> None:
         """

@@ -1,29 +1,24 @@
-from typing import TYPE_CHECKING
+from imas.ids_toplevel import IDSToplevel
 
 from ..interface import DatabaseWriterProtocol
-from .map_results_to_database import map_results_to_database
-
-if TYPE_CHECKING:
-    from imas.ids_toplevel import IDSToplevel
-
-    from ...gsfit import Gsfit
+from .stage_1_prepare_database import stage_1_prepare_database
+from .stage_2_map_results_to_database import stage_2_map_results_to_database
+from .stage_3_write_to_database import stage_3_write_to_database
 
 __all__ = ["DatabaseWriterIMAS"]
 
 
-class DatabaseWriterIMAS(DatabaseWriterProtocol):
+class DatabaseWriterIMAS(DatabaseWriterProtocol[IDSToplevel]):
     """
-    Builds an IMAS `equilibrium` IDS from the GSFit results, using the official `imas-python`
-    package. Nothing is written to a database: the IDS is handed back, and
-    `Gsfit.write_results_to_database` keeps it on `gsfit_controller.equilibrium_ids`.
+    Builds an IMAS `equilibrium` IDS from the GSFit results, using the official `imas-python` package, as `results`, e.g.
+    `gsfit_controller.database_writers.imas.results`. Nothing is written to a database.
     """
 
-    writes_to_mdsplus: bool = False
+    # The IDS: made empty by `stage_1_prepare_database`, and filled by `stage_2_map_results_to_database`
+    results: IDSToplevel
 
-    def map_results_to_database(self, gsfit_controller: "Gsfit") -> "IDSToplevel":
-        return map_results_to_database(self, gsfit_controller)
+    stage_1_prepare_database = stage_1_prepare_database
 
-    def get_workflow_names(self, gsfit_controller: "Gsfit") -> list[str]:
-        """This writer stores no `INPUT.WORKFLOW`, so there are no workflow nodes to create"""
+    stage_2_map_results_to_database = stage_2_map_results_to_database
 
-        return []
+    stage_3_write_to_database = stage_3_write_to_database

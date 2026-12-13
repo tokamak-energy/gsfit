@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 import shapely.geometry
+from diagnostic_and_simulation_base import NestedDict
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from gsfit_rs.imas import equilibrium_paths
 from gsfit_rs.imas import greens_tables_paths
@@ -17,6 +18,8 @@ from .poisson_matrix import compute_lup_bands
 
 if TYPE_CHECKING:
     from ...gsfit import Gsfit
+    from ...settings_schema.python.rtgsfit_code_settings import CoilCurrents
+    from ...settings_schema.python.rtgsfit_code_settings import PowerSupply
     from ...settings_schema.python.rtgsfit_code_settings import RtgsfitCodeSettings
     from ...settings_schema.python.rtgsfit_initial_conditions import RtgsfitInitialConditions
     from . import DatabaseWriterRTGSFitMDSplus
@@ -58,11 +61,11 @@ class SensorFitSettings(typing.Protocol):
     include: bool
 
 
-def map_results_to_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controller: "Gsfit") -> None:
+def stage_2_map_results_to_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controller: "Gsfit") -> None:
     """
-    Map the results to the MDSplus structure RTGSFit reads.
-
-    `gsfit_controller.results` is a `NestedDict` object, which has a 1:1 mapping to the MDSplus structure.
+    Map the results to the MDSplus structure RTGSFit reads, into `self.results`, a 1:1 mapping to the MDSplus nodes of the run.
+    They start from what every MDSplus script stores, `CODE_VERSION` and `INPUT.SETTINGS`; see `DiagnosticAndSimulationBase.new_mdsplus_results`.
+    Nothing is written.
 
     Everything is read from the solved equilibrium and its settings:
     * the Greens tables, from `equilibrium.greens_tables`, read with `gsfit_rs.imas.greens_tables_paths`: between the (R, Z) grid and the PF
@@ -72,8 +75,10 @@ def map_results_to_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controll
     * RTGSFit's own settings, the equilibrium it starts from, and the sensors which replace broken ones, from the settings linked from
       `GSFIT_code_settings.xml`: `rtgsfit_code_settings`, `rtgsfit_initial_conditions` and the optional `sensor_replacement`
 
-    This function mutates the `gsfit_controller` object.
+    :param gsfit_controller: the `Gsfit` controller, holding the solved Rust objects
     """
+
+    results: NestedDict = gsfit_controller.new_mdsplus_results()
 
     logger = gsfit_controller.logger
     logger.info("rtgsfit_mdsplus running")
@@ -82,7 +87,6 @@ def map_results_to_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controll
     equilibrium = gsfit_controller.equilibrium
     pf_passive = gsfit_controller.pf_passive
     wall = gsfit_controller.wall
-    results = gsfit_controller.results
     settings_xml = gsfit_controller.settings_xml
     constraints_settings = settings_xml.ids.equilibrium.constraints
 
@@ -144,6 +148,37 @@ def map_results_to_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controll
     # Store in MDSplus
     results["PRESHOT"]["GREENS"]["GRID_COIL"] = g_grid_coil.flatten()
     results["PRESHOT"]["COIL_NAMES"] = np.array(psu_names)
+
+    # How RTGSFit makes the current of each power supply from the PCS's signals: one row of the matrix for each power supply, in the order
+    # of PRESHOT:COIL_NAMES, and one column for each signal of PRESHOT:COIL_SIGNALS
+    coil_currents_settings: CoilCurrents = rtgsfit_code_settings.coil_currents
+    coil_signal_names: list[str] = coil_currents_settings.signals
+    n_coil_signal: int = len(coil_signal_names)
+    for power_supply_listed in coil_currents_settings.power_supply:
+        if power_supply_listed.name not in psu_names:
+            raise ValueError(f'`rtgsfit_code_settings/coil_currents/power_supply` "{power_supply_listed.name}" is not a power supply RTGSFit controls')
+    coil_matrix: npt.NDArray[np.float64] = np.zeros((n_psu, n_coil_signal))
+    for i_psu in range(n_psu):
+        psu_name: str = psu_names[i_psu]
+        if not coil_currents_settings.power_supply.contains_key(psu_name):
+            raise ValueError(f'`rtgsfit_code_settings/coil_currents` has no `power_supply` "{psu_name}", which RTGSFit controls')
+        power_supply_settings: PowerSupply = coil_currents_settings.power_supply[psu_name]
+        n_signal: int = len(power_supply_settings.signals)
+        if len(power_supply_settings.coefficients) != n_signal:
+            raise ValueError(
+                f'`rtgsfit_code_settings/coil_currents/power_supply` "{psu_name}" has {n_signal} `signals`, '
+                f"but {len(power_supply_settings.coefficients)} `coefficients`"
+            )
+        for i_signal in range(n_signal):
+            signal_name: str = power_supply_settings.signals[i_signal]
+            if signal_name not in coil_signal_names:
+                raise ValueError(
+                    f'`rtgsfit_code_settings/coil_currents/power_supply` "{psu_name}" has the signal "{signal_name}", which is not one of `coil_currents/signals`'
+                )
+            coil_matrix[i_psu, coil_signal_names.index(signal_name)] += power_supply_settings.coefficients[i_signal]
+    results["PRESHOT"]["COIL_SIGNALS"] = np.array(coil_signal_names)
+    # Transposed, as RTGSFit runs in Matlab/Simulink, which is column-major
+    results["PRESHOT"]["COIL_MATRIX"] = coil_matrix.T  # shape = [n_coil_signal, n_psu]
 
     # The magnetic sensors in the fit settings, in the order of their Greens tables, which is the order of the Magnetics IDS
     flux_loop_names: list[str] = [str(name) for name in greens_tables.get(greens_tables_paths.flux_loop[:].name)]
@@ -560,3 +595,5 @@ def map_results_to_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controll
         for i_reg in range(n_reg_local):
             meas_names.append(f"{passive_names[i_passive]}_reg_{i_reg}")
     results["PRESHOT"]["MEAS_NAMES"] = np.array(meas_names)
+
+    self.results = results

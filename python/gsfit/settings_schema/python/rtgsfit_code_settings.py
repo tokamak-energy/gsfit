@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import typing
 from dataclasses import dataclass
+from dataclasses import field
+
+from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 
 
 @dataclass(kw_only=True)
@@ -24,6 +27,7 @@ class RtgsfitCodeSettings:
     :param n_intrp: RTGSFit's `n_intrp`, stored as PRESHOT:N_INTRP.
     :param n_xpt_max: Maximum number of X-points RTGSFit handles, stored as PRESHOT:N_XPT_MAX.
     :param n_lcfs_max: Maximum number of points on RTGSFit's last closed flux surface, stored as PRESHOT:N_LCFS_MAX.
+    :param coil_currents: How RTGSFit makes the current of each power supply it controls from the PCS's signals. Stored as PRESHOT:COIL_SIGNALS, the signals, and PRESHOT:COIL_MATRIX, the coefficients, with one row for each power supply, in RTGSFit's order, and one column for each signal.
     """
 
     # The XML schema of the XML files whose root element this is, relative to `python/gsfit/settings_schema/xsd/`
@@ -34,3 +38,35 @@ class RtgsfitCodeSettings:
     n_intrp: int
     n_xpt_max: int
     n_lcfs_max: int
+    coil_currents: CoilCurrents
+
+
+@dataclass(kw_only=True)
+class CoilCurrents:
+    """
+    How RTGSFit makes the current of each power supply it controls from the PCS's signals. Stored as PRESHOT:COIL_SIGNALS, the signals, and PRESHOT:COIL_MATRIX, the coefficients, with one row for each power supply, in RTGSFit's order, and one column for each signal.
+
+    :param signals: The PCS signals RTGSFit reads, in the order of the columns of PRESHOT:COIL_MATRIX, e.g. "I_BVL_PSU I_SOL_PSU".
+    :param power_supply: The current of one power supply RTGSFit controls. Every one of them is listed. A `KeyedList`, which can be indexed by `name` as well as by position, e.g. `power_supply[name]`
+    """
+
+    signals: list[str]
+    power_supply: KeyedList[PowerSupply] = field(default_factory=KeyedList)
+
+
+@dataclass(kw_only=True)
+class PowerSupply:
+    """
+    The current of one power supply RTGSFit controls: the sum over i of coefficients[i] times signals[i]. A power supply with no signals has no current.
+
+    :param name: The power supply's name in RTGSFit, PRESHOT:COIL_NAMES, e.g. "MCB".
+    :param signals: The PCS signals the current is made from, each one of `coil_currents/signals`, e.g. "I_MCVC_PSU I_ROG_MCWIRE".
+    :param coefficients: The coefficient of each signal in `signals`, in the same order.
+    """
+
+    # The field holding the key, which selects an item of this class from its `KeyedList`, as the XML schema keeps it unique
+    KEY: typing.ClassVar[str] = "name"
+
+    name: str
+    signals: list[str]
+    coefficients: list[float]

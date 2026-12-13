@@ -34,9 +34,8 @@ re-shaping is:
   lengths of `grid/dim1` and `grid/dim2` rather than assumed;
 * `bool` and `usize` are cast to the `int` the data dictionary expects.
 
-**Nothing is written to a database.** The IDS is returned, and `Gsfit.write_results_to_database`
-keeps it on `gsfit_controller.equilibrium_ids`. This writer writes nothing to MDSplus - see
-`Gsfit.writes_to_mdsplus`.
+**Nothing is written to a database.** The IDS is kept as the `imas` database writer's `results`,
+`gsfit_controller.database_writers.imas.results`.
 
 Conventions to be aware of
 --------------------------
@@ -98,7 +97,6 @@ from diagnostic_and_simulation_base import version_storage
 
 if TYPE_CHECKING:
     import gsfit_rs
-    from imas.ids_toplevel import IDSToplevel
 
     from ...gsfit import Gsfit
     from . import DatabaseWriterIMAS
@@ -347,15 +345,11 @@ def _copy_profiles_2d_branch(
         _write_leaf(destination, name, values, source_child.data_type)
 
 
-def map_results_to_database(
-    self: "DatabaseWriterIMAS",
-    gsfit_controller: "Gsfit",
-) -> "IDSToplevel":
+def stage_2_map_results_to_database(self: "DatabaseWriterIMAS", gsfit_controller: "Gsfit") -> None:
     """
-    Map the GSFit results into an IMAS `equilibrium` IDS.
+    Map the GSFit results into the IMAS `equilibrium` IDS which `stage_1_prepare_database` made, `self.results`. Nothing is written to any backend.
 
     :param gsfit_controller: the `Gsfit` controller, holding the solved Rust objects
-    :return: a populated `equilibrium` IDS. Nothing is written to any backend
     """
 
     logger = gsfit_controller.logger
@@ -365,7 +359,8 @@ def map_results_to_database(
     time: npt.NDArray[np.float64] = np.asarray(plasma.get(equilibrium_paths.time_slice[:].time), dtype=np.float64)  # [second]
     n_time: int = len(time)
 
-    equilibrium = imas.IDSFactory().equilibrium()
+    # The empty IDS which `stage_1_prepare_database` made
+    equilibrium = self.results
 
     # ------------------------------------------------------------------
     # ids_properties and code provenance
@@ -395,5 +390,3 @@ def map_results_to_database(
     # dictionary in use, so they are reported from the run rather than listed in the source
     if skipped:
         logger.debug(f"IMAS writer: {len(skipped)} GSFit leaves have no node in the data dictionary: {sorted(skipped)}")
-
-    return equilibrium

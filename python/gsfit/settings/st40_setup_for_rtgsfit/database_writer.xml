@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <database_writer xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../settings_schema/xsd/database_writer.xsd">
     <method>rtgsfit_mdsplus</method>
+    <tokamak_energy_mdsplus_new>
+        <script_name>GSFIT</script_name>
+    </tokamak_energy_mdsplus_new>
+    <rtgsfit_mdsplus>
+        <script_name>RTGSFIT</script_name>
+    </rtgsfit_mdsplus>
 </database_writer>

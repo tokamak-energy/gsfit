@@ -21,8 +21,10 @@ def test_gsfit_ts_classes_configure_efit_and_edge_pressure(gsfit_ts_class: type[
         write_to_mds=False,
     )
 
-    # `analysis_name` is used to decide which MDSplus tree to write results to
-    assert gsfit_controller.analysis_name == "GSFIT_TS"
+    # The `tokamak_energy_mdsplus_new` writer's script decides which MDSplus tree the results are written to
+    settings_tokamak_energy_mdsplus_new = gsfit_controller.settings_xml.database_writer.tokamak_energy_mdsplus_new
+    assert settings_tokamak_energy_mdsplus_new is not None
+    assert settings_tokamak_energy_mdsplus_new.script_name == "GSFIT_TS"
 
     # Check the settings are for pressure-constrained
     equilibrium_settings = gsfit_controller.settings_xml.ids.equilibrium
@@ -35,3 +37,4 @@ def test_gsfit_ts_classes_configure_efit_and_edge_pressure(gsfit_ts_class: type[
 
     # The changed settings must still be valid against the XML schema
     serialise_python_dataclass_to_imas_parameters_input(settings=equilibrium_settings, xsd_directory_path=XSD_DIRECTORY_PATH)
+    serialise_python_dataclass_to_imas_parameters_input(settings=gsfit_controller.settings_xml.database_writer, xsd_directory_path=XSD_DIRECTORY_PATH)

@@ -1,84 +1,18 @@
 import json
 import logging
-import multiprocessing
 import sys
-import textwrap
-import traceback
 import typing
-from multiprocessing.connection import Connection
 from pathlib import Path
 from time import time as time_py
 
 import f90nml
 
 from . import version_storage
+from .mdsplus_script import MdsplusScript
 from .nested_dictionary import NestedDict
 from .utility import logging as util_logging
-from .utility.make_best_links import make_best_links
 from .utility.make_settings_from_xml_xsd import make_settings_from_xml_xsd
-from .utility.make_settings_json import make_settings_json
 from .xml_reader_and_writer.read_to_python_dataclasses import read_xml_settings_to_dataclasses
-
-
-def _create_script_nodes(
-    analysis_name: str,
-    pulseNo_write: int,
-    pulseNo_cal: int | None,
-    run_name: str,
-    run_description: str,
-    workflows: list[str],
-    link_best: bool,
-) -> float:
-    """Creates the MDSplus nodes, and, when `link_best`, links `BEST` to the run. Returns how long the creation took
-    [second].
-
-    A module level function taking nothing but primitives, because it is also the body of the
-    child process started by `start_mds_node_creation`, which must not reach back into the parent.
-
-    `BEST` is made by `make_best_links`, with the `LINK_TO_BEST` TDI function as `make_BEST_links2` in
-    `st40_mds_trees` makes it, not by `standard_utility`, whose `link_best` writes fixed references to the run's nodes
-    and keeps the nodes of the runs `BEST` was linked to before.
-    """
-
-    # Lazy loading of `standard_utility` because it's specific to Tokamak Energy.
-    import standard_utility as util
-
-    tic = time_py()
-    util.create_script_nodes(
-        script_name=analysis_name,
-        pulseNo_write=pulseNo_write,
-        pulseNo_cal=pulseNo_cal,
-        run_name=run_name,
-        run_info=run_description,
-        workflows=workflows,
-        link_best=False,
-    )
-    if link_best:
-        # The MDSplus tree the analysis writes to, and the server `standard_utility` writes to
-        tree_name: str = util.load_script_data_from_json(analysis_name)["tree"]
-        server: str = util.mdswrapper.config.mdsplus_server_ip
-        make_best_links(server=server, tree_name=tree_name, pulseNo=pulseNo_write, run_name=run_name)
-    toc = time_py()
-
-    return toc - tic
-
-
-def _create_script_nodes_in_child(connection: Connection, **keyword_arguments: typing.Any) -> None:
-    """Runs `_create_script_nodes` in the child process, and reports the outcome to the parent.
-
-    The outcome goes back down `connection` because raising in a child process only prints to
-    stderr and sets an exit code, which does not tell the parent what went wrong. The message is a
-    few hundred bytes at most, so it always fits in the pipe buffer and the child never blocks
-    sending it.
-    """
-
-    try:
-        connection.send({"seconds": _create_script_nodes(**keyword_arguments)})
-    except BaseException:
-        connection.send({"traceback": traceback.format_exc()})
-    finally:
-        connection.close()
-
 
 # The dataclass which a code's *.xml settings are read into, e.g. GSFit's settings
 SettingsXmlT = typing.TypeVar("SettingsXmlT")
@@ -204,24 +138,7 @@ class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
         # Create empty settings dictionary
         self.settings = {}  # type: dict[str, typing.Any]
 
-        # State for the background MDSplus node creation, see `start_mds_node_creation`
-        self._mds_node_creation_process: multiprocessing.process.BaseProcess | None = None
-        self._mds_node_creation_connection: Connection | None = None
-        self._mds_nodes_created = False
-
         self._load_settings_from_files()
-
-        # Create results dictionary, with the stuff we already know
-        # Important: results is a 1:1 mapping to MDSplus data-strucutre
-        # TO-DO: Change this to a pre-populated dictionary from the *.csv file
-        self.results = NestedDict()
-        self.results["CODE_VERSION"]["COMPUTER"] = version_storage.__computer__
-        self.results["CODE_VERSION"]["DATETIME"] = version_storage.__datetime__
-        self.results["CODE_VERSION"]["GIT_ID"] = version_storage.__git_short_hash__
-        self.results["CODE_VERSION"]["LIBRARY"] = version_storage.__python_library__
-        self.results["CODE_VERSION"]["PYTHON"] = version_storage.__python__
-        self.results["CODE_VERSION"]["USER"] = version_storage.__user__
-        self.results["CODE_VERSION"]["VERSION"] = version_storage.__version__
 
     def __repr__(self) -> str:
         """Print to screen"""
@@ -299,14 +216,14 @@ class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
 
         self.logger.info(msg=step_name)
 
-    def _get_pulseNo_cal(self) -> int | None:
-        """The calibration pulse number, taken from this code's MDSplus settings file.
+    def pulseNo_cal(self, script_name: str) -> int | None:
+        """The calibration pulse number of an MDSplus script, taken from its MDSplus settings file, `<script_name>_mdsplus_settings.json`.
 
-        Returns `None` when the code has no MDSplus settings file, or the file does not name a
-        calibration pulse.
+        :param script_name: the MDSplus script, e.g. "GSFIT"
+        :return: `None` when the code has no MDSplus settings file for the script, or the file does not name a calibration pulse
         """
 
-        mdsplus_settings_file: str = f"{self.analysis_name}_mdsplus_settings.json"
+        mdsplus_settings_file: str = f"{script_name}_mdsplus_settings.json"
         pulseNo_cal: int | None
         if mdsplus_settings_file in self.settings:
             pulseNo_cal = self.settings[mdsplus_settings_file].get("calibration", {}).get("pulse", None)
@@ -315,210 +232,48 @@ class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
 
         return pulseNo_cal
 
-    def _mds_node_arguments(self, workflows: list[str] | None = None) -> dict[str, typing.Any]:
-        """Everything the node creation needs, taken from the settings as they stand right now.
+    def mdsplus_script(self, script_name: str, workflows: list[str]) -> MdsplusScript:
+        """The run of an MDSplus script which this analysis writes, `run_name` of `pulseNo_write`, ready to create the nodes of and write.
 
-        This is deliberately a snapshot. The settings belong to the user right up until the
-        analysis starts - which `MAG` or `PSU2COIL` run to read from, for example - so the node
-        creation has to use the values that were in force when it was started, not whatever they
-        become afterwards. Once the analysis is running they are fixed, which is what makes it
-        safe to hand this to another process and not look at it again.
+        It takes the settings as they stand now; see `MdsplusScript`.
 
-        :param workflows: names of the input codes to create the `INPUT.WORKFLOW` structure for.
-            When `None` the names are read out of `self.results`, which means the results must
-            already have been mapped to the database structure.
+        :param script_name: the MDSplus script, e.g. "GSFIT", which sets the tree and the structure of the nodes in it
+        :param workflows: names of the input codes to create the `INPUT.WORKFLOW` structure for, e.g. `["ELMAG", "MAG", "PSU2COIL"]`
         """
 
-        if workflows is None:
-            workflows = list(self.results["INPUT"]["WORKFLOW"].keys())
+        return MdsplusScript(
+            script_name=script_name,
+            pulseNo_write=self.pulseNo_write,
+            pulseNo_cal=self.pulseNo_cal(script_name),
+            run_name=self.run_name,
+            run_description=self.run_description,
+            workflows=workflows,
+            link_best=self.link_run_to_best,
+            logger=self.logger,
+        )
 
-        return {
-            "analysis_name": self.analysis_name,
-            "pulseNo_write": self.pulseNo_write,
-            "pulseNo_cal": self._get_pulseNo_cal(),
-            "run_name": self.run_name,
-            "run_description": self.run_description,
-            "workflows": workflows,
-            "link_best": self.link_run_to_best,
-        }
-
-    def _create_mds_nodes(self, workflows: list[str] | None = None) -> None:
-        """Creates the MDSplus nodes which `_write_data_to_mds` later writes the data into,
-        here, in this process.
-
-        Everything this needs comes from the settings, which are read in the constructor, so it
-        does not have to wait for the analysis to finish. See `start_mds_node_creation`.
-
-        :param workflows: see `_mds_node_arguments`.
+    def new_mdsplus_results(self) -> NestedDict:
+        """A new results dictionary for an MDSplus script, a 1:1 mapping to its nodes, holding what every script stores:
+        * `CODE_VERSION`: the version of the code, and where and by whom it was run
+        * `INPUT.SETTINGS`: the *.xml settings, written from `self.settings_xml` so that any changes made in Python are included, and the
+          *.xsd files they follow, as one string, `{"file_path.xml": "xml contents", "file_path.xsd": "xsd contents"}`
         """
 
-        seconds = _create_script_nodes(**self._mds_node_arguments(workflows))
-        self._mds_nodes_created = True
-
-        # Logged so that we can see how much of the node creation was hidden behind the analysis
-        self.logger.info(msg=f"MDSplus nodes created;  {seconds * 1e3:,.2f}ms")
-
-    def _write_data_to_mds(self) -> None:
-        """Writes the data into the MDSplus nodes created by `_create_mds_nodes`.
-
-        The nodes must already exist, so either `_create_mds_nodes` or `wait_for_mds_node_creation`
-        has to have been called first.
-        """
-
-        # Lazy loading of `standard_utility` because it's specific to Tokamak Energy.
-        import standard_utility as util
-
-        # Add settings files to results.
-        # We do this right at the end, as they can be programatially changed, e.g. for scans
-        # self.results["INPUT"]["SETTINGS"] = make_settings_json(data=self.settings, json_indent=2)
-
-        # Dump the *.xml settings, written from `self.settings_xml` so that any changes made in Python are included, and the *.xsd files they follow,
-        # into the results input, as one string, `{"file_path.xml": "xml contents", "file_path.xsd": "xsd contents"}`
-        self.results["INPUT"]["SETTINGS"] = make_settings_from_xml_xsd(
+        results: NestedDict = NestedDict()
+        results["CODE_VERSION"]["COMPUTER"] = version_storage.__computer__
+        results["CODE_VERSION"]["DATETIME"] = version_storage.__datetime__
+        results["CODE_VERSION"]["GIT_ID"] = version_storage.__git_short_hash__
+        results["CODE_VERSION"]["LIBRARY"] = version_storage.__python_library__
+        results["CODE_VERSION"]["PYTHON"] = version_storage.__python__
+        results["CODE_VERSION"]["USER"] = version_storage.__user__
+        results["CODE_VERSION"]["VERSION"] = version_storage.__version__
+        results["INPUT"]["SETTINGS"] = make_settings_from_xml_xsd(
             settings_xml=self.settings_xml,
             settings_xsd=self.settings_xsd,
             settings_xml_file_paths=self.settings_xml_file_paths,
         )
 
-        util.write_script_data(
-            script_name=self.analysis_name,
-            pulseNo_write=self.pulseNo_write,
-            data_to_write=self.results.to_dictionary(),
-            pulseNo_cal=self._get_pulseNo_cal(),
-            run_name=self.run_name,
-            run_description=self.run_description,
-            force_write=True,
-        )
-
-    def _write_to_mds(self) -> None:
-        """Creates the MDSplus nodes and then writes the data into them, one after the other.
-
-        A code which wants to overlap the node creation with its own computation should instead
-        call `start_mds_node_creation` early on, and then `wait_for_mds_node_creation` followed by
-        `_write_data_to_mds` at the end.
-        """
-
-        self._create_mds_nodes()
-        self._write_data_to_mds()
-
-    def start_mds_node_creation(self, workflows: list[str] | None = None) -> None:
-        """Starts creating the MDSplus nodes in a separate process.
-
-        Creating the nodes is talking to the MDSplus server, and needs none of the results, so it
-        can run while the analysis is still computing. `wait_for_mds_node_creation` must be called
-        before writing, both to make sure the nodes exist and to check that the creation worked.
-
-        **A separate process, not a thread.** The analysis spends most of its wall time inside
-        `gsfit_rs`, which holds the GIL for the whole call, so a thread makes no progress during
-        exactly the part of the run we want to hide the node creation behind. Measured on a
-        480 time-slice run: as a thread the node creation ran for 279 s of wall clock but only
-        progressed for about 95 s of it, all of it during the database reads.
-
-        **`fork`, not `spawn`.** `spawn` re-imports the main module in the child, and GSFit's entry
-        scripts run the analysis at module level with no `if __name__ == "__main__"` guard, so the
-        child would start a second reconstruction. `forkserver` re-imports it too, so it is no help
-        either. `fork` does not re-import, and is safe here because nothing has started a thread yet
-        at the point the analysis calls this.
-
-        **Only where `fork` can be used.** Windows has no `fork` at all, and on macOS forking a
-        process which has already initialised Apple's frameworks can abort the child. On those
-        platforms the nodes are created here and now instead, which costs the overlap with the
-        analysis but is correct everywhere.
-
-        **Why the test is written the way it is.** The obvious spelling - ask
-        `multiprocessing.get_all_start_methods()` whether `fork` is available, and return early
-        when it is not - is wrong twice over. It lists `fork` on macOS, because the kernel has it,
-        so it does not answer the question we actually care about; and type checkers cannot see
-        through it. Typeshed declares the `fork` half of `multiprocessing` under
-        `if sys.platform != "win32"`, so on a Windows run `get_context("fork")` resolves to plain
-        `BaseContext`, which has no `Process`.
-
-        Hence a `sys.platform` test, which every checker narrows on. It is written as a positive
-        `if <fork is usable>: ... else: ...` rather than as an early return for the platforms which
-        cannot, because `mypy --warn-unreachable` suppresses its complaint for a block that is
-        unreachable *because of* a platform check, but reports the code following an early return
-        it knows is always taken. The two spellings behave identically at run time; only this one
-        type-checks cleanly on all three platforms, with no suppressions.
-
-        Note that `sys.platform == "win32" or sys.platform == "darwin"` is deliberate in place of
-        the tidier `sys.platform in ("win32", "darwin")`. `mypy` narrows on `==`, `!=` and
-        `.startswith()` only, not on `in`, so the tuple form silently stops working for it.
-
-        :param workflows: see `_mds_node_arguments`.
-        """
-
-        if sys.platform != "win32" and sys.platform != "darwin":
-            context = multiprocessing.get_context("fork")
-            self._mds_node_creation_connection, connection_child = context.Pipe(duplex=False)
-
-            # `daemon=True`, so that an analysis which fails before it reaches the writing cannot
-            # leave a process behind that nobody is going to wait for
-            self._mds_node_creation_process = context.Process(
-                target=_create_script_nodes_in_child,
-                args=(connection_child,),
-                kwargs=self._mds_node_arguments(workflows),
-                name="mds_node_creation",
-                daemon=True,
-            )
-            self._mds_node_creation_process.start()
-
-            # The child now holds the only sending end. Closing ours means that if the child dies
-            # without sending anything, the pipe reports end-of-file rather than waiting for a
-            # writer which no longer exists
-            connection_child.close()
-        else:
-            self._create_mds_nodes(workflows)
-
-    def wait_for_mds_node_creation(self, workflows: list[str] | None = None) -> None:
-        """Waits for the MDSplus node creation to finish, and raises if it did not succeed.
-        The data must not be written unless this returns without raising.
-
-        If `start_mds_node_creation` was never called then the nodes are created here instead, so
-        this is always safe to call before writing. The same applies when it was called but had to
-        create them synchronously, in which case there is nothing left to wait for.
-
-        :param workflows: only used when the nodes have to be created here; see
-            `_mds_node_arguments`.
-        """
-
-        if self._mds_nodes_created:
-            return
-
-        process = self._mds_node_creation_process
-        connection = self._mds_node_creation_connection
-        self._mds_node_creation_process = None
-        self._mds_node_creation_connection = None
-
-        if process is None:
-            self._create_mds_nodes(workflows=workflows)
-            return
-
-        process.join()
-
-        # The child sends its result before exiting, so by now it is sitting in the pipe. `poll`
-        # rather than a blocking `recv`, because a child which was killed sends nothing at all -
-        # and for that same child `poll` reports readable but `recv` then raises `EOFError`, which
-        # is the end of the pipe rather than an error worth propagating
-        result: dict[str, typing.Any] = {}
-        if connection is not None:
-            try:
-                if connection.poll():
-                    result = connection.recv()
-            except EOFError:
-                pass
-            connection.close()
-
-        if "traceback" in result:
-            self.logger.error(msg=f"Creating the MDSplus nodes failed; not writing\n{result['traceback']}")
-            raise RuntimeError(f"Creating the MDSplus nodes failed:\n{result['traceback']}")
-
-        if "seconds" not in result:
-            # Killed, or died without managing to say why. Either way the nodes are not trustworthy
-            self.logger.error(msg="Creating the MDSplus nodes failed; not writing")
-            raise RuntimeError(f"Creating the MDSplus nodes failed: the process exited with code {process.exitcode} without reporting a result")
-
-        # Logged so that we can see how much of the node creation was hidden behind the analysis
-        self.logger.info(msg=f"MDSplus nodes created;  {result['seconds'] * 1e3:,.2f}ms")
+        return results
 
     def run_with_log(
         self,

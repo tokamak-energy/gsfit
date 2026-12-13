@@ -5,4 +5,47 @@
     <n_intrp>4</n_intrp>
     <n_xpt_max>50</n_xpt_max>
     <n_lcfs_max>500</n_lcfs_max>
+    <coil_currents>
+        <signals>I_BVL_PSU I_BVUB_PSU I_BVUT_PSU I_DIV_PSU I_MCVC_PSU I_PSH_PSU I_ROG_MCWIRE I_SOL_PSU</signals>
+        <power_supply>
+            <name>SOL</name>
+            <signals>I_SOL_PSU</signals>
+            <coefficients>1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>MCT</name>
+            <signals>I_ROG_MCWIRE</signals>
+            <coefficients>1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>MCB</name>
+            <signals>I_MCVC_PSU I_ROG_MCWIRE</signals>
+            <coefficients>1.0 1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>DIV</name>
+            <signals>I_DIV_PSU</signals>
+            <coefficients>1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>BVL</name>
+            <signals>I_BVL_PSU</signals>
+            <coefficients>1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>BVUT</name>
+            <signals>I_BVUT_PSU</signals>
+            <coefficients>1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>BVUB</name>
+            <signals>I_BVUB_PSU</signals>
+            <coefficients>1.0</coefficients>
+        </power_supply>
+        <power_supply>
+            <name>PSH</name>
+            <signals></signals>
+            <coefficients></coefficients>
+        </power_supply>
+    </coil_currents>
 </rtgsfit_code_settings>
