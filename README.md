@@ -224,8 +224,16 @@ The information needed to run GSFit comes from two sources:
 These two sources of information are combined to initialise the Rust objects needed to run GSFit (as described in [section 2.1](#21-initialisation)).
 
 Writing to the database is done through [`python/gsfit/database_writers/`](python/gsfit/database_writers/), in a similar format to `database_readers`.
-Each writer selected in `database_writer.xml` keeps what it writes, its `results`, on `gsfit_controller.database_writers`, and writes it to its own destination, such as its own MDSplus tree.
-For example, `gsfit_controller.database_writers.imas.results` is an IMAS `equilibrium` IDS, and `gsfit_controller.database_writers.tokamak_energy_mdsplus_new.results["GLOBAL"]` holds the `GLOBAL` nodes written to the GSFIT tree.
+The writers selected in `database_writer.xml` are kept in the list `gsfit_controller.database_writers`, in the order they are listed, which is the order they write in.
+Each writer holds what it writes, its `results`, and writes it to its own destination, such as its own MDSplus tree.
+For example, the `imas` writer's `results` is an IMAS `equilibrium` IDS, and the `tokamak_energy_mdsplus_new` writer's `results["GLOBAL"]` holds the `GLOBAL` nodes written to the GSFIT tree:
+```python
+from gsfit.database_writers.imas import DatabaseWriterIMAS
+
+for database_writer in gsfit_controller.database_writers:
+    if isinstance(database_writer, DatabaseWriterIMAS):
+        equilibrium_ids = database_writer.results
+```
 
 Included are the settings and readers for ST40's experimental data, and synthetic data produced by [FreeGS](https://github.com/freegs-plasma/freegs) and [FreeGSNKE](https://github.com/FusionComputingLab/freegsnke/) simulations.
 We welcome and are happy to include configurations for other devices.

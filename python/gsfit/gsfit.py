@@ -3,15 +3,12 @@ import time as time_py
 import typing
 
 import gsfit_rs
-import numpy as np
 from diagnostic_and_simulation_base import DiagnosticAndSimulationBase
 
 from .database_readers import get_database_reader
-from .database_writers import DatabaseWriters
-from .database_writers import database_writers_from_settings
+from .database_writers import DatabaseWriterProtocol
+from .database_writers import get_database_writers
 from .settings_schema.python.gsfit_code_settings import GsfitCodeSettings
-
-np.set_printoptions(linewidth=200)
 
 
 class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
@@ -57,108 +54,74 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
     # the equilibrium has no gaps
     pulse_schedule: gsfit_rs.PulseSchedule | None = None
 
-    # The database writers selected in `database_writer/method`, made by `setup_database_writers`, which `run` calls first. Each holds what it
-    # writes, its `results`, e.g. `database_writers.imas.results` is the IMAS `equilibrium` IDS, and
-    # `database_writers.tokamak_energy_mdsplus_new.results["GLOBAL"]` the `GLOBAL` nodes of the GSFIT tree
-    database_writers: DatabaseWriters
+    # The database writers selected in `database_writer/method`, in the order they are listed, made at the start of `run`.
+    # Each holds what it writes, its `results`, e.g. the `imas` writer's is the IMAS `equilibrium` IDS
+    database_writers: list[DatabaseWriterProtocol[typing.Any]]
 
     def run(self, **kwargs: typing.Any) -> None:
         """
         Run all components of GSFit
         (reading databases & initialisation, solving GS equation, and writing to data store).
 
-        :param kwargs: Additional arguments to be passed to the database_reader. This is for FreeGS and FreeGNSKE
+        :param kwargs: Additional arguments to be passed to the database_reader. This is for FreeGS and FreeGSNKE
 
         This will perform the following steps:
-        1. Make the database writers, and let each prepare its database, `stage_1_prepare_database`, concurrently with the main algorithm, e.g. start
-           creating its MDSplus nodes, in a separate process
-        2. Set the environment variables
-        3. Setup the timeslices to reconstruct
-        4. Read in all the machine settings and initalise the following Rust implementations:
-            `equilibrium`, `pf_active`, `pf_passive`, `tf`, `wall` and `magnetics`,
-            and the optional `pulse_schedule`
-        5. Initialise the Greens functions
-        6. Solve the GS equation
-        7. Each database writer maps the results into its own `results`, `stage_2_map_results_to_database`, and writes them, `stage_3_write_to_database`, e.g. into its
-           MDSplus nodes
+        1. Set the environment variables, e.g. the number of CPU cores the Rust code uses
+        2. Make the database writers selected in `database_writer/method`, and let each prepare its database, `stage_1_prepare_database`.
+           E.g. the MDSplus writers start creating their nodes, in a separate process, which runs concurrently with steps 3 to 5
+        3. Read the data, with the `database_reader`, and initialise the following Rust implementations:
+            `equilibrium`, with the time-slices to reconstruct, `pf_active`, `pf_passive`, `tf`, `wall` and `magnetics`,
+            and the optional `pulse_schedule` and `core_profiles`
+        4. Calculate the Greens tables
+        5. Solve the GS equation
+        6. Each database writer, in the order `database_writer/method` lists them, maps the results into its own `results`,
+           `stage_2_map_results_to_database`, and writes them, `stage_3_write_to_database`, e.g. into its MDSplus nodes
         """
 
+        # Start logging
         self.logger.info(f"Running Gsfit, for shot={self.pulseNo} run_name={self.run_name}")
 
-        # The database writers need nothing but the settings, which have already been read, so they are made now, and the MDSplus nodes
-        # are created while we read the databases and solve the GS equation.
-        # The settings are the user's to change up to this point, so the values in force now are the ones the writers are given; from
-        # here on they are fixed
-        self.setup_database_writers()
-
+        # Set the environment variables: e.g. number of CPU cores to use
         self.set_environment_variables()
 
-        # Read in all the machine settings and initalise the following Rust implementations:
+        # Load the correct database_writers, note there can be multiple writers
+        self.database_writers = get_database_writers(self.settings_xml.database_writer)
+
+        # Start preparing the database for each writer.
+        # MDSplus takes a long time to create new nodes, so this runs concurrently with the main Rust equilibrium reconstruction algorithm
+        for database_writer in self.database_writers:
+            database_writer.stage_1_prepare_database(self)
+
+        # Read the data, with the `database_reader`, and initialise the following Rust implementations:
         # `equilibrium`, `pf_active`, `pf_passive`, `tf`, `wall` and `magnetics`,
-        # and the optional `pulse_schedule`
+        # and the optional `pulse_schedule` and `core_profiles`
         self.setup_objects(**kwargs)
 
         # Calculate the Greens functions for all permutations between current source objects and sensors.
         self.calculate_greens()
 
         # Solve the GS equation
-        self.inverse_solver_rust()
+        self.logger.info(msg="About to call: `gsfit_rs.solve_grad_shafranov`")
+        tic: float = time_py.time()
+        gsfit_rs.solve_grad_shafranov(self.equilibrium)
+        toc: float = time_py.time()
+        self.logger.info(msg=f"Finished: `gsfit_rs.solve_grad_shafranov` time = {(toc - tic) * 1e3:,.2f}ms")
 
-        self.write_results_to_database()
-
-    def setup_database_writers(self) -> None:
-        """
-        Make the database writers selected in `database_writer/method`, each with its own settings, as `self.database_writers`, and let each
-        prepare its database, with `stage_1_prepare_database`, concurrently with the main algorithm, e.g. start creating its MDSplus nodes, in a
-        separate process.
-
-        `run` calls this first. Call it before `write_results_to_database` when not using `run`.
-        """
-
-        self.database_writers = database_writers_from_settings(self.settings_xml.database_writer)
-        for database_writer in self.database_writers.selected:
-            database_writer.stage_1_prepare_database(self)
-
-    def write_results_to_database(self) -> None:
-        """
-        Each database writer, in the order `database_writer/method` lists them, maps the results from the Rust objects into its own `results`,
-        with `stage_2_map_results_to_database`, then writes them to its own destination, with `stage_3_write_to_database`. E.g. the `tokamak_energy_mdsplus_new`
-        writer writes its nodes into its MDSplus tree, the `geqdsk` writer writes G EQDSK files, and the `imas` writer keeps its IMAS
-        `equilibrium` IDS as its `results`.
-
-        The writers are those `setup_database_writers` made.
-        """
-
-        for database_writer in self.database_writers.selected:
+        # Loop over each database_writer and map the results into its own format, then write to database
+        for database_writer in self.database_writers:
             database_writer.stage_2_map_results_to_database(self)
             database_writer.stage_3_write_to_database(self)
 
     def set_environment_variables(self) -> None:
         """
-        Set the system environment variables before running.
-        Presently, this defines the numer of cores for the Rust code
+        Set the system environment variables before running anything.
+        Presently, this defines the number of cores for the Rust code
         """
 
         # Set the number of cores (for Rayon, Rust's parallelisation library)
         n_rayon_threads: int = self.settings_xml.ids.equilibrium.numerics.RAYON_NUM_THREADS
         os.environ["RAYON_NUM_THREADS"] = str(n_rayon_threads)
         self.logger.info(msg=f"RAYON_NUM_THREADS = {n_rayon_threads}")
-
-    def inverse_solver_rust(self) -> None:
-        """
-        Solve the "inverse" problem, i.e. reconstruction
-        """
-
-        # Extract objects from class
-        equilibrium = self.equilibrium
-
-        self.logger.info(msg="About to call: `gsfit_rs.solve_grad_shafranov`")
-        # Note: the solution to the GS equation is stored inside `equilibrium`, which holds every constraint, including the isoflux,
-        # isoflux boundary and stationary point constraints, which `copy_from_magnetics_ids` copied in from the Magnetics IDS
-        tic = time_py.time()
-        gsfit_rs.solve_grad_shafranov(equilibrium)
-        toc = time_py.time()
-        self.logger.info(msg=f"Finished: `gsfit_rs.solve_inverse_problem` time = {(toc - tic) * 1e3:,.2f}ms")
 
     def calculate_greens(self) -> None:
         """

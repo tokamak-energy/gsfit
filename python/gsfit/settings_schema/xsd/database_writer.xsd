@@ -11,7 +11,7 @@
     <xs:simpleType name="DatabaseWriterMethod">
         <xs:annotation>
             <xs:documentation>
-                The database writers, from `database_writers_from_settings` in python/gsfit/database_writers/__init__.py.
+                The database writers, from `get_database_writers` in python/gsfit/database_writers/__init__.py.
             </xs:documentation>
         </xs:annotation>
         <xs:restriction base="xs:string">
@@ -32,7 +32,7 @@
             <xs:enumeration value="imas">
                 <xs:annotation>
                     <xs:documentation>
-                        An IMAS Equilibrium IDS, built with imas-python and kept on `gsfit_controller.database_writers.imas.results`; nothing is written to a database.
+                        An IMAS Equilibrium IDS, built with imas-python and kept as the writer's `results`, in `gsfit_controller.database_writers`; nothing is written to a database.
                     </xs:documentation>
                 </xs:annotation>
             </xs:enumeration>
@@ -136,7 +136,7 @@
                 <xs:element name="method" type="DatabaseWriterMethod" minOccurs="0" maxOccurs="unbounded">
                     <xs:annotation>
                         <xs:documentation>
-                            Write results to a database from: `gsfit/database_writers/`. Each writer keeps what it writes, its `results`, on `gsfit_controller.database_writers`, and they write in the order they are listed.
+                            Write results to a database from: `gsfit/database_writers/`. The writers are kept in the list `gsfit_controller.database_writers`, in the order they are listed, which is the order they write in, each holding what it writes, its `results`.
                         </xs:documentation>
                     </xs:annotation>
                 </xs:element>

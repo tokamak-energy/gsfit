@@ -65,9 +65,10 @@ def _create_script_nodes_in_child(connection: Connection, **keyword_arguments: t
     """Runs `_create_script_nodes` in the child process, and reports the outcome to the parent.
 
     The outcome goes back down `connection` because raising in a child process only prints to
-    stderr and sets an exit code, which does not tell the parent what went wrong. The message is a
-    few hundred bytes at most, so it always fits in the pipe buffer and the child never blocks
-    sending it.
+    stderr and sets an exit code, which does not tell the parent what went wrong. A traceback can be
+    longer than the pipe holds, 64 KiB on Linux, and then `send` blocks until the parent reads it, so
+    the parent reads the outcome before it waits for the child to exit; see
+    `MdsplusScript.wait_for_node_creation`.
     """
 
     try:
@@ -237,20 +238,20 @@ class MdsplusScript:
             self.create_nodes()
             return
 
-        process.join()
-
-        # The child sends its result before exiting, so by now it is sitting in the pipe. `poll`
-        # rather than a blocking `recv`, because a child which was killed sends nothing at all -
-        # and for that same child `poll` reports readable but `recv` then raises `EOFError`, which
-        # is the end of the pipe rather than an error worth propagating
+        # The result is read before the child is joined. A result longer than the pipe holds, such as
+        # a long traceback, keeps the child in `send` until it is read, so joining first would leave
+        # each waiting for the other. `recv` waits for the result, or raises `EOFError` if the child
+        # exits without sending one, e.g. because it was killed: `start_node_creation` closed the
+        # parent's copy of the sending end, so the pipe then reports its end
         result: dict[str, typing.Any] = {}
         if connection is not None:
             try:
-                if connection.poll():
-                    result = connection.recv()
+                result = connection.recv()
             except EOFError:
                 pass
             connection.close()
+
+        process.join()
 
         if "traceback" in result:
             self.logger.error(msg=f"Creating the {self.script_name} MDSplus nodes failed; not writing\n{result['traceback']}")

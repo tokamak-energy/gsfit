@@ -19,9 +19,10 @@ from unittest.mock import patch
 import pytest
 from diagnostic_and_simulation_base import NestedDict
 from gsfit import Gsfit
-from gsfit.database_writers import DatabaseWriters
-from gsfit.database_writers import database_writers_from_settings
+from gsfit.database_writers import DatabaseWriterProtocol
+from gsfit.database_writers import get_database_writers
 from gsfit.database_writers.geqdsk import DatabaseWriterGeqdsk
+from gsfit.database_writers.log_file import DatabaseWriterLogFile
 from gsfit.database_writers.rtgsfit_mdsplus import DatabaseWriterRTGSFitMDSplus
 from gsfit.database_writers.tokamak_energy_mdsplus_new import DatabaseWriterTokamakEnergyMDSplusNew
 from gsfit.settings_schema.python.database_writer import DatabaseWriter
@@ -116,42 +117,38 @@ def test_each_selected_writer_is_made_with_its_own_settings(tmp_path: Path) -> N
         log_file=LogFile(directory=str(tmp_path)),
     )
 
-    database_writers: DatabaseWriters = database_writers_from_settings(settings)
+    database_writers: list[DatabaseWriterProtocol[typing.Any]] = get_database_writers(settings)
 
-    assert database_writers.tokamak_energy_mdsplus_new is not None
-    assert database_writers.rtgsfit_mdsplus is not None
-    assert database_writers.geqdsk is not None
-    assert database_writers.log_file is not None
-    assert database_writers.imas is None
-
-    # They write in the order they are listed
-    assert database_writers.selected == [
-        database_writers.rtgsfit_mdsplus,
-        database_writers.geqdsk,
-        database_writers.tokamak_energy_mdsplus_new,
-        database_writers.log_file,
-    ]
+    # In the order they are listed, which is the order they write in
+    assert len(database_writers) == 4
+    database_writer_rtgsfit_mdsplus = database_writers[0]
+    database_writer_geqdsk = database_writers[1]
+    database_writer_tokamak_energy_mdsplus_new = database_writers[2]
+    database_writer_log_file = database_writers[3]
+    assert isinstance(database_writer_rtgsfit_mdsplus, DatabaseWriterRTGSFitMDSplus)
+    assert isinstance(database_writer_geqdsk, DatabaseWriterGeqdsk)
+    assert isinstance(database_writer_tokamak_energy_mdsplus_new, DatabaseWriterTokamakEnergyMDSplusNew)
+    assert isinstance(database_writer_log_file, DatabaseWriterLogFile)
 
     # Each MDSplus writer writes into the tree of its own script, and holds its own results
-    assert database_writers.tokamak_energy_mdsplus_new.script_name == "GSFIT_TS"
-    assert database_writers.rtgsfit_mdsplus.script_name == "RTGSFIT"
-    assert database_writers.tokamak_energy_mdsplus_new.results is not database_writers.rtgsfit_mdsplus.results
+    assert database_writer_tokamak_energy_mdsplus_new.script_name == "GSFIT_TS"
+    assert database_writer_rtgsfit_mdsplus.script_name == "RTGSFIT"
+    assert database_writer_tokamak_energy_mdsplus_new.results is not database_writer_rtgsfit_mdsplus.results
 
-    assert database_writers.geqdsk.settings == settings.geqdsk
-    assert database_writers.log_file.settings == settings.log_file
+    assert database_writer_geqdsk.settings == settings.geqdsk
+    assert database_writer_log_file.settings == settings.log_file
 
 
 def test_no_writer_is_made_when_none_is_selected() -> None:
-    database_writers: DatabaseWriters = database_writers_from_settings(DatabaseWriter(method=[]))
+    database_writers: list[DatabaseWriterProtocol[typing.Any]] = get_database_writers(DatabaseWriter(method=[]))
 
-    assert database_writers == DatabaseWriters()
-    assert database_writers.selected == []
+    assert database_writers == []
 
 
 @pytest.mark.parametrize("method", ["tokamak_energy_mdsplus_new", "rtgsfit_mdsplus", "geqdsk", "log_file"])
 def test_a_writer_needs_its_settings(method: typing.Literal["tokamak_energy_mdsplus_new", "rtgsfit_mdsplus", "geqdsk", "log_file"]) -> None:
     with pytest.raises(ValueError, match=f"`database_writer/{method}` is needed"):
-        database_writers_from_settings(DatabaseWriter(method=[method]))
+        get_database_writers(DatabaseWriter(method=[method]))
 
 
 def test_two_mdsplus_writers_write_their_own_results_into_their_own_trees() -> None:
@@ -166,13 +163,17 @@ def test_two_mdsplus_writers_write_their_own_results_into_their_own_trees() -> N
         patch.object(DatabaseWriterRTGSFitMDSplus, "stage_2_map_results_to_database", map_rtgsfit_results),
     ):
         # As `Gsfit.run` does: the writers are made, and their nodes start being created, before the reconstruction, then written after it
-        Gsfit.setup_database_writers(gsfit_controller)
+        gsfit_controller.database_writers = get_database_writers(both_mdsplus_writers_settings())
+        for database_writer in gsfit_controller.database_writers:
+            database_writer.stage_1_prepare_database(gsfit_controller)
         assert [recorded_mdsplus_script.script_name for recorded_mdsplus_script in recorded_mdsplus_scripts] == ["GSFIT", "RTGSFIT"]
         for recorded_mdsplus_script in recorded_mdsplus_scripts:
             assert recorded_mdsplus_script.node_creation_started
             assert recorded_mdsplus_script.results_written == []
 
-        Gsfit.write_results_to_database(gsfit_controller)
+        for database_writer in gsfit_controller.database_writers:
+            database_writer.stage_2_map_results_to_database(gsfit_controller)
+            database_writer.stage_3_write_to_database(gsfit_controller)
 
     recorded_gsfit: RecordedMdsplusScript = recorded_mdsplus_scripts[0]
     recorded_rtgsfit: RecordedMdsplusScript = recorded_mdsplus_scripts[1]
@@ -190,11 +191,12 @@ def test_two_mdsplus_writers_write_their_own_results_into_their_own_trees() -> N
     assert sorted(results_rtgsfit.keys()) == ["CODE_VERSION", "PRESHOT"]
 
     # What each writer wrote is what it holds
-    database_writers: DatabaseWriters = gsfit_controller.database_writers
-    assert database_writers.tokamak_energy_mdsplus_new is not None
-    assert database_writers.rtgsfit_mdsplus is not None
-    assert database_writers.tokamak_energy_mdsplus_new.results is results_gsfit
-    assert database_writers.rtgsfit_mdsplus.results is results_rtgsfit
+    database_writer_tokamak_energy_mdsplus_new = gsfit_controller.database_writers[0]
+    database_writer_rtgsfit_mdsplus = gsfit_controller.database_writers[1]
+    assert isinstance(database_writer_tokamak_energy_mdsplus_new, DatabaseWriterTokamakEnergyMDSplusNew)
+    assert isinstance(database_writer_rtgsfit_mdsplus, DatabaseWriterRTGSFitMDSplus)
+    assert database_writer_tokamak_energy_mdsplus_new.results is results_gsfit
+    assert database_writer_rtgsfit_mdsplus.results is results_rtgsfit
 
     # The `ALL` nodes of the constraints are made in the GSFIT tree only
     create_mdsplus_links.assert_called_once_with(pulseNo_write=99_000_001, run_name="RUN01", tree_name="GSFIT")
@@ -210,19 +212,24 @@ def test_mdsplus_writers_map_but_do_not_write_without_write_to_mds() -> None:
         patch("gsfit.database_writers.tokamak_energy_mdsplus_new.stage_3_write_to_database.create_mdsplus_links", create_mdsplus_links),
         patch.object(DatabaseWriterRTGSFitMDSplus, "stage_2_map_results_to_database", map_rtgsfit_results),
     ):
-        Gsfit.setup_database_writers(gsfit_controller)
-        Gsfit.write_results_to_database(gsfit_controller)
+        gsfit_controller.database_writers = get_database_writers(both_mdsplus_writers_settings())
+        for database_writer in gsfit_controller.database_writers:
+            database_writer.stage_1_prepare_database(gsfit_controller)
+        for database_writer in gsfit_controller.database_writers:
+            database_writer.stage_2_map_results_to_database(gsfit_controller)
+            database_writer.stage_3_write_to_database(gsfit_controller)
 
     # Nothing is sent to MDSplus
     assert recorded_mdsplus_scripts == []
     create_mdsplus_links.assert_not_called()
 
     # But the results are mapped, so they can be looked at
-    database_writers: DatabaseWriters = gsfit_controller.database_writers
-    assert database_writers.tokamak_energy_mdsplus_new is not None
-    assert database_writers.rtgsfit_mdsplus is not None
-    assert database_writers.tokamak_energy_mdsplus_new.results["GLOBAL"]["IP"] == 400.0e3
-    assert database_writers.rtgsfit_mdsplus.results["PRESHOT"]["N_R"] == 3
+    database_writer_tokamak_energy_mdsplus_new = gsfit_controller.database_writers[0]
+    database_writer_rtgsfit_mdsplus = gsfit_controller.database_writers[1]
+    assert isinstance(database_writer_tokamak_energy_mdsplus_new, DatabaseWriterTokamakEnergyMDSplusNew)
+    assert isinstance(database_writer_rtgsfit_mdsplus, DatabaseWriterRTGSFitMDSplus)
+    assert database_writer_tokamak_energy_mdsplus_new.results["GLOBAL"]["IP"] == 400.0e3
+    assert database_writer_rtgsfit_mdsplus.results["PRESHOT"]["N_R"] == 3
 
 
 def test_geqdsk_writer_writes_each_file_into_the_working_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

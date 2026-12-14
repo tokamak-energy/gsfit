@@ -14,7 +14,7 @@ import typing
 from dataclasses import dataclass
 from dataclasses import field
 
-# The database writers, from `database_writers_from_settings` in python/gsfit/database_writers/__init__.py.
+# The database writers, from `get_database_writers` in python/gsfit/database_writers/__init__.py.
 DatabaseWriterMethod: typing.TypeAlias = typing.Literal[
     "tokamak_energy_mdsplus_new",
     "rtgsfit_mdsplus",
@@ -35,7 +35,7 @@ class DatabaseWriter:
     """
     Where the results are written.
 
-    :param method: Write results to a database from: `gsfit/database_writers/`. Each writer keeps what it writes, its `results`, on `gsfit_controller.database_writers`, and they write in the order they are listed.
+    :param method: Write results to a database from: `gsfit/database_writers/`. The writers are kept in the list `gsfit_controller.database_writers`, in the order they are listed, which is the order they write in, each holding what it writes, its `results`.
     :param tokamak_energy_mdsplus_new: Settings for the tokamak_energy_mdsplus_new writer.
     :param rtgsfit_mdsplus: Settings for the rtgsfit_mdsplus writer.
     :param geqdsk: Settings for the geqdsk writer. A `gsfit_shot=<pulseNo>_time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.

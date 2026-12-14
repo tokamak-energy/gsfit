@@ -10,8 +10,8 @@ __all__ = ["DatabaseWriterIMAS"]
 
 class DatabaseWriterIMAS(DatabaseWriterProtocol[IDSToplevel]):
     """
-    Builds an IMAS `equilibrium` IDS from the GSFit results, using the official `imas-python` package, as `results`, e.g.
-    `gsfit_controller.database_writers.imas.results`. Nothing is written to a database.
+    Builds an IMAS `equilibrium` IDS from the GSFit results, using the official `imas-python` package, as its `results`.
+    Nothing is written to a database.
     """
 
     # The IDS: made empty by `stage_1_prepare_database`, and filled by `stage_2_map_results_to_database`

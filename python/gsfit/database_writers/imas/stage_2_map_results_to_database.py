@@ -34,8 +34,8 @@ re-shaping is:
   lengths of `grid/dim1` and `grid/dim2` rather than assumed;
 * `bool` and `usize` are cast to the `int` the data dictionary expects.
 
-**Nothing is written to a database.** The IDS is kept as the `imas` database writer's `results`,
-`gsfit_controller.database_writers.imas.results`.
+**Nothing is written to a database.** The IDS is kept as the `imas` database writer's `results`, in
+`gsfit_controller.database_writers`.
 
 Conventions to be aware of
 --------------------------

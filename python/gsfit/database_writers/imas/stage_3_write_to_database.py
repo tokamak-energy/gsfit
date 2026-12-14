@@ -12,4 +12,4 @@ def stage_3_write_to_database(self: "DatabaseWriterIMAS", gsfit_controller: "Gsf
     :param gsfit_controller: the `Gsfit` controller
     """
 
-    gsfit_controller.logger.info("IMAS `equilibrium` IDS populated; access it via `gsfit_controller.database_writers.imas.results`")
+    gsfit_controller.logger.info("IMAS `equilibrium` IDS populated; it is the `results` of the `imas` writer in `gsfit_controller.database_writers`")
