@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 def stage_1_prepare_database(self: "DatabaseWriterTokamakEnergyMDSplusNew", gsfit_controller: "Gsfit") -> None:
     """
-    Start creating the MDSplus nodes, in a separate process, so that it runs alongside the reconstruction.
+    Start creating the MDSplus nodes, in a separate process, so that it runs concurrently with the main algorithm.
     The MDSplus trees the `database_reader` reads, e.g. `["ELMAG", "MAG", "PSU2COIL"]`, are stored under `INPUT.WORKFLOW`, so their nodes are
     created too.
 

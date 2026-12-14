@@ -2,8 +2,8 @@
 Writing one run of an MDSplus "script": the tree, and the structure of the nodes in it, which `standard_utility` defines for each script
 name, e.g. "GSFIT", "GSFIT_TS" or "RTGSFIT".
 
-Creating the nodes needs nothing but the settings, so it can be started before the analysis, and run alongside it in a separate process;
-see `MdsplusScript.start_node_creation`. The results are written into the nodes at the end, by `MdsplusScript.write`.
+Creating the nodes needs nothing but the settings, so it can be started before the analysis, and run concurrently with the main algorithm, in a
+separate process; see `MdsplusScript.start_node_creation`. The results are written into the nodes at the end, by `MdsplusScript.write`.
 """
 
 import logging
@@ -140,7 +140,7 @@ class MdsplusScript:
     def create_nodes(self) -> None:
         """Creates the MDSplus nodes which `write` later writes the results into, here, in this process.
 
-        See `start_node_creation` to create them alongside the analysis instead.
+        See `start_node_creation` to create them concurrently with the main algorithm instead.
         """
 
         seconds: float = _create_script_nodes(**self._node_arguments())

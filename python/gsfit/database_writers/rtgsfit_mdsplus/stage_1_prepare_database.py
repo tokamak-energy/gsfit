@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 def stage_1_prepare_database(self: "DatabaseWriterRTGSFitMDSplus", gsfit_controller: "Gsfit") -> None:
     """
-    Start creating the MDSplus nodes, in a separate process, so that it runs alongside the reconstruction.
+    Start creating the MDSplus nodes, in a separate process, so that it runs concurrently with the main algorithm.
     This writer stores no `INPUT.WORKFLOW`, so there are no workflow nodes to create.
 
     Nothing is created unless `gsfit_controller.write_to_mds`.

@@ -15,7 +15,7 @@ class DatabaseWriterProtocol(Protocol[ResultsT]):
 
     Each database writer holds what it writes, its `results`, and writes it to its own destination, e.g. its own MDSplus tree.
     `Gsfit.run` calls, for each writer selected in `database_writer/method`:
-    1. `stage_1_prepare_database`, before the reconstruction, e.g. to start creating the MDSplus nodes alongside it;
+    1. `stage_1_prepare_database`, concurrently with the main algorithm, e.g. to create the MDSplus nodes;
     2. `stage_2_map_results_to_database`, after the reconstruction, to fill `results` from the solved Rust objects;
     3. `stage_3_write_to_database`, to write `results` to the writer's destination.
 
@@ -28,8 +28,10 @@ class DatabaseWriterProtocol(Protocol[ResultsT]):
 
     def stage_1_prepare_database(self, gsfit_controller: "Gsfit") -> None:
         """
-        Get ready to write, before the reconstruction. Only the settings are known, so nothing can be mapped yet.
-        E.g. create the MDSplus nodes alongside the reconstruction, or the empty IMAS IDS.
+        Get's the database ready to write to. Runs concurrently with the main algorithm.
+        When this runs we only know the settings, so nothing can be mapped yet.
+        Example: create empty MDSplus nodes (which takes a long time), or create empty IMAS IDS.
+        Note: some writers might not need to do anything in this stage.
 
         :param gsfit_controller: the `Gsfit` controller, whose settings are those in force for the whole run
         """
@@ -38,6 +40,11 @@ class DatabaseWriterProtocol(Protocol[ResultsT]):
     def stage_2_map_results_to_database(self, gsfit_controller: "Gsfit") -> None:
         """
         Fill `results` from the solved Rust objects. Nothing is written.
+        The `results` data type depends on the writer:
+        * MDSplus writers use `NestedDict`, a nested dictionary which maps 1:1 to the MDSplus nodes.
+        * IMAS writer stores an `equilibrium` IDS
+        * G-EQDSK files store a `dict[str, str]` of their contents
+        * Logs store a `str`
 
         :param gsfit_controller: the `Gsfit` controller, holding the solved Rust objects
         """
@@ -45,8 +52,9 @@ class DatabaseWriterProtocol(Protocol[ResultsT]):
 
     def stage_3_write_to_database(self, gsfit_controller: "Gsfit") -> None:
         """
-        Write `results` to this writer's destination, e.g. an MDSplus tree or a file.
-        A writer whose `results` are only kept, such as the `imas` writer's IDS, writes nothing.
+        Write `results` to this writer's destination.
+        Example: writing to an MDSplus tree or writing to a file.
+        Note: some writers might not need to do anything in this stage.
 
         :param gsfit_controller: the `Gsfit` controller
         """

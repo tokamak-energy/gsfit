@@ -70,7 +70,8 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
         :param kwargs: Additional arguments to be passed to the database_reader. This is for FreeGS and FreeGNSKE
 
         This will perform the following steps:
-        1. Make the database writers, and let each prepare its database, `stage_1_prepare_database`, e.g. start creating its MDSplus nodes, in a separate process
+        1. Make the database writers, and let each prepare its database, `stage_1_prepare_database`, concurrently with the main algorithm, e.g. start
+           creating its MDSplus nodes, in a separate process
         2. Set the environment variables
         3. Setup the timeslices to reconstruct
         4. Read in all the machine settings and initalise the following Rust implementations:
@@ -108,8 +109,8 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
     def setup_database_writers(self) -> None:
         """
         Make the database writers selected in `database_writer/method`, each with its own settings, as `self.database_writers`, and let each
-        prepare its database, with `stage_1_prepare_database`, e.g. start creating its MDSplus nodes, in a separate process, so that it runs alongside the
-        reconstruction.
+        prepare its database, with `stage_1_prepare_database`, concurrently with the main algorithm, e.g. start creating its MDSplus nodes, in a
+        separate process.
 
         `run` calls this first. Call it before `write_results_to_database` when not using `run`.
         """
