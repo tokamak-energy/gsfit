@@ -12,7 +12,7 @@ class DatabaseWriterGeqdsk(DatabaseWriterProtocol[dict[str, str]]):
     Writes G EQDSK files, EFIT's equilibrium file format, from GSFit's Equilibrium IDS: one file for each time-slice selected in
     `database_writer/geqdsk/timeslices`, written to the current working directory.
 
-    `results` is the contents of each file, by its name, e.g. `gsfit_shot=14928_time=120ms.geqdsk`.
+    `results` is the contents of each file, by its name, e.g. `shot=14928__code_name=gsfit__run_name=RUN01__time=120ms.geqdsk`.
     """
 
     def __init__(self, settings: Geqdsk | None) -> None:

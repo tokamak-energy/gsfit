@@ -1,7 +1,8 @@
 """
 Write the GSFit results to G EQDSK files, EFIT's equilibrium file format.
 
-One file is written for each time-slice, named e.g. `gsfit_shot=14928_time=120ms.geqdsk`, into the current working directory.
+One file is written for each time-slice, named from the shot, the code, the run and the time, e.g.
+`shot=14928__code_name=gsfit__run_name=RUN01__time=120ms.geqdsk`, into the current working directory.
 Which time-slices are written is set by `database_writer/geqdsk/timeslices` in the settings.
 A time-slice which did not converge is skipped, with a warning.
 
@@ -51,7 +52,7 @@ if TYPE_CHECKING:
 def stage_2_map_results_to_database(self: "DatabaseWriterGeqdsk", gsfit_controller: "Gsfit") -> None:
     """
     Make one G EQDSK file for each time-slice selected in `self.settings`, into `self.results`: the contents of each file, by its name, e.g.
-    `gsfit_shot=14928_time=120ms.geqdsk`. Nothing is written.
+    `shot=14928__code_name=gsfit__run_name=RUN01__time=120ms.geqdsk`. Nothing is written.
 
     :param gsfit_controller: the `Gsfit` controller, holding the solved Rust objects
     """
@@ -59,6 +60,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterGeqdsk", gsfit_controll
     logger = gsfit_controller.logger
     equilibrium = gsfit_controller.equilibrium
 
+    # Get the writers own settings
     settings_timeslices = self.settings.timeslices
 
     time: npt.NDArray[np.float64] = np.asarray(equilibrium.get(equilibrium_paths.time_slice[:].time), dtype=np.float64)  # [second]
@@ -189,7 +191,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterGeqdsk", gsfit_controll
         content += _format_values(boundary_r_z)
         content += _format_values(limiter_r_z)
 
-        contents_by_file_name[f"gsfit_shot={gsfit_controller.pulseNo}_time={time_ms_text}ms.geqdsk"] = content
+        contents_by_file_name[f"shot={gsfit_controller.pulseNo}__code_name=gsfit__run_name={gsfit_controller.run_name}__time={time_ms_text}ms.geqdsk"] = content
 
     self.results = contents_by_file_name
 

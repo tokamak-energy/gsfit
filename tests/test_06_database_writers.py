@@ -236,8 +236,8 @@ def test_geqdsk_writer_writes_each_file_into_the_working_directory(tmp_path: Pat
     monkeypatch.chdir(tmp_path)
     database_writer: DatabaseWriterGeqdsk = DatabaseWriterGeqdsk(settings=Geqdsk(timeslices=Timeslices(method="all", user_defined=[])))
     database_writer.results = {
-        "gsfit_shot=14928_time=80ms.geqdsk": "the first file\n",
-        "gsfit_shot=14928_time=120ms.geqdsk": "the second file\n",
+        "shot=14928__code_name=gsfit__run_name=RUN01__time=80ms.geqdsk": "the first file\n",
+        "shot=14928__code_name=gsfit__run_name=RUN01__time=120ms.geqdsk": "the second file\n",
     }
     gsfit_controller: Gsfit = typing.cast(Gsfit, SimpleNamespace(logger=logging.getLogger("test_06_database_writers")))
 

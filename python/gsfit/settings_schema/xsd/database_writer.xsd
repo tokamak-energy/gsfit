@@ -179,7 +179,7 @@
                 <xs:element name="geqdsk" minOccurs="0">
                     <xs:annotation>
                         <xs:documentation>
-                            Settings for the geqdsk writer. A `gsfit_shot=&lt;pulseNo&gt;_time=&lt;time&gt;ms.geqdsk` file is written to the current working directory for each time-slice.
+                            Settings for the geqdsk writer. A `shot=&lt;pulseNo&gt;__code_name=gsfit__run_name=&lt;run_name&gt;__time=&lt;time&gt;ms.geqdsk` file is written to the current working directory for each time-slice.
                         </xs:documentation>
                     </xs:annotation>
                     <xs:complexType>

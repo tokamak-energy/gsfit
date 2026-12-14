@@ -38,7 +38,7 @@ class DatabaseWriter:
     :param method: Write results to a database from: `gsfit/database_writers/`. The writers are kept in the list `gsfit_controller.database_writers`, in the order they are listed, which is the order they write in, each holding what it writes, its `results`.
     :param tokamak_energy_mdsplus_new: Settings for the tokamak_energy_mdsplus_new writer.
     :param rtgsfit_mdsplus: Settings for the rtgsfit_mdsplus writer.
-    :param geqdsk: Settings for the geqdsk writer. A `gsfit_shot=<pulseNo>_time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.
+    :param geqdsk: Settings for the geqdsk writer. A `shot=<pulseNo>__code_name=gsfit__run_name=<run_name>__time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.
     :param log_file: Settings for the log_file writer. A `gsfit_shot=<pulseNo>_date=<year>_<month>_<day>_time=<hour>_<minute>.log` file is written into `directory` for each run, using the date and time it is written. A second run of the same shot in the same minute is added to the end of the same file.
     """
 
@@ -77,7 +77,7 @@ class RtgsfitMdsplus:
 @dataclass(kw_only=True)
 class Geqdsk:
     """
-    Settings for the geqdsk writer. A `gsfit_shot=<pulseNo>_time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.
+    Settings for the geqdsk writer. A `shot=<pulseNo>__code_name=gsfit__run_name=<run_name>__time=<time>ms.geqdsk` file is written to the current working directory for each time-slice.
 
     :param timeslices: The time-slices to write, one file each.
     """
