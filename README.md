@@ -207,7 +207,7 @@ Each IDS is held by a Rust class of the same name, e.g. `gsfit_rs.PfActive` hold
 * **`pulse_schedule`** (optional) the gap definitions, whose values are calculated from the reconstructed equilibrium
 * **`core_profiles`** (optional) the kinetic profiles, e.g. from Thomson scattering, which the pressure constraints are made from. It is only read when the equilibrium fits pressure
 
-Below is a minimal example; [`examples/`](examples/) has more, such as [`examples/example_01__st40__experimental_data__magnetics_only.py`](examples/example_01__st40__experimental_data__magnetics_only.py).
+Below is a minimal example [`examples/example_01__st40__experimental_data__magnetics_only.py`](examples/example_01__st40__experimental_data__magnetics_only.py):
 ```python
 # Note, this example will only run inside Tokamak Energy's network
 
