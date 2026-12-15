@@ -207,16 +207,6 @@ Each IDS is held by a Rust class of the same name, e.g. `gsfit_rs.PfActive` hold
 * **`pulse_schedule`** (optional) the gap definitions, whose values are calculated from the reconstructed equilibrium
 * **`core_profiles`** (optional) the kinetic profiles, e.g. from Thomson scattering, which the pressure constraints are made from. It is only read when the equilibrium fits pressure
 
-The `database_reader` makes all of the IDSs from Python, and fills all but `equilibrium` with the data from the database.
-As a result, all of the database access is contained within Python, and any pre-processing such as filtering or smoothing experimental data can also be done within Python.
-
-`gsfit_controller.run()` performs the following steps:
-1. Makes the `database_writers`, which start preparing their databases, e.g. creating MDSplus nodes, while the rest of the run carries on
-2. Makes and fills the IDSs, with the `database_reader`, and copies each of them into the `equilibrium` IDS
-3. Calculates the Green's tables between the grid, the PF coils, the passive conductors and the magnetic sensors
-4. Solves the Grad-Shafranov equation, with `gsfit_rs.solve_grad_shafranov`: a reconstruction fits `p_prime` and `ff_prime` to the measurements, and a forward solve takes them as given
-5. Writes the results, with each of the `database_writers`
-
 Below is a minimal example; [`examples/`](examples/) has more, such as [`examples/example_01__st40__experimental_data__magnetics_only.py`](examples/example_01__st40__experimental_data__magnetics_only.py).
 ```python
 # Note, this example will only run inside Tokamak Energy's network
