@@ -13,24 +13,29 @@
 [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
 [![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/)
 
-[![gsfit.imas_rs generated from IMAS DD](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftokamak-energy%2Fgsfit%2Fmain%2Frust%2Fimas_rs%2Fsrc%2Fimas_dd_version.txt&search=%5E%28%5B0-9%5D%5B%5E-%5Cs%5D%2A%28%3F%3A-%5B0-9%5D%2B%29%3F%29%28%3F%3A-g%5B0-9a-f%5D%2B%29%3F%28-dirty%29%3F&replace=%241%242&label=gsfit.imas_rs%20generated%20from%20IMAS%20DD&color=lightgrey)](rust/imas_rs/src/imas_dd_version.txt)
+[![gsfit_rs.imas generated from IMAS DD](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftokamak-energy%2Fgsfit%2Fmain%2Frust%2Fimas_rs%2Fsrc%2Fimas_dd_version.txt&search=%5E%28%5B0-9%5D%5B%5E-%5Cs%5D%2A%28%3F%3A-%5B0-9%5D%2B%29%3F%29%28%3F%3A-g%5B0-9a-f%5D%2B%29%3F%28-dirty%29%3F&replace=%241%242&label=gsfit_rs.imas%20generated%20from%20IMAS%20DD&color=lightgrey)](rust/imas_rs/src/imas_dd_version.txt)
 [![IMAS DD latest](https://img.shields.io/github/v/release/iterorganization/IMAS-Data-Dictionary?label=IMAS%20DD%20latest&color=lightgrey)](https://github.com/iterorganization/IMAS-Data-Dictionary/releases)
 [![IMAS DD develop commits ahead](https://img.shields.io/github/commits-since/iterorganization/IMAS-Data-Dictionary/latest/develop?label=IMAS%20DD%20develop%20commits%20ahead&color=lightgrey)](https://github.com/iterorganization/IMAS-Data-Dictionary/commits/develop)
 
-GSFit is a modern tokamak equilibrium reconstruction tool for post-shot experimental analysis and scientific interpretation.
+GSFit is a modern tokamak equilibrium code.
 Developed by Tokamak Energy Ltd. for use on ST40, the world's highest field spherical tokamak.
+GSFit's main purpose is to reconstruct the equilibrium from experimental measurements.
+Beyond the main purpose, GSFit also includes the ability to solve the forward (predictive) Grad-Shafranov equation, and we include analytic solutions to the Grad-Shafranov equation (see [section 2](#2-what-gsfit-can-do)).
+
 
 The Grad-Shafranov equation is the equilibrium solution to the ideal, single-fluid, MHD equations, assuming axisymmetry.
 The Grad-Shafranov equation has two free degrees of freedom, often referred to as the source functions: the pressure gradient `p_prime` and `ff_prime`, where `f` gives rise to the poloidal plasma current. 
-GSFit uses diagnostics, most importantly the magnetics, to simultaneously solve the non-linear Grad-Shafranov equation while optimising the `p_prime` and `ff_prime` degrees of freedom to minimise the difference between the experimental "measured" values and the "calculated" values.
+To reconstruct an equilibrium, GSFit uses diagnostics, most importantly the magnetics, to simultaneously solve the non-linear Grad-Shafranov equation while optimising the `p_prime` and `ff_prime` degrees of freedom to minimise the difference between the experimental "measured" values and the "calculated" values.
+A forward solve instead takes `p_prime` and `ff_prime` as given, and needs no diagnostics.
 More details about the algorithms used can be found in the excellent paper [J.-M. Moret, *et. al.*, "Tokamak equilibrium reconstruction code LIUQE and its real time implementation", Fusion Eng. Design, 91, 2015](https://doi.org/10.1016/j.fusengdes.2014.09.019).
 
 GSFit's numerical solver is written in Rust for speed and robustness, and the user interface / set-up is written in Python for its convenience.
 
 The goal of GSFit is high accuracy, not performance; when something can be calculated accurately, it **should** be calculated accurately regardless of computational cost.
 
-GSFit uses the COCOS 13 coordinate system, as described in [O. Sauter and S. Y. Medvedev, "Tokamak Coordinate Conventions: COCOS", Comput. Phys. Commun. 184, 2013](https://doi.org/10.1016/j.cpc.2012.09.010).
-Where, in summary, flux is measured in weber, and the poloidal angle increases counterclockwise, starting from the outboard mid-plane.
+GSFit follows the IMAS Data Dictionary's coordinate convention, COCOS 17, as described in [O. Sauter and S. Y. Medvedev, "Tokamak Coordinate Conventions: COCOS", Comput. Phys. Commun. 184, 2013](https://doi.org/10.1016/j.cpc.2012.09.010).
+Where, in summary, the poloidal flux is the total flux, measured in weber, and the poloidal angle increases clockwise, in the usual plot with R to the right and Z upwards, starting from the outboard mid-plane.
+**For now, the one exception remains: the poloidal angle of Mirnov coils: `magnetics/b_field_pol_probe(:)/poloidal_angle`, which keeps GSFit's earlier COCOS 13 convention.**
 
 **Why Rust and Python?**
 
@@ -57,14 +62,14 @@ There are several other Python virtual environment providers which *should* work
 # Install the `uv` environment and package manager
 python -m pip install uv
 
-# Creating and activating a virtual environment, called `venv_gsfit`
+# Creating and activating a virtual environment
 uv venv --python=3.15
 source .venv/bin/activate
 ```
 
 ## 1.2 Installing from PyPI
 GSFit is available on the [PyPI package registry](https://pypi.org/project/gsfit/) as a pre-compiled binary.
-The binary is compiled for Linux, macOS, and Windows.
+The binary is compiled for Linux, macOS (Apple silicon), and Windows.
 For Linux the **"manylinux2014"** build system is used, which typically can be run on any Linux machine newer than 2014.
 
 All of the packages GSFit depends on are listed in the [pyproject.toml](pyproject.toml).
@@ -75,14 +80,21 @@ An example of optional packages are machine-specific database readers.
 # Install GSFit from the PyPI package registry, with only the essential packages
 uv pip install gsfit
 # or install GSFit from the PyPI package registry, with the "developer" packages
-uv pip install gsfit[dev]
+uv pip install "gsfit[dev]"
 # or install GSFit with reading/writing to/from ST40's experimental database
-uv pip install gsfit[with_st40_mdsplus]  # (this will only work within Tokamak Energy's network)
+uv pip install "gsfit[with_st40_mdsplus]"  # (this will only work within Tokamak Energy's network)
+# or install GSFit with FreeGS and FreeGSNKE, which the examples using their synthetic data need
+uv pip install "gsfit[with_freegs_and_freegsnke]"
+# or install GSFit with IMAS, which the `imas` database writer needs
+uv pip install "gsfit[with_imas]"
 # or any combination
-uv pip install gsfit[dev,with_st40_mdsplus]
+uv pip install "gsfit[dev,with_st40_mdsplus]"
 ```
 
-## 1.3 Compiling and installing from source code on Linux
+## 1.3 Compiling and installing from source code
+
+<details name="install-os" open>
+<summary><b>Linux</b></summary>
 
 ```shell
 # Install the Rust compiler (only needs to be done once)
@@ -95,10 +107,13 @@ cd gsfit
 # Install GSFit
 uv pip install --reinstall --editable .
 # or install with the "developer" packages, such as `pytest` and `mypy`
-uv pip install --reinstall --editable .[dev]
+uv pip install --reinstall --editable ".[dev]"
 ```
 
-## 1.4 Compiling and installing from source code on macOS
+</details>
+
+<details name="install-os">
+<summary><b>macOS</b></summary>
 
 ```shell
 # Install the Rust compiler (only needs to be done once)
@@ -111,10 +126,13 @@ cd gsfit
 # Install GSFit
 uv pip install --reinstall --editable .
 # or install with the "developer" packages, such as `pytest` and `mypy`
-uv pip install --reinstall --editable .[dev]
+uv pip install --reinstall --editable ".[dev]"
 ```
 
-## 1.5 Compiling and installing from source code on Windows
+</details>
+
+<details name="install-os">
+<summary><b>Windows</b></summary>
 
 ```powershell
 # Download and install Rust compiler
@@ -127,8 +145,10 @@ cd gsfit
 # Install GSFit
 uv pip install --reinstall --editable .
 # or install with the "developer" packages, such as `pytest` and `mypy`
-uv pip install --reinstall --editable .[dev]
+uv pip install --reinstall --editable ".[dev]"
 ```
+
+</details>
 
 # 2. What GSFit can do
 
@@ -194,7 +214,7 @@ As a result, all of the database access is contained within Python, and any pre-
 1. Makes the `database_writers`, which start preparing their databases, e.g. creating MDSplus nodes, while the rest of the run carries on
 2. Makes and fills the IDSs, with the `database_reader`, and copies each of them into the `equilibrium` IDS
 3. Calculates the Green's tables between the grid, the PF coils, the passive conductors and the magnetic sensors
-4. Solves the inverse Grad-Shafranov equation, with `gsfit_rs.solve_grad_shafranov`
+4. Solves the Grad-Shafranov equation, with `gsfit_rs.solve_grad_shafranov`: a reconstruction fits `p_prime` and `ff_prime` to the measurements, and a forward solve takes them as given
 5. Writes the results, with each of the `database_writers`
 
 Below is a minimal example; [`examples/`](examples/) has more, such as [`examples/example_01__st40__experimental_data__magnetics_only.py`](examples/example_01__st40__experimental_data__magnetics_only.py).
@@ -262,7 +282,7 @@ j_phi(R, Z) = C * max(1 - ((R - cur_r) / minor_radius)^2
 
 `C` is calculated on the discrete plasma grid so that the integrated current equals the configured initial `ip`. The edge of this current-density support is an initial numerical guess, not an LCFS or an inverse-problem constraint. The configured ellipse must lie inside the plasma grid and vessel and must not contain a limiter point.
 
-Custom settings directories must add `minor_radius` in metres and dimensionless `elongation` to `equilibrium/initial_guess.xml`. Direct callers of `gsfit_rs.Plasma(...)` must likewise pass `initial_guess_minor_radius` and `initial_guess_elongation`; these are required constructor arguments.
+Custom settings directories must give `minor_radius`, in metres, and the dimensionless `elongation` in `equilibrium/initial_guess.xml`: its XSD schema requires them, and `gsfit_rs.Equilibrium`, which is built from the settings, refuses settings which leave them out.
 
 ## 3.2 Adding a new experimental device or coupling to a new forward Grad-Shafranov code
 The information needed to run GSFit comes from two sources:
@@ -279,19 +299,14 @@ The information needed to run GSFit comes from two sources:
 
 These two sources of information are combined to initialise the Rust objects needed to run GSFit (as described in [section 3.1](#31-initialisation)).
 
-Writing to the database is done through [`python/gsfit/database_writers/`](python/gsfit/database_writers/), in a similar format to `database_readers`.
-The writers selected in `database_writer.xml` are kept in the list `gsfit_controller.database_writers`, in the order they are listed, which is the order they write in.
-Each writer holds what it writes, its `results`, and writes it to its own destination, such as its own MDSplus tree.
-For example, the `imas` writer's `results` is an IMAS `equilibrium` IDS, and the `tokamak_energy_mdsplus_new` writer's `results["GLOBAL"]` holds the `GLOBAL` nodes written to the GSFIT tree:
-```python
-from gsfit.database_writers.imas import DatabaseWriterIMAS
+Writing to the database is done through [`python/gsfit/database_writers/`](python/gsfit/database_writers/).
+Multiple database writers can be added or none at all.
+We include:
+* `imas`: Writes results to an official IMAS-Python `equilibrium` IDS object.
+* `tokamak_energy_mdsplus_new`: Writes results to Tokamak Energy's MDSplus tree.
+* `log`: Writes to log files.
+* `none`: Does not write results to any database.
 
-for database_writer in gsfit_controller.database_writers:
-    if isinstance(database_writer, DatabaseWriterIMAS):
-        equilibrium_ids = database_writer.results
-```
-
-Included are the settings and readers for ST40's experimental data, and synthetic data produced by [FreeGS](https://github.com/freegs-plasma/freegs) and [FreeGSNKE](https://github.com/FusionComputingLab/freegsnke/) simulations.
 We welcome and are happy to include configurations for other devices.
 
 ## 3.3 Decision on coils vs PSUs
