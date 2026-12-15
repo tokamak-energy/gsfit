@@ -175,7 +175,7 @@ mod tests {
         header_padded.push(b'\n');
         // Pad header to align total (10 + header_len) to multiple of 64
         let total_without_pad: usize = 10 + header_padded.len();
-        let padded_len: usize = ((total_without_pad + 63) / 64) * 64 - 10;
+        let padded_len: usize = total_without_pad.div_ceil(64) * 64 - 10;
         header_padded.resize(padded_len, b' ');
 
         let mut file_bytes: Vec<u8> = Vec::new();

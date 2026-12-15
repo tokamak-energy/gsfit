@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grid xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../settings_schema/xsd/equilibrium/grid.xsd">
+    <!-- The points of a 128 point grid from 0.005 to 1.5, without its first point, whose cell would extend past R = 0: r_min = 0.005 + (1.5 - 0.005) / 127 -->
+    <n_r>127</n_r>
+    <n_z>256</n_z>
+    <r_min>0.016771653543307088</r_min>
+    <r_max>1.5</r_max>
+    <z_min>-1.5</z_min>
+    <z_max>1.5</z_max>
+    <n_psi_norm>100</n_psi_norm>
+</grid>

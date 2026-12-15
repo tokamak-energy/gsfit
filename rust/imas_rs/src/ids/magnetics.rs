@@ -9,9 +9,8 @@
 #![allow(dead_code)]
 #![allow(non_camel_case_types)]
 
-use crate::dd_base_types::{Accumulator, EMPTY_INT, Elements, FLT_0D, FLT_1D, INT_0D, INT_1D, INT_2D, STR_0D};
-use ndarray::{Dimension, Ix1};
-use std::slice::SliceIndex;
+use crate::dd_base_types::{Accumulator, ArrayOfStructuresElement, EMPTY_INT, Elements, FLT_0D, FLT_1D, INT_0D, INT_1D, INT_2D, Named, STR_0D, Selection};
+use ndarray::Dimension;
 
 // ============================================================================
 // Complex Types
@@ -81,8 +80,6 @@ pub struct MagneticsFluxLoop {
     /// Measured voltage between the loop terminals
     /// Units: V
     pub voltage: SignalFlt1dValidity,
-    /// Greens tables: the poloidal flux at this flux loop per ampere flowing in each current source
-    pub greens: MagneticsFluxLoopGreens,
 }
 
 impl Default for MagneticsFluxLoop {
@@ -97,7 +94,6 @@ impl Default for MagneticsFluxLoop {
             gm9: f64::NAN,
             flux: SignalFlt1dValidity::default(),
             voltage: SignalFlt1dValidity::default(),
-            greens: MagneticsFluxLoopGreens::default(),
         }
     }
 }
@@ -381,31 +377,124 @@ pub struct Library {
     pub parameters: STR_0D,
 }
 
-/// Custom (non-IMAS) structure, declared in custom_magnetics_keys.rs
-#[derive(Debug, Clone, Default)]
-pub struct MagneticsFluxLoopGreens {
-    /// Active poloidal field coils, one entry per coil, in the same order as the `pf_active` IDS
-    /// `coil` array of structures
-    pub pf_active: Vec<MagneticsFluxLoopGreensPfActive>,
-}
-
-/// Custom (non-IMAS) structure, declared in custom_magnetics_keys.rs
+/// An isoflux constraint: two points, `position_1` and `position_2`, which lie on the same flux surface, so that the poloidal flux at the first minus the poloidal flux at the second is zero.
+/// The points can move, so each is a time trace, on the constraint's own timebase, `time`; a time where either point is NaN is not fitted
+/// Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
 #[derive(Debug, Clone)]
-pub struct MagneticsFluxLoopGreensPfActive {
-    /// Name of the coil, matching `pf_active/coil/name`, e.g. `"BVL"`
+pub struct MagneticsIsoflux {
+    /// Short string identifier, unique within the isoflux constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/name`
     pub name: STR_0D,
-    /// Poloidal flux at the flux loop, per ampere in the coil
-    /// Units: Wb.A^-1
-    pub value: FLT_0D,
+    /// Description, e.g. where the two points are read from
+    pub description: STR_0D,
+    /// The first point, at each `time`
+    pub position_1: MagneticsPositionDynamic,
+    /// The second point, at each `time`
+    pub position_2: MagneticsPositionDynamic,
+    /// Indicator of the validity of the points at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+    /// A time with a negative value is not fitted. Empty when every time is valid
+    pub validity_timed: INT_1D,
+    /// Indicator of the validity of the points for the whole acquisition period, with the values of `validity_timed`.
+    /// A negative value means the constraint is not fitted at all. Unset when the points are valid
+    pub validity: INT_0D,
+    /// The constraint's timebase, which `position_1`, `position_2` and `validity_timed` are on
+    /// Units: s
+    pub time: FLT_1D,
 }
 
-impl Default for MagneticsFluxLoopGreensPfActive {
+impl Default for MagneticsIsoflux {
     fn default() -> Self {
         Self {
             name: String::new(),
-            value: f64::NAN,
+            description: String::new(),
+            position_1: MagneticsPositionDynamic::default(),
+            position_2: MagneticsPositionDynamic::default(),
+            validity_timed: Default::default(),
+            validity: EMPTY_INT,
+            time: Default::default(),
         }
     }
+}
+
+/// An isoflux boundary constraint: a point, `position`, which lies on the plasma boundary, so that the poloidal flux there minus the poloidal flux at the boundary is zero.
+/// The point can move, so it is a time trace, on the constraint's own timebase, `time`; a time where it is NaN is not fitted
+/// Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+#[derive(Debug, Clone)]
+pub struct MagneticsIsofluxBoundary {
+    /// Short string identifier, unique within the isoflux boundary constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux_boundary/isoflux_boundary(i1)/name`
+    pub name: STR_0D,
+    /// Description, e.g. where the point is read from
+    pub description: STR_0D,
+    /// The point, at each `time`
+    pub position: MagneticsPositionDynamic,
+    /// Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+    /// A time with a negative value is not fitted. Empty when every time is valid
+    pub validity_timed: INT_1D,
+    /// Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.
+    /// A negative value means the constraint is not fitted at all. Unset when the point is valid
+    pub validity: INT_0D,
+    /// The constraint's timebase, which `position` and `validity_timed` are on
+    /// Units: s
+    pub time: FLT_1D,
+}
+
+impl Default for MagneticsIsofluxBoundary {
+    fn default() -> Self {
+        Self {
+            name: String::new(),
+            description: String::new(),
+            position: MagneticsPositionDynamic::default(),
+            validity_timed: Default::default(),
+            validity: EMPTY_INT,
+            time: Default::default(),
+        }
+    }
+}
+
+/// A stationary point constraint: a point, `position`, where both derivatives of the poloidal flux, `d_psi_d_r` and `d_psi_d_z`, are zero, either an X-point or the magnetic axis.
+/// The point can move, so it is a time trace, on the constraint's own timebase, `time`; a time where it is NaN is not fitted
+/// Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+#[derive(Debug, Clone)]
+pub struct MagneticsStationaryPoint {
+    /// Short string identifier, unique within the stationary point constraints, e.g. `"MAGNETIC_AXIS"` or `"X_POINT_LOWER"`, matching its fit settings, `equilibrium_settings/constraints/stationary_point/stationary_point(i1)/name`
+    pub name: STR_0D,
+    /// Description, e.g. whether the point is the magnetic axis or an X-point, and where it is read from
+    pub description: STR_0D,
+    /// The point, at each `time`
+    pub position: MagneticsPositionDynamic,
+    /// Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).
+    /// A time with a negative value is not fitted. Empty when every time is valid
+    pub validity_timed: INT_1D,
+    /// Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.
+    /// A negative value means the constraint is not fitted at all. Unset when the point is valid
+    pub validity: INT_0D,
+    /// The constraint's timebase, which `position` and `validity_timed` are on
+    /// Units: s
+    pub time: FLT_1D,
+}
+
+impl Default for MagneticsStationaryPoint {
+    fn default() -> Self {
+        Self {
+            name: String::new(),
+            description: String::new(),
+            position: MagneticsPositionDynamic::default(),
+            validity_timed: Default::default(),
+            validity: EMPTY_INT,
+            time: Default::default(),
+        }
+    }
+}
+
+/// A point in the poloidal plane which can move: its major radius and height at each time of the structure holding it, `../time`
+/// Custom (non-IMAS) structure, declared in custom_magnetics_keys.xsd
+#[derive(Debug, Clone, Default)]
+pub struct MagneticsPositionDynamic {
+    /// Major radius, at each `../time`
+    /// Units: m
+    pub r: FLT_1D,
+    /// Height, at each `../time`
+    /// Units: m
+    pub z: FLT_1D,
 }
 
 // ============================================================================
@@ -437,6 +526,15 @@ pub struct Magnetics {
     /// Units: s
     pub latency: FLT_0D,
     pub code: Code,
+    /// Set of isoflux constraints, each a pair of points which lie on the same flux surface.
+    /// The data dictionary has no node for them
+    pub isoflux: Vec<MagneticsIsoflux>,
+    /// Set of isoflux boundary constraints, each a point which lies on the plasma boundary.
+    /// The data dictionary has no node for them
+    pub isoflux_boundary: Vec<MagneticsIsofluxBoundary>,
+    /// Set of stationary point constraints, each a point where both derivatives of the poloidal flux are zero: an X-point or the magnetic axis.
+    /// The data dictionary has no node for them
+    pub stationary_point: Vec<MagneticsStationaryPoint>,
 }
 
 impl Default for Magnetics {
@@ -452,6 +550,9 @@ impl Default for Magnetics {
             diamagnetic_flux: Vec::new(),
             latency: f64::NAN,
             code: Code::default(),
+            isoflux: Vec::new(),
+            isoflux_boundary: Vec::new(),
+            stationary_point: Vec::new(),
         }
     }
 }
@@ -497,6 +598,20 @@ impl<'a, D: Dimension> Rphiz0dStaticSliceView<'a, D> {
     /// Every element, in path order: the first array of structures on the path varies slowest
     pub fn iter(&self) -> impl Iterator<Item = &'a Rphiz0dStatic> + '_ {
         self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for Rphiz0dStatic {
+    type SliceView<'a, D>
+        = Rphiz0dStaticSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        Rphiz0dStaticSliceView::new(elements)
     }
 }
 
@@ -546,41 +661,23 @@ impl<'a, D: Dimension> LibrarySliceView<'a, D> {
     }
 }
 
-// --- MagneticsFluxLoopGreensPfActive View Types ---
+impl ArrayOfStructuresElement for Library {
+    type SliceView<'a, D>
+        = LibrarySliceView<'a, D>
+    where
+        Self: 'a;
 
-/// View over multiple MagneticsFluxLoopGreensPfActive with field accumulation
-pub struct MagneticsFluxLoopGreensPfActiveSliceView<'a, D> {
-    pub name: Accumulator<'a, MagneticsFluxLoopGreensPfActive, STR_0D, D>,
-    pub value: Accumulator<'a, MagneticsFluxLoopGreensPfActive, FLT_0D, D>,
-    slice_elements: Elements<'a, MagneticsFluxLoopGreensPfActive, D>,
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        LibrarySliceView::new(elements)
+    }
 }
 
-impl<'a, D: Dimension> MagneticsFluxLoopGreensPfActiveSliceView<'a, D> {
-    pub fn new(elements: Elements<'a, MagneticsFluxLoopGreensPfActive, D>) -> Self {
-        Self {
-            name: Accumulator::new(elements.clone(), |item: &MagneticsFluxLoopGreensPfActive| item.name.clone()),
-            value: Accumulator::new(elements.clone(), |item: &MagneticsFluxLoopGreensPfActive| item.value),
-            slice_elements: elements,
-        }
-    }
-
-    /// Total number of elements, across every sliced level
-    pub fn len(&self) -> usize {
-        self.slice_elements.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.slice_elements.is_empty()
-    }
-
-    /// The length of each sliced level, in path order like the gathered arrays
-    pub fn shape(&self) -> Vec<usize> {
-        self.slice_elements.shape()
-    }
-
-    /// Every element, in path order: the first array of structures on the path varies slowest
-    pub fn iter(&self) -> impl Iterator<Item = &'a MagneticsFluxLoopGreensPfActive> + '_ {
-        self.slice_elements.iter()
+impl Named for Library {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -635,33 +732,6 @@ impl<'a, D: Dimension> MagneticsFluxLoopVoltageView<'a, D> {
     }
 }
 
-/// View over `greens` (MagneticsFluxLoopGreens) across multiple MagneticsFluxLoop
-pub struct MagneticsFluxLoopGreensView<'a, D> {
-    slice_elements: Elements<'a, MagneticsFluxLoop, D>,
-}
-
-impl<'a, D: Dimension> MagneticsFluxLoopGreensView<'a, D> {
-    pub fn new(elements: Elements<'a, MagneticsFluxLoop, D>) -> Self {
-        Self { slice_elements: elements }
-    }
-
-    /// The slice view over a range of `greens.pf_active` under every element, e.g. `.pf_active(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
-    ///
-    /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn pf_active<R>(&self, range: R) -> MagneticsFluxLoopGreensPfActiveSliceView<'a, D::Larger>
-    where
-        R: SliceIndex<[MagneticsFluxLoopGreensPfActive], Output = [MagneticsFluxLoopGreensPfActive]> + Clone,
-    {
-        MagneticsFluxLoopGreensPfActiveSliceView::new(self.slice_elements.nest(
-            "greens.pf_active",
-            |item: &MagneticsFluxLoop| item.greens.pf_active.as_slice(),
-            range,
-        ))
-    }
-}
-
 /// View over multiple MagneticsFluxLoop with field accumulation
 pub struct MagneticsFluxLoopSliceView<'a, D> {
     pub name: Accumulator<'a, MagneticsFluxLoop, STR_0D, D>,
@@ -671,7 +741,6 @@ pub struct MagneticsFluxLoopSliceView<'a, D> {
     pub gm9: Accumulator<'a, MagneticsFluxLoop, FLT_0D, D>,
     pub flux: MagneticsFluxLoopFluxView<'a, D>,
     pub voltage: MagneticsFluxLoopVoltageView<'a, D>,
-    pub greens: MagneticsFluxLoopGreensView<'a, D>,
     slice_elements: Elements<'a, MagneticsFluxLoop, D>,
 }
 
@@ -685,7 +754,6 @@ impl<'a, D: Dimension> MagneticsFluxLoopSliceView<'a, D> {
             gm9: Accumulator::new(elements.clone(), |item: &MagneticsFluxLoop| item.gm9),
             flux: MagneticsFluxLoopFluxView::new(elements.clone()),
             voltage: MagneticsFluxLoopVoltageView::new(elements.clone()),
-            greens: MagneticsFluxLoopGreensView::new(elements.clone()),
             slice_elements: elements,
         }
     }
@@ -709,16 +777,33 @@ impl<'a, D: Dimension> MagneticsFluxLoopSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `position` under every element, e.g. `.position(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `position` under every element. A range, e.g. `.position(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn position<R>(&self, range: R) -> Rphiz0dStaticSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    pub fn position<S: Selection<'a, Rphiz0dStatic>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("position", &self.slice_elements, |item: &MagneticsFluxLoop| item.position.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for MagneticsFluxLoop {
+    type SliceView<'a, D>
+        = MagneticsFluxLoopSliceView<'a, D>
     where
-        R: SliceIndex<[Rphiz0dStatic], Output = [Rphiz0dStatic]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        Rphiz0dStaticSliceView::new(self.slice_elements.nest("position", |item: &MagneticsFluxLoop| item.position.as_slice(), range))
+        MagneticsFluxLoopSliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsFluxLoop {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -859,6 +944,26 @@ impl<'a, D: Dimension> MagneticsBpolProbeSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for MagneticsBpolProbe {
+    type SliceView<'a, D>
+        = MagneticsBpolProbeSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        MagneticsBpolProbeSliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsBpolProbe {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- MagneticsRogowski View Types ---
 
 /// View over `measured_quantity` (IdentifierStatic) across multiple MagneticsRogowski
@@ -938,16 +1043,33 @@ impl<'a, D: Dimension> MagneticsRogowskiSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `position` under every element, e.g. `.position(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `position` under every element. A range, e.g. `.position(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn position<R>(&self, range: R) -> Rphiz0dStaticSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    pub fn position<S: Selection<'a, Rphiz0dStatic>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("position", &self.slice_elements, |item: &MagneticsRogowski| item.position.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for MagneticsRogowski {
+    type SliceView<'a, D>
+        = MagneticsRogowskiSliceView<'a, D>
     where
-        R: SliceIndex<[Rphiz0dStatic], Output = [Rphiz0dStatic]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        Rphiz0dStaticSliceView::new(self.slice_elements.nest("position", |item: &MagneticsRogowski| item.position.as_slice(), range))
+        MagneticsRogowskiSliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsRogowski {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -1067,6 +1189,26 @@ impl<'a, D: Dimension> MagneticsShuntSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for MagneticsShunt {
+    type SliceView<'a, D>
+        = MagneticsShuntSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        MagneticsShuntSliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsShunt {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- MagneticsMethodDistinct View Types ---
 
 /// View over multiple MagneticsMethodDistinct with field accumulation
@@ -1103,18 +1245,265 @@ impl<'a, D: Dimension> MagneticsMethodDistinctSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for MagneticsMethodDistinct {
+    type SliceView<'a, D>
+        = MagneticsMethodDistinctSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        MagneticsMethodDistinctSliceView::new(elements)
+    }
+}
+
+// --- MagneticsIsoflux View Types ---
+
+/// View over `position_1` (MagneticsPositionDynamic) across multiple MagneticsIsoflux
+pub struct MagneticsIsofluxPosition1View<'a, D> {
+    slice_elements: Elements<'a, MagneticsIsoflux, D>,
+}
+
+impl<'a, D: Dimension> MagneticsIsofluxPosition1View<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsIsoflux, D>) -> Self {
+        Self { slice_elements: elements }
+    }
+}
+
+/// View over `position_2` (MagneticsPositionDynamic) across multiple MagneticsIsoflux
+pub struct MagneticsIsofluxPosition2View<'a, D> {
+    slice_elements: Elements<'a, MagneticsIsoflux, D>,
+}
+
+impl<'a, D: Dimension> MagneticsIsofluxPosition2View<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsIsoflux, D>) -> Self {
+        Self { slice_elements: elements }
+    }
+}
+
+/// View over multiple MagneticsIsoflux with field accumulation
+pub struct MagneticsIsofluxSliceView<'a, D> {
+    pub name: Accumulator<'a, MagneticsIsoflux, STR_0D, D>,
+    pub description: Accumulator<'a, MagneticsIsoflux, STR_0D, D>,
+    pub position_1: MagneticsIsofluxPosition1View<'a, D>,
+    pub position_2: MagneticsIsofluxPosition2View<'a, D>,
+    pub validity: Accumulator<'a, MagneticsIsoflux, INT_0D, D>,
+    slice_elements: Elements<'a, MagneticsIsoflux, D>,
+}
+
+impl<'a, D: Dimension> MagneticsIsofluxSliceView<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsIsoflux, D>) -> Self {
+        Self {
+            name: Accumulator::new(elements.clone(), |item: &MagneticsIsoflux| item.name.clone()),
+            description: Accumulator::new(elements.clone(), |item: &MagneticsIsoflux| item.description.clone()),
+            position_1: MagneticsIsofluxPosition1View::new(elements.clone()),
+            position_2: MagneticsIsofluxPosition2View::new(elements.clone()),
+            validity: Accumulator::new(elements.clone(), |item: &MagneticsIsoflux| item.validity),
+            slice_elements: elements,
+        }
+    }
+
+    /// Total number of elements, across every sliced level
+    pub fn len(&self) -> usize {
+        self.slice_elements.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.slice_elements.is_empty()
+    }
+
+    /// The length of each sliced level, in path order like the gathered arrays
+    pub fn shape(&self) -> Vec<usize> {
+        self.slice_elements.shape()
+    }
+
+    /// Every element, in path order: the first array of structures on the path varies slowest
+    pub fn iter(&self) -> impl Iterator<Item = &'a MagneticsIsoflux> + '_ {
+        self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for MagneticsIsoflux {
+    type SliceView<'a, D>
+        = MagneticsIsofluxSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        MagneticsIsofluxSliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsIsoflux {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+// --- MagneticsIsofluxBoundary View Types ---
+
+/// View over `position` (MagneticsPositionDynamic) across multiple MagneticsIsofluxBoundary
+pub struct MagneticsIsofluxBoundaryPositionView<'a, D> {
+    slice_elements: Elements<'a, MagneticsIsofluxBoundary, D>,
+}
+
+impl<'a, D: Dimension> MagneticsIsofluxBoundaryPositionView<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsIsofluxBoundary, D>) -> Self {
+        Self { slice_elements: elements }
+    }
+}
+
+/// View over multiple MagneticsIsofluxBoundary with field accumulation
+pub struct MagneticsIsofluxBoundarySliceView<'a, D> {
+    pub name: Accumulator<'a, MagneticsIsofluxBoundary, STR_0D, D>,
+    pub description: Accumulator<'a, MagneticsIsofluxBoundary, STR_0D, D>,
+    pub position: MagneticsIsofluxBoundaryPositionView<'a, D>,
+    pub validity: Accumulator<'a, MagneticsIsofluxBoundary, INT_0D, D>,
+    slice_elements: Elements<'a, MagneticsIsofluxBoundary, D>,
+}
+
+impl<'a, D: Dimension> MagneticsIsofluxBoundarySliceView<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsIsofluxBoundary, D>) -> Self {
+        Self {
+            name: Accumulator::new(elements.clone(), |item: &MagneticsIsofluxBoundary| item.name.clone()),
+            description: Accumulator::new(elements.clone(), |item: &MagneticsIsofluxBoundary| item.description.clone()),
+            position: MagneticsIsofluxBoundaryPositionView::new(elements.clone()),
+            validity: Accumulator::new(elements.clone(), |item: &MagneticsIsofluxBoundary| item.validity),
+            slice_elements: elements,
+        }
+    }
+
+    /// Total number of elements, across every sliced level
+    pub fn len(&self) -> usize {
+        self.slice_elements.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.slice_elements.is_empty()
+    }
+
+    /// The length of each sliced level, in path order like the gathered arrays
+    pub fn shape(&self) -> Vec<usize> {
+        self.slice_elements.shape()
+    }
+
+    /// Every element, in path order: the first array of structures on the path varies slowest
+    pub fn iter(&self) -> impl Iterator<Item = &'a MagneticsIsofluxBoundary> + '_ {
+        self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for MagneticsIsofluxBoundary {
+    type SliceView<'a, D>
+        = MagneticsIsofluxBoundarySliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        MagneticsIsofluxBoundarySliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsIsofluxBoundary {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+// --- MagneticsStationaryPoint View Types ---
+
+/// View over `position` (MagneticsPositionDynamic) across multiple MagneticsStationaryPoint
+pub struct MagneticsStationaryPointPositionView<'a, D> {
+    slice_elements: Elements<'a, MagneticsStationaryPoint, D>,
+}
+
+impl<'a, D: Dimension> MagneticsStationaryPointPositionView<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsStationaryPoint, D>) -> Self {
+        Self { slice_elements: elements }
+    }
+}
+
+/// View over multiple MagneticsStationaryPoint with field accumulation
+pub struct MagneticsStationaryPointSliceView<'a, D> {
+    pub name: Accumulator<'a, MagneticsStationaryPoint, STR_0D, D>,
+    pub description: Accumulator<'a, MagneticsStationaryPoint, STR_0D, D>,
+    pub position: MagneticsStationaryPointPositionView<'a, D>,
+    pub validity: Accumulator<'a, MagneticsStationaryPoint, INT_0D, D>,
+    slice_elements: Elements<'a, MagneticsStationaryPoint, D>,
+}
+
+impl<'a, D: Dimension> MagneticsStationaryPointSliceView<'a, D> {
+    pub fn new(elements: Elements<'a, MagneticsStationaryPoint, D>) -> Self {
+        Self {
+            name: Accumulator::new(elements.clone(), |item: &MagneticsStationaryPoint| item.name.clone()),
+            description: Accumulator::new(elements.clone(), |item: &MagneticsStationaryPoint| item.description.clone()),
+            position: MagneticsStationaryPointPositionView::new(elements.clone()),
+            validity: Accumulator::new(elements.clone(), |item: &MagneticsStationaryPoint| item.validity),
+            slice_elements: elements,
+        }
+    }
+
+    /// Total number of elements, across every sliced level
+    pub fn len(&self) -> usize {
+        self.slice_elements.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.slice_elements.is_empty()
+    }
+
+    /// The length of each sliced level, in path order like the gathered arrays
+    pub fn shape(&self) -> Vec<usize> {
+        self.slice_elements.shape()
+    }
+
+    /// Every element, in path order: the first array of structures on the path varies slowest
+    pub fn iter(&self) -> impl Iterator<Item = &'a MagneticsStationaryPoint> + '_ {
+        self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for MagneticsStationaryPoint {
+    type SliceView<'a, D>
+        = MagneticsStationaryPointSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        MagneticsStationaryPointSliceView::new(elements)
+    }
+}
+
+impl Named for MagneticsStationaryPoint {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // ============================================================================
 // Struct Impl Blocks for Vec Field Access
 // ============================================================================
 
 impl MagneticsRogowski {
-    /// The slice view over a range of position, e.g. `.position(0..2)` or `.position(..)`,
-    /// whose leaves gather one value per element. A single element is `.position[i]`.
-    pub fn position<R>(&self, range: R) -> Rphiz0dStaticSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[Rphiz0dStatic], Output = [Rphiz0dStatic]>,
-    {
-        Rphiz0dStaticSliceView::new(Elements::from_slice(&self.position[range]))
+    /// Select from `position`. A range, e.g. `.position(0..2)` or `.position(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.position[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn position<'a, S: Selection<'a, Rphiz0dStatic>>(&'a self, selection: S) -> S::Output {
+        selection.select("position", &self.position)
     }
 
     /// Get the number of position elements
@@ -1124,13 +1513,14 @@ impl MagneticsRogowski {
 }
 
 impl MagneticsFluxLoop {
-    /// The slice view over a range of position, e.g. `.position(0..2)` or `.position(..)`,
-    /// whose leaves gather one value per element. A single element is `.position[i]`.
-    pub fn position<R>(&self, range: R) -> Rphiz0dStaticSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[Rphiz0dStatic], Output = [Rphiz0dStatic]>,
-    {
-        Rphiz0dStaticSliceView::new(Elements::from_slice(&self.position[range]))
+    /// Select from `position`. A range, e.g. `.position(0..2)` or `.position(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.position[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn position<'a, S: Selection<'a, Rphiz0dStatic>>(&'a self, selection: S) -> S::Output {
+        selection.select("position", &self.position)
     }
 
     /// Get the number of position elements
@@ -1140,13 +1530,16 @@ impl MagneticsFluxLoop {
 }
 
 impl Code {
-    /// The slice view over a range of library, e.g. `.library(0..2)` or `.library(..)`,
-    /// whose leaves gather one value per element. A single element is `.library[i]`.
-    pub fn library<R>(&self, range: R) -> LibrarySliceView<'_, Ix1>
-    where
-        R: SliceIndex<[Library], Output = [Library]>,
-    {
-        LibrarySliceView::new(Elements::from_slice(&self.library[range]))
+    /// Select from `library`. A range, e.g. `.library(0..2)` or `.library(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.library(name)`, gives the one element with that `name`.
+    /// A single element is `.library[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn library<'a, S: Selection<'a, Library>>(&'a self, selection: S) -> S::Output {
+        selection.select("library", &self.library)
     }
 
     /// Get the number of library elements
@@ -1155,30 +1548,17 @@ impl Code {
     }
 }
 
-impl MagneticsFluxLoopGreens {
-    /// The slice view over a range of pf_active, e.g. `.pf_active(0..2)` or `.pf_active(..)`,
-    /// whose leaves gather one value per element. A single element is `.pf_active[i]`.
-    pub fn pf_active<R>(&self, range: R) -> MagneticsFluxLoopGreensPfActiveSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsFluxLoopGreensPfActive], Output = [MagneticsFluxLoopGreensPfActive]>,
-    {
-        MagneticsFluxLoopGreensPfActiveSliceView::new(Elements::from_slice(&self.pf_active[range]))
-    }
-
-    /// Get the number of pf_active elements
-    pub fn pf_active_len(&self) -> usize {
-        self.pf_active.len()
-    }
-}
-
 impl Magnetics {
-    /// The slice view over a range of flux_loop, e.g. `.flux_loop(0..2)` or `.flux_loop(..)`,
-    /// whose leaves gather one value per element. A single element is `.flux_loop[i]`.
-    pub fn flux_loop<R>(&self, range: R) -> MagneticsFluxLoopSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsFluxLoop], Output = [MagneticsFluxLoop]>,
-    {
-        MagneticsFluxLoopSliceView::new(Elements::from_slice(&self.flux_loop[range]))
+    /// Select from `flux_loop`. A range, e.g. `.flux_loop(0..2)` or `.flux_loop(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.flux_loop(name)`, gives the one element with that `name`.
+    /// A single element is `.flux_loop[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn flux_loop<'a, S: Selection<'a, MagneticsFluxLoop>>(&'a self, selection: S) -> S::Output {
+        selection.select("flux_loop", &self.flux_loop)
     }
 
     /// Get the number of flux_loop elements
@@ -1188,13 +1568,16 @@ impl Magnetics {
 }
 
 impl Magnetics {
-    /// The slice view over a range of b_field_pol_probe, e.g. `.b_field_pol_probe(0..2)` or `.b_field_pol_probe(..)`,
-    /// whose leaves gather one value per element. A single element is `.b_field_pol_probe[i]`.
-    pub fn b_field_pol_probe<R>(&self, range: R) -> MagneticsBpolProbeSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsBpolProbe], Output = [MagneticsBpolProbe]>,
-    {
-        MagneticsBpolProbeSliceView::new(Elements::from_slice(&self.b_field_pol_probe[range]))
+    /// Select from `b_field_pol_probe`. A range, e.g. `.b_field_pol_probe(0..2)` or `.b_field_pol_probe(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.b_field_pol_probe(name)`, gives the one element with that `name`.
+    /// A single element is `.b_field_pol_probe[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn b_field_pol_probe<'a, S: Selection<'a, MagneticsBpolProbe>>(&'a self, selection: S) -> S::Output {
+        selection.select("b_field_pol_probe", &self.b_field_pol_probe)
     }
 
     /// Get the number of b_field_pol_probe elements
@@ -1204,13 +1587,16 @@ impl Magnetics {
 }
 
 impl Magnetics {
-    /// The slice view over a range of b_field_phi_probe, e.g. `.b_field_phi_probe(0..2)` or `.b_field_phi_probe(..)`,
-    /// whose leaves gather one value per element. A single element is `.b_field_phi_probe[i]`.
-    pub fn b_field_phi_probe<R>(&self, range: R) -> MagneticsBpolProbeSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsBpolProbe], Output = [MagneticsBpolProbe]>,
-    {
-        MagneticsBpolProbeSliceView::new(Elements::from_slice(&self.b_field_phi_probe[range]))
+    /// Select from `b_field_phi_probe`. A range, e.g. `.b_field_phi_probe(0..2)` or `.b_field_phi_probe(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.b_field_phi_probe(name)`, gives the one element with that `name`.
+    /// A single element is `.b_field_phi_probe[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn b_field_phi_probe<'a, S: Selection<'a, MagneticsBpolProbe>>(&'a self, selection: S) -> S::Output {
+        selection.select("b_field_phi_probe", &self.b_field_phi_probe)
     }
 
     /// Get the number of b_field_phi_probe elements
@@ -1220,13 +1606,16 @@ impl Magnetics {
 }
 
 impl Magnetics {
-    /// The slice view over a range of rogowski_coil, e.g. `.rogowski_coil(0..2)` or `.rogowski_coil(..)`,
-    /// whose leaves gather one value per element. A single element is `.rogowski_coil[i]`.
-    pub fn rogowski_coil<R>(&self, range: R) -> MagneticsRogowskiSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsRogowski], Output = [MagneticsRogowski]>,
-    {
-        MagneticsRogowskiSliceView::new(Elements::from_slice(&self.rogowski_coil[range]))
+    /// Select from `rogowski_coil`. A range, e.g. `.rogowski_coil(0..2)` or `.rogowski_coil(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.rogowski_coil(name)`, gives the one element with that `name`.
+    /// A single element is `.rogowski_coil[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn rogowski_coil<'a, S: Selection<'a, MagneticsRogowski>>(&'a self, selection: S) -> S::Output {
+        selection.select("rogowski_coil", &self.rogowski_coil)
     }
 
     /// Get the number of rogowski_coil elements
@@ -1236,13 +1625,16 @@ impl Magnetics {
 }
 
 impl Magnetics {
-    /// The slice view over a range of shunt, e.g. `.shunt(0..2)` or `.shunt(..)`,
-    /// whose leaves gather one value per element. A single element is `.shunt[i]`.
-    pub fn shunt<R>(&self, range: R) -> MagneticsShuntSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsShunt], Output = [MagneticsShunt]>,
-    {
-        MagneticsShuntSliceView::new(Elements::from_slice(&self.shunt[range]))
+    /// Select from `shunt`. A range, e.g. `.shunt(0..2)` or `.shunt(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.shunt(name)`, gives the one element with that `name`.
+    /// A single element is `.shunt[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn shunt<'a, S: Selection<'a, MagneticsShunt>>(&'a self, selection: S) -> S::Output {
+        selection.select("shunt", &self.shunt)
     }
 
     /// Get the number of shunt elements
@@ -1252,13 +1644,14 @@ impl Magnetics {
 }
 
 impl Magnetics {
-    /// The slice view over a range of ip, e.g. `.ip(0..2)` or `.ip(..)`,
-    /// whose leaves gather one value per element. A single element is `.ip[i]`.
-    pub fn ip<R>(&self, range: R) -> MagneticsMethodDistinctSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsMethodDistinct], Output = [MagneticsMethodDistinct]>,
-    {
-        MagneticsMethodDistinctSliceView::new(Elements::from_slice(&self.ip[range]))
+    /// Select from `ip`. A range, e.g. `.ip(0..2)` or `.ip(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.ip[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn ip<'a, S: Selection<'a, MagneticsMethodDistinct>>(&'a self, selection: S) -> S::Output {
+        selection.select("ip", &self.ip)
     }
 
     /// Get the number of ip elements
@@ -1268,17 +1661,75 @@ impl Magnetics {
 }
 
 impl Magnetics {
-    /// The slice view over a range of diamagnetic_flux, e.g. `.diamagnetic_flux(0..2)` or `.diamagnetic_flux(..)`,
-    /// whose leaves gather one value per element. A single element is `.diamagnetic_flux[i]`.
-    pub fn diamagnetic_flux<R>(&self, range: R) -> MagneticsMethodDistinctSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[MagneticsMethodDistinct], Output = [MagneticsMethodDistinct]>,
-    {
-        MagneticsMethodDistinctSliceView::new(Elements::from_slice(&self.diamagnetic_flux[range]))
+    /// Select from `diamagnetic_flux`. A range, e.g. `.diamagnetic_flux(0..2)` or `.diamagnetic_flux(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.diamagnetic_flux[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn diamagnetic_flux<'a, S: Selection<'a, MagneticsMethodDistinct>>(&'a self, selection: S) -> S::Output {
+        selection.select("diamagnetic_flux", &self.diamagnetic_flux)
     }
 
     /// Get the number of diamagnetic_flux elements
     pub fn diamagnetic_flux_len(&self) -> usize {
         self.diamagnetic_flux.len()
+    }
+}
+
+impl Magnetics {
+    /// Select from `isoflux`. A range, e.g. `.isoflux(0..2)` or `.isoflux(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.isoflux(name)`, gives the one element with that `name`.
+    /// A single element is `.isoflux[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn isoflux<'a, S: Selection<'a, MagneticsIsoflux>>(&'a self, selection: S) -> S::Output {
+        selection.select("isoflux", &self.isoflux)
+    }
+
+    /// Get the number of isoflux elements
+    pub fn isoflux_len(&self) -> usize {
+        self.isoflux.len()
+    }
+}
+
+impl Magnetics {
+    /// Select from `isoflux_boundary`. A range, e.g. `.isoflux_boundary(0..2)` or `.isoflux_boundary(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.isoflux_boundary(name)`, gives the one element with that `name`.
+    /// A single element is `.isoflux_boundary[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn isoflux_boundary<'a, S: Selection<'a, MagneticsIsofluxBoundary>>(&'a self, selection: S) -> S::Output {
+        selection.select("isoflux_boundary", &self.isoflux_boundary)
+    }
+
+    /// Get the number of isoflux_boundary elements
+    pub fn isoflux_boundary_len(&self) -> usize {
+        self.isoflux_boundary.len()
+    }
+}
+
+impl Magnetics {
+    /// Select from `stationary_point`. A range, e.g. `.stationary_point(0..2)` or `.stationary_point(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.stationary_point(name)`, gives the one element with that `name`.
+    /// A single element is `.stationary_point[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn stationary_point<'a, S: Selection<'a, MagneticsStationaryPoint>>(&'a self, selection: S) -> S::Output {
+        selection.select("stationary_point", &self.stationary_point)
+    }
+
+    /// Get the number of stationary_point elements
+    pub fn stationary_point_len(&self) -> usize {
+        self.stationary_point.len()
     }
 }

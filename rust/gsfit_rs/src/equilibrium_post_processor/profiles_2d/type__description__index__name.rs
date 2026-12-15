@@ -37,8 +37,10 @@ mod tests {
 
     #[test]
     fn identifier_records_total_fields() {
-        let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice::default();
-        time_slice.profiles_2d = vec![EquilibriumProfiles2d::default()];
+        let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice {
+            profiles_2d: vec![EquilibriumProfiles2d::default()],
+            ..EquilibriumTimeSlice::default()
+        };
 
         calculate(&mut time_slice, &constant_values_for_test(), &mut intermediate_values_for_test());
 

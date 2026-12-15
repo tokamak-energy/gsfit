@@ -67,7 +67,7 @@ pub fn calculate(time_slice: &mut EquilibriumTimeSlice, _constant_values: &Const
 /// `current_centre/z` in every time-slice.
 ///
 /// # Arguments
-/// * `equilibrium_ids` - the solved equilibrium IDS; `global_quantities/current_centre/velocity_z`
+/// * `equilibrium_ids` - the solved Equilibrium IDS; `global_quantities/current_centre/velocity_z`
 ///   is written into every time-slice
 ///
 /// A single time-slice has no derivative and is given `NaN`. A `NaN` in `current_centre/z` poisons
@@ -126,25 +126,29 @@ mod tests {
     /// A time-slice carrying `j_phi_2d` on the uniform grid whose points are `r` and `z`
     fn time_slice_with_current(r: Array1<f64>, z: Array1<f64>, j_phi_2d: Array2<f64>) -> EquilibriumTimeSlice {
         let d_area: f64 = (r[1] - r[0]) * (z[1] - z[0]);
-        let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice::default();
-        time_slice.profiles_2d = vec![EquilibriumProfiles2d::default()];
+        let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice {
+            profiles_2d: vec![EquilibriumProfiles2d::default()],
+            ..EquilibriumTimeSlice::default()
+        };
         time_slice.profiles_2d[0].grid.dim1 = r;
         time_slice.profiles_2d[0].grid.dim2 = z;
         time_slice.profiles_2d[0].grid.d_area = d_area;
         time_slice.profiles_2d[0].j_phi = j_phi_2d;
-        return time_slice;
+        time_slice
     }
 
     /// An equilibrium whose current centre sits at `current_centre_z[i_time]` at `time[i_time]`
     fn equilibrium_with_centre_z(time: Array1<f64>, current_centre_z: Array1<f64>) -> Equilibrium {
         let n_time: usize = time.len();
-        let mut equilibrium_ids: Equilibrium = Equilibrium::default();
-        equilibrium_ids.time_slice = vec![EquilibriumTimeSlice::default(); n_time];
+        let mut equilibrium_ids: Equilibrium = Equilibrium {
+            time_slice: vec![EquilibriumTimeSlice::default(); n_time],
+            ..Equilibrium::default()
+        };
         for i_time in 0..n_time {
             equilibrium_ids.time_slice[i_time].time = time[i_time];
             equilibrium_ids.time_slice[i_time].global_quantities.current_centre.z = current_centre_z[i_time];
         }
-        return equilibrium_ids;
+        equilibrium_ids
     }
 
     #[test]

@@ -1,107 +1,73 @@
 """
 `mock_st40_mdsplus` database reader.
 
-Rebuilds the GSFit Rust objects from a mock of ST40's MDSplus database, frozen to a
-single time-slice, instead of a live database. This lets a reconstruction run in CI
-with no database, network, or `st40_database` dependency.
+Reads a mock of ST40's MDSplus database, frozen around a single time, instead of the live database.
+This lets a reconstruction run in CI, with no database, network, `st40_database` or `mdsthin`.
 
-The build logic mirrors the `st40_mdsplus` reader, but every `GetData(...).get()` is
-replaced by a lookup into the mock via `MockGetData`.
+It is the `st40_mdsplus` reader, which it inherits, with every read from MDSplus replaced by a lookup into the mock, through `MockGetData`.
 
-Each (tree, pulse) is mocked by a single `.npz`, mirroring how MDSplus itself stores
-one tree per shot (`gsfit_66014427.tree`, `gsfit_66014427.datafile`, ...):
-    `mdsplus_mock_mag_12050.npz`
+The mock is of pulse 12050, 31 samples around 130 ms, and holds what `st40_mdsplus` reads of:
+* ELMAG#RUN16, the PF coils, passive structures, limiter and gaps
+* MAG#BEST, the poloidal field probes, flux loops and Rogowski coils, before the digital filter
+* MAG#RUN14C at the machine description pulse 11010605, the gaps in the Rogowski coil INIVC000
+* PSU2COIL#RUN02, the PF and TF currents
 
-Each archive member is named for the bare MDSplus node path, e.g. `BPPROBE.P101.B`,
-because the tree and pulse are already carried by the filename. Capture provenance is
-stored inside the same archive under `__metadata__`, so it cannot drift away from the
-data it describes. The files are produced by `investigation/capture_snapshot.py`.
+There is no diamagnetic flux (DIALOOP) or Thomson scattering (PPTS, TS) in the mock, so `workflow.xml` must not hold a DIALOOP `tree`, and the
+equilibrium can fit neither the diamagnetic flux nor the pressure. See `tests/test_02_delta_z_shift_greater_than_d_z` for an example.
 
-Which tree, pulse and run each read maps to comes from the `workflow` settings, exactly
-as it does for the live `st40_mdsplus` reader:
-    settings["GSFIT_code_settings.json"]["database_reader"]["mock_st40_mdsplus"]
-        ["mock_dir"]   directory holding the `.npz` files
-        ["workflow"]   {workflow_name: {tree_name, pulseNo, run_name, usage}}
-A `pulseNo` of `None` means "use the shot's pulseNo"; the machine-description reads pin
-their own fixed pulse. See `tests/test_02_delta_z_shift_greater_than_d_z` for an example.
+Each (tree, pulse) is mocked by a single `.npz` file in `data/`, e.g. `mdsplus_mock_mag_12050.npz`; see `MockGetData` for the format, and
+each file's `__metadata__` for when and how it was captured.
 """
 
 import typing
+from pathlib import Path
 
-from gsfit_rs import BpProbes
-from gsfit_rs import Coils
-from gsfit_rs import Dialoop
-from gsfit_rs import FluxLoops
-from gsfit_rs import Isoflux
-from gsfit_rs import IsofluxBoundary
-from gsfit_rs import Passives
-from gsfit_rs import Plasma
-from gsfit_rs import Pressure
-from gsfit_rs import RogowskiCoils
-from gsfit_rs import StationaryPoint
-from gsfit_rs import Tf
-from gsfit_rs import Wall
-
-from ..interface import DatabaseReaderProtocol
-from .setup_bp_probes import setup_bp_probes
-from .setup_coils import setup_coils
-from .setup_dialoop import setup_dialoop
-from .setup_flux_loops import setup_flux_loops
-from .setup_isoflux_boundary_sensors import setup_isoflux_boundary_sensors
-from .setup_isoflux_sensors import setup_isoflux_sensors
-from .setup_passives import setup_passives
-from .setup_plasma import setup_plasma
-from .setup_pressure_sensors import setup_pressure_sensors
-from .setup_rogowski_coils import setup_rogowski_coils
-from .setup_stationary_point_sensors import setup_stationary_point_sensors
-from .setup_tf import setup_tf
-from .setup_wall import setup_wall
+from ..st40_mdsplus import DatabaseReader as St40MdsplusDatabaseReader
+from .mock_get_data import MockGetData
 
 
-class DatabaseReader(DatabaseReaderProtocol):
+class DatabaseReader(St40MdsplusDatabaseReader):
     """
-    This class inherits from the DatabaseReaderProtocol, which defines the inputs and outputs to the class methods.
-    The methods in this class are used to initialise the Rust implementations.
-    Here we are binding the methods to the class.
+    The `st40_mdsplus` reader, reading a mock of ST40's MDSplus database instead of the live database.
 
     See `python/gsfit/database_readers/interface.py` for the interface definitions.
     """
 
-    def setup_bp_probes(self, *args: typing.Any, **kwargs: typing.Any) -> BpProbes:
-        return setup_bp_probes(self, *args, **kwargs)
+    # The directory holding the mock's `.npz` files
+    mock_directory_path: Path = Path(__file__).resolve().parent / "data"
 
-    def setup_coils(self, *args: typing.Any, **kwargs: typing.Any) -> Coils:
-        return setup_coils(self, *args, **kwargs)
+    def get_data(self, pulseNo: int, tree_name: str, run_name: str) -> MockGetData:
+        """
+        Open one run of one MDSplus tree, from the mock.
 
-    def setup_dialoop(self, *args: typing.Any, **kwargs: typing.Any) -> Dialoop:
-        return setup_dialoop(self, *args, **kwargs)
+        :param pulseNo: Pulse number to read
+        :param tree_name: The MDSplus tree, e.g. "MAG"
+        :param run_name: The run of the tree, e.g. "BEST", which must be the run the mock was captured from
+        """
 
-    def setup_flux_loops(self, *args: typing.Any, **kwargs: typing.Any) -> FluxLoops:
-        return setup_flux_loops(self, *args, **kwargs)
+        return MockGetData(self.mock_directory_path, pulseNo, tree_name, run_name)
 
-    def setup_isoflux_boundary_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> IsofluxBoundary:
-        return setup_isoflux_boundary_sensors(self, *args, **kwargs)
+    def get_nodes(self, pulseNo: int, tree_name: str, run_name: str, nodes: list[str]) -> list[typing.Any]:
+        """
+        Read nodes from the mock.
 
-    def setup_isoflux_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> Isoflux:
-        return setup_isoflux_sensors(self, *args, **kwargs)
+        :param pulseNo: Pulse number to read
+        :param tree_name: The MDSplus tree, e.g. "MAG"
+        :param run_name: The run of the tree, e.g. "RUN14C", which must be the run the mock was captured from
+        :param nodes: Each node's path below `\\<tree_name>::TOP.<run_name>`, e.g. "ROG.INIVC000.GAPS:R"
+        :return: The data of each node, in the order of `nodes`
+        """
 
-    def setup_stationary_point_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> StationaryPoint:
-        return setup_stationary_point_sensors(self, *args, **kwargs)
+        tree_run: MockGetData = self.get_data(pulseNo, tree_name, run_name)
 
-    def setup_tf(self, *args: typing.Any, **kwargs: typing.Any) -> Tf:
-        return setup_tf(self, *args, **kwargs)
+        nodes_data: list[typing.Any] = []
+        for node in nodes:
+            # The mock names every node as `GetData` does, with `.` rather than MDSplus's `:` before the last node, e.g. `ROG.INIVC000.GAPS.R`
+            nodes_data.append(tree_run.get(node.replace(":", ".")))
 
-    def setup_wall(self, *args: typing.Any, **kwargs: typing.Any) -> Wall:
-        return setup_wall(self, *args, **kwargs)
+        return nodes_data
 
-    def setup_passives(self, *args: typing.Any, **kwargs: typing.Any) -> Passives:
-        return setup_passives(self, *args, **kwargs)
-
-    def setup_plasma(self, *args: typing.Any, **kwargs: typing.Any) -> Plasma:
-        return setup_plasma(self, *args, **kwargs)
-
-    def setup_pressure_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> Pressure:
-        return setup_pressure_sensors(self, *args, **kwargs)
-
-    def setup_rogowski_coils(self, *args: typing.Any, **kwargs: typing.Any) -> RogowskiCoils:
-        return setup_rogowski_coils(self, *args, **kwargs)
+    def setup_core_profiles(self, *args: typing.Any, **kwargs: typing.Any) -> None:
+        """
+        The mock holds no Thomson scattering, so no kinetic profiles are read, and the equilibrium cannot fit pressure.
+        """

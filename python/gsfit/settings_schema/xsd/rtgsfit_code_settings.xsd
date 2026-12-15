@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Schema for rtgsfit_code_settings.xml: RTGSFit's own settings, which the rtgsfit_mdsplus database writer
+    stores under PRESHOT for RTGSFit to read.
+
+    See GSFIT_code_settings.xsd for the conventions shared by all the schemas.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified">
+
+    <!-- ================================= Other simple types ================================= -->
+
+    <xs:simpleType name="FiniteDouble">
+        <xs:annotation>
+            <xs:documentation>
+                A finite `xs:double`; `NaN`, `INF` and `-INF` are not allowed, and nor is a number beyond the largest double, e.g. `1e400`, which would be read as infinite.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:double">
+            <xs:pattern value="[+\-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+\-]?[0-9]+)?"/>
+            <xs:minInclusive value="-1.7976931348623157e308"/>
+            <xs:maxInclusive value="1.7976931348623157e308"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="FiniteDoubleList">
+        <xs:annotation>
+            <xs:documentation>
+                A list of finite numbers, written space-separated, e.g. "0.1 0.2 0.3".
+            </xs:documentation>
+        </xs:annotation>
+        <xs:list itemType="FiniteDouble"/>
+    </xs:simpleType>
+
+    <xs:simpleType name="Name">
+        <xs:annotation>
+            <xs:documentation>
+                A non-empty name without any whitespace.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\S+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="NameList">
+        <xs:annotation>
+            <xs:documentation>
+                A list of names, written space-separated, e.g. "I_MCVC_PSU I_ROG_MCWIRE".
+            </xs:documentation>
+        </xs:annotation>
+        <xs:list itemType="Name"/>
+    </xs:simpleType>
+
+    <!-- ================================= Complex types ================================= -->
+
+    <xs:complexType name="PowerSupply">
+        <xs:annotation>
+            <xs:documentation>
+                The current of one power supply RTGSFit controls: the sum over i of coefficients[i] times signals[i]. A power supply with no signals has no current.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:all>
+            <xs:element name="name" type="Name">
+                <xs:annotation>
+                    <xs:documentation>
+                        The power supply's name in RTGSFit, PRESHOT:COIL_NAMES, e.g. "MCB".
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="signals" type="NameList">
+                <xs:annotation>
+                    <xs:documentation>
+                        The PCS signals the current is made from, each one of `coil_currents/signals`, e.g. "I_MCVC_PSU I_ROG_MCWIRE".
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="coefficients" type="FiniteDoubleList">
+                <xs:annotation>
+                    <xs:documentation>
+                        The coefficient of each signal in `signals`, in the same order.
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+        </xs:all>
+    </xs:complexType>
+
+    <!-- ================================= The settings file ================================= -->
+
+    <xs:element name="rtgsfit_code_settings">
+        <xs:annotation>
+            <xs:documentation>
+                RTGSFit's own settings. GSFit does not use them: the rtgsfit_mdsplus writer stores them under PRESHOT for RTGSFit.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+            <xs:all>
+                <xs:element name="thresh" type="FiniteDouble">
+                    <xs:annotation>
+                        <xs:documentation>
+                            RTGSFit's `thresh`, stored as PRESHOT:THRESH.
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <xs:element name="frac" type="FiniteDouble">
+                    <xs:annotation>
+                        <xs:documentation>
+                            RTGSFit's `frac`, stored as PRESHOT:FRAC.
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <xs:element name="n_intrp" type="xs:nonNegativeInteger">
+                    <xs:annotation>
+                        <xs:documentation>
+                            RTGSFit's `n_intrp`, stored as PRESHOT:N_INTRP.
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <xs:element name="n_xpt_max" type="xs:nonNegativeInteger">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Maximum number of X-points RTGSFit handles, stored as PRESHOT:N_XPT_MAX.
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <xs:element name="n_lcfs_max" type="xs:nonNegativeInteger">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Maximum number of points on RTGSFit's last closed flux surface, stored as PRESHOT:N_LCFS_MAX.
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <xs:element name="coil_currents">
+                    <xs:annotation>
+                        <xs:documentation>
+                            How RTGSFit makes the current of each power supply it controls from the PCS's signals. Stored as PRESHOT:COIL_SIGNALS, the signals, and PRESHOT:COIL_MATRIX, the coefficients, with one row for each power supply, in RTGSFit's order, and one column for each signal.
+                        </xs:documentation>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="signals" type="NameList">
+                                <xs:annotation>
+                                    <xs:documentation>
+                                        The PCS signals RTGSFit reads, in the order of the columns of PRESHOT:COIL_MATRIX, e.g. "I_BVL_PSU I_SOL_PSU".
+                                    </xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                            <xs:element name="power_supply" type="PowerSupply" minOccurs="0" maxOccurs="unbounded">
+                                <xs:annotation>
+                                    <xs:documentation>
+                                        The current of one power supply RTGSFit controls. Every one of them is listed.
+                                    </xs:documentation>
+                                </xs:annotation>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                    <xs:unique name="rtgsfit_code_settings_unique_power_supply_name">
+                        <xs:annotation>
+                            <xs:documentation>
+                                Each power supply is listed at most once.
+                            </xs:documentation>
+                        </xs:annotation>
+                        <xs:selector xpath="power_supply"/>
+                        <xs:field xpath="name"/>
+                    </xs:unique>
+                </xs:element>
+            </xs:all>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

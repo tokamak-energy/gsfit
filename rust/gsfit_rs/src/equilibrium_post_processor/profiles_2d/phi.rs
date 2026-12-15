@@ -87,16 +87,18 @@ mod tests {
     /// A converged time-slice with the profile `phi = 8 * psi_norm ** 3 / 1`-ish sampled at three points
     /// (`phi = 0, 2, 8` at `psi_norm = 0, 0.5, 1`), the given 2-D `psi_norm` and the given mask
     fn time_slice_with(psi_norm_2d: Array2<f64>, mask_2d: Array2<f64>) -> EquilibriumTimeSlice {
-        let mut profiles_2d: EquilibriumProfiles2d = EquilibriumProfiles2d::default();
-        profiles_2d.psi_norm = psi_norm_2d;
-        profiles_2d.mask = mask_2d;
+        let profiles_2d: EquilibriumProfiles2d = EquilibriumProfiles2d {
+            psi_norm: psi_norm_2d,
+            mask: mask_2d,
+            ..EquilibriumProfiles2d::default()
+        };
 
         let mut time_slice: EquilibriumTimeSlice = EquilibriumTimeSlice::default();
         time_slice.global_quantities.psi_magnetic_axis = -0.1;
         time_slice.profiles_1d.psi_norm = array![0.0, 0.5, 1.0];
         time_slice.profiles_1d.phi = array![0.0, 2.0, 8.0];
         time_slice.profiles_2d = vec![profiles_2d];
-        return time_slice;
+        time_slice
     }
 
     #[test]

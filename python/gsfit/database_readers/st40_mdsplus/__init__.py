@@ -1,82 +1,19 @@
-import typing
-
-from gsfit_rs import BpProbes
-from gsfit_rs import Coils
-from gsfit_rs import Dialoop
-from gsfit_rs import FluxLoops
-from gsfit_rs import Isoflux
-from gsfit_rs import IsofluxBoundary
-from gsfit_rs import Passives
-from gsfit_rs import Plasma
-from gsfit_rs import Pressure
-from gsfit_rs import RogowskiCoils
-from gsfit_rs import StationaryPoint
-from gsfit_rs import Tf
-from gsfit_rs import Wall
-
-from ..interface import DatabaseReaderProtocol
-from .setup_bp_probes import setup_bp_probes
-from .setup_coils import setup_coils
-from .setup_dialoop import setup_dialoop
-from .setup_flux_loops import setup_flux_loops
-from .setup_isoflux_boundary_sensors import setup_isoflux_boundary_sensors
-from .setup_isoflux_sensors import setup_isoflux_sensors
-from .setup_passives import setup_passives
-from .setup_plasma import setup_plasma
-from .setup_pressure_sensors import setup_pressure_sensors
-from .setup_rogowski_coils import setup_rogowski_coils
-from .setup_stationary_point_sensors import setup_stationary_point_sensors
-from .setup_tf import setup_tf
-from .setup_wall import setup_wall
-
-if typing.TYPE_CHECKING:
-    from ..st40_mdsplus_with_digital_filter import DatabaseReader as DigitalFilterDatabaseReader
+from ..st40_mdsplus_with_digital_filter import DatabaseReader as St40MdsplusWithDigitalFilterDatabaseReader
 
 
-class DatabaseReader(DatabaseReaderProtocol):
+class DatabaseReader(St40MdsplusWithDigitalFilterDatabaseReader):
     """
-    This class inherits from the DatabaseReaderProtocol, which defines the inputs and outputs to the class methods.
-    The methods in this class are used to initialise the Rust implementations.
-    Here we are binding the methods to the class.
+    ST40's experimental MDSplus database, reading MAG's magnetic signals **before** the digital filter:
+    `BPPROBE.<probe>.B`, `FLOOP.<loop>.PSI` and `ROG.<coil>.I`, rather than the filtered `*_PROCESSED` signals, which only some MAG runs hold.
+    For example MAG#BEST holds only the signals before the filter.
+
+    Everything else is read as the `st40_mdsplus_with_digital_filter` reader reads it, which this reader inherits: see its `DatabaseReader`.
+    The signals before and after the filter have the same units and timebase.
 
     See `python/gsfit/database_readers/interface.py` for the interface definitions.
     """
 
-    def setup_bp_probes(self, *args: typing.Any, **kwargs: typing.Any) -> BpProbes:
-        return setup_bp_probes(self, *args, **kwargs)
-
-    def setup_coils(self, *args: typing.Any, **kwargs: typing.Any) -> Coils:
-        return setup_coils(self, *args, **kwargs)
-
-    def setup_dialoop(self, *args: typing.Any, **kwargs: typing.Any) -> Dialoop:
-        return setup_dialoop(self, *args, **kwargs)
-
-    def setup_flux_loops(self, *args: typing.Any, **kwargs: typing.Any) -> FluxLoops:
-        return setup_flux_loops(self, *args, **kwargs)
-
-    def setup_isoflux_boundary_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> IsofluxBoundary:
-        return setup_isoflux_boundary_sensors(self, *args, **kwargs)
-
-    def setup_isoflux_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> Isoflux:
-        return setup_isoflux_sensors(self, *args, **kwargs)
-
-    def setup_stationary_point_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> StationaryPoint:
-        return setup_stationary_point_sensors(self, *args, **kwargs)
-
-    def setup_tf(self, *args: typing.Any, **kwargs: typing.Any) -> Tf:
-        return setup_tf(self, *args, **kwargs)
-
-    def setup_wall(self, *args: typing.Any, **kwargs: typing.Any) -> Wall:
-        return setup_wall(self, *args, **kwargs)
-
-    def setup_passives(self, *args: typing.Any, **kwargs: typing.Any) -> Passives:
-        return setup_passives(self, *args, **kwargs)
-
-    def setup_plasma(self, *args: typing.Any, **kwargs: typing.Any) -> Plasma:
-        return setup_plasma(self, *args, **kwargs)
-
-    def setup_pressure_sensors(self, *args: typing.Any, **kwargs: typing.Any) -> Pressure:
-        return setup_pressure_sensors(typing.cast("DigitalFilterDatabaseReader", self), *args, **kwargs)
-
-    def setup_rogowski_coils(self, *args: typing.Any, **kwargs: typing.Any) -> RogowskiCoils:
-        return setup_rogowski_coils(self, *args, **kwargs)
+    # The MAG nodes holding each magnetic sensor's signal, below the sensor's own node, e.g. `BPPROBE.P101.B`
+    bp_probe_field_node: str = "B"  # [tesla]
+    flux_loop_flux_node: str = "PSI"  # [weber]
+    rogowski_coil_current_node: str = "I"  # [ampere]

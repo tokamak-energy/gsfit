@@ -11,18 +11,24 @@ mod boundary;
 mod bp_sq_flux_surface_average;
 mod constant_values;
 mod constraints;
+/// Calculations written to `time_slice(itime)/contour_tree`. Declared here rather than in a
+/// `contour_tree/mod.rs` of its own while it holds a single calculator
+mod contour_tree {
+    #[expect(non_snake_case, reason = "double underscores separate IDS node names")]
+    pub(super) mod node_levelset__r__z;
+}
 mod convergence;
 mod dependency_sorter;
 mod equilibrium_post_processor;
-mod flux_surface_average;
-mod flux_surfaces;
+pub(crate) mod flux_surfaces;
 mod global_quantities;
 mod intermediate_values;
-mod interpolate_profile;
+pub(crate) mod interpolate_profile;
 mod profiles_1d;
 mod profiles_1d_r_midplane;
 mod profiles_1d_r_midplane_h;
 mod profiles_2d;
+mod psi_interpolator;
 mod sol;
 
 pub use equilibrium_post_processor::equilibrium_post_processor;
@@ -38,12 +44,23 @@ pub enum CalculatorIdentifier {
     boundary__gap__value,
     boundary__geometry,
     boundary__outline__r__z,
+    boundary__phi__phi_poloidal_current,
     boundary__psi_norm__rho_tor,
+    constraints__b_field_pol_probe_reconstructed,
     constraints__diamagnetic_flux_reconstructed,
+    constraints__flux_loop_reconstructed,
+    constraints__isoflux_boundary_reconstructed,
+    constraints__isoflux_reconstructed,
+    constraints__j_parallel_reconstructed,
+    constraints__pressure_reconstructed,
+    constraints__rogowski_coil_reconstructed,
+    constraints__stationary_point_reconstructed,
+    contour_tree__node_levelset__r__z,
     convergence__grad_shafranov_deviation_expression__description__index__name,
     global_quantities__area__length_pol__surface__volume,
     global_quantities__beta_pol,
     global_quantities__beta_tor,
+    global_quantities__bp_omp,
     global_quantities__bt_vac_at_r_geo,
     global_quantities__current_centre__r__velocity_z__z,
     global_quantities__delta_r_sep,
@@ -84,6 +101,7 @@ pub enum CalculatorIdentifier {
     profiles_1d_r_midplane__f_df_dpsi,
     profiles_1d_r_midplane__j_phi,
     profiles_1d_r_midplane__pressure,
+    profiles_1d_r_midplane__psi__psi_norm,
     profiles_1d_r_midplane__q,
     profiles_1d_r_midplane_h__r__psi__psi_norm,
     profiles_2d__b_field_phi,

@@ -1,88 +1,71 @@
-use crate::sensors::{BpProbes, Dialoop, FluxLoops, RogowskiCoils};
-use ndarray::{Array1, Array2};
+use crate::settings::settings_equilibrium::{SettingsEquilibrium, SettingsEquilibriumEquilibriumConstraints};
+use imas_rs::{EquilibriumConstraints, EquilibriumConstraints0d, EquilibriumConstraints0dIpLike, EquilibriumConstraints0dOneLike, EquilibriumTimeSlice};
 
-pub fn epp_chi_sq_mag(bp_probes: &BpProbes, flux_loops: &FluxLoops, rogowski_coils: &RogowskiCoils, dialoop: &Dialoop, n_time: usize) -> Array1<f64> {
-    // Loop over all time-slices and calculate `chi_sq_mag`
-    let mut chi_sq_mag_result: Array1<f64> = Array1::zeros(n_time);
+/// Calculate the fitted magnetic sensors' chi squared on every time-slice, and store it as `constraints/chi_squared_reduced`.
+///
+/// The fitted sensors are the ones the solver fits: those whose fit settings, `equilibrium_settings/constraints/<sensor>/<sensor>(i1)`,
+/// include them, found by the name of their constraint, `time_slice(itime)/constraints/<sensor>(i1)`, and the diamagnetic flux, a single
+/// constraint with no name, when its own fit settings, `equilibrium_settings/constraints/diamagnetic_flux/diamagnetic_flux`, include it.
+/// Each adds `((measured - reconstructed) / sigma) ** 2`, where `sigma = expected_value / weight`, all its constraint's.
+///
+/// # Arguments
+/// * `time_slices` - the solved time-slices, whose `reconstructed` the equilibrium post-processor has filled;
+///   `constraints/chi_squared_reduced` is written into each
+/// * `settings_equilibrium` - GSFit's settings, which say which sensors are fitted
+pub fn epp_chi_sq_mag(time_slices: &mut [EquilibriumTimeSlice], settings_equilibrium: &SettingsEquilibrium) {
+    let settings_constraints: &SettingsEquilibriumEquilibriumConstraints = &settings_equilibrium.constraints;
+    let n_time: usize = time_slices.len();
+    for i_time in 0..n_time {
+        let constraints: &EquilibriumConstraints = &time_slices[i_time].constraints;
+        let mut chi_sq_mag: f64 = 0.0;
 
-    let bp_probe_names: Vec<String> = bp_probes.results.keys();
-    let n_bp_probes: usize = bp_probe_names.len();
-    if n_bp_probes > 0 {
-        let bp_probes_measured: Array2<f64> = bp_probes.results.get("*").get("b").get("measured").get("value").unwrap_array2();
-        let bp_probes_calculated: Array2<f64> = bp_probes.results.get("*").get("b").get("calculated").get("value").unwrap_array2();
-        let bp_probes_weight: Array1<f64> = bp_probes.results.get("*").get("fit_settings").get("weight").unwrap_array1();
-        let bp_probes_expected_value: Array1<f64> = bp_probes.results.get("*").get("fit_settings").get("expected_value").unwrap_array1();
-        let bp_probes_include: Vec<bool> = bp_probes.results.get("*").get("fit_settings").get("include").unwrap_vec_bool();
-        for i_time in 0..n_time {
-            // bp_probes
-            for i_bp_probe in 0..n_bp_probes {
-                if bp_probes_include[i_bp_probe] {
-                    let sigma: f64 = bp_probes_expected_value[i_bp_probe] / bp_probes_weight[i_bp_probe];
-                    chi_sq_mag_result[i_time] +=
-                        (bp_probes_measured[(i_time, i_bp_probe)] - bp_probes_calculated[(i_time, i_bp_probe)]).powi(2) / sigma.powi(2);
+        // bp_probes
+        let n_bp_probe: usize = constraints.b_field_pol_probe.len();
+        let n_bp_probe_settings: usize = settings_constraints.b_field_pol_probe.len();
+        for i_bp_probe in 0..n_bp_probe {
+            let constraint: &EquilibriumConstraints0dOneLike = &constraints.b_field_pol_probe[i_bp_probe];
+            for i_settings in 0..n_bp_probe_settings {
+                if settings_constraints.b_field_pol_probe[i_settings].name == constraint.name && settings_constraints.b_field_pol_probe[i_settings].include {
+                    let sigma: f64 = constraint.expected_value / constraint.weight;
+                    chi_sq_mag += (constraint.measured - constraint.reconstructed).powi(2) / sigma.powi(2);
                 }
             }
         }
-    }
 
-    let flux_loop_names: Vec<String> = flux_loops.results.keys();
-    let n_flux_loops: usize = flux_loop_names.len();
-    if n_flux_loops > 0 {
-        let flux_loops_measured: Array2<f64> = flux_loops.results.get("*").get("psi").get("measured").get("value").unwrap_array2();
-        let flux_loops_calculated: Array2<f64> = flux_loops.results.get("*").get("psi").get("calculated").get("value").unwrap_array2();
-        let flux_loops_weight: Array1<f64> = flux_loops.results.get("*").get("fit_settings").get("weight").unwrap_array1();
-        let flux_loops_expected_value: Array1<f64> = flux_loops.results.get("*").get("fit_settings").get("expected_value").unwrap_array1();
-        let flux_loops_include: Vec<bool> = flux_loops.results.get("*").get("fit_settings").get("include").unwrap_vec_bool();
-        for i_time in 0..n_time {
-            // flux_loops
-            for i_flux_loop in 0..n_flux_loops {
-                if flux_loops_include[i_flux_loop] {
-                    let sigma: f64 = flux_loops_expected_value[i_flux_loop] / flux_loops_weight[i_flux_loop];
-                    chi_sq_mag_result[i_time] +=
-                        (flux_loops_measured[(i_time, i_flux_loop)] - flux_loops_calculated[(i_time, i_flux_loop)]).powi(2) / sigma.powi(2);
+        // flux_loops
+        let n_flux_loop: usize = constraints.flux_loop.len();
+        let n_flux_loop_settings: usize = settings_constraints.flux_loop.len();
+        for i_flux_loop in 0..n_flux_loop {
+            let constraint: &EquilibriumConstraints0d = &constraints.flux_loop[i_flux_loop];
+            for i_settings in 0..n_flux_loop_settings {
+                if settings_constraints.flux_loop[i_settings].name == constraint.name && settings_constraints.flux_loop[i_settings].include {
+                    let sigma: f64 = constraint.expected_value / constraint.weight;
+                    chi_sq_mag += (constraint.measured - constraint.reconstructed).powi(2) / sigma.powi(2);
                 }
             }
         }
-    }
 
-    let rogowski_coil_names: Vec<String> = rogowski_coils.results.keys();
-    let n_rogowski_coils: usize = rogowski_coil_names.len();
-    if n_rogowski_coils > 0 {
-        let rogowski_coils_measured: Array2<f64> = rogowski_coils.results.get("*").get("i").get("measured").get("value").unwrap_array2();
-        let rogowski_coils_calculated: Array2<f64> = rogowski_coils.results.get("*").get("i").get("calculated").get("value").unwrap_array2();
-        let rogowski_coils_weight: Array1<f64> = rogowski_coils.results.get("*").get("fit_settings").get("weight").unwrap_array1();
-        let rogowski_coils_expected_value: Array1<f64> = rogowski_coils.results.get("*").get("fit_settings").get("expected_value").unwrap_array1();
-        let rogowski_coils_include: Vec<bool> = rogowski_coils.results.get("*").get("fit_settings").get("include").unwrap_vec_bool();
-        for i_time in 0..n_time {
-            // rogowski_coils
-            for i_rogowski_coil in 0..n_rogowski_coils {
-                if rogowski_coils_include[i_rogowski_coil] {
-                    let sigma: f64 = rogowski_coils_expected_value[i_rogowski_coil] / rogowski_coils_weight[i_rogowski_coil];
-                    chi_sq_mag_result[i_time] +=
-                        (rogowski_coils_measured[(i_time, i_rogowski_coil)] - rogowski_coils_calculated[(i_time, i_rogowski_coil)]).powi(2) / sigma.powi(2);
+        // rogowski_coils
+        let n_rogowski_coil: usize = constraints.rogowski_coil.len();
+        let n_rogowski_coil_settings: usize = settings_constraints.rogowski_coil.len();
+        for i_rogowski_coil in 0..n_rogowski_coil {
+            let constraint: &EquilibriumConstraints0dIpLike = &constraints.rogowski_coil[i_rogowski_coil];
+            for i_settings in 0..n_rogowski_coil_settings {
+                if settings_constraints.rogowski_coil[i_settings].name == constraint.name && settings_constraints.rogowski_coil[i_settings].include {
+                    let sigma: f64 = constraint.expected_value / constraint.weight;
+                    chi_sq_mag += (constraint.measured - constraint.reconstructed).powi(2) / sigma.powi(2);
                 }
             }
         }
-    }
 
-    let dialoop_names: Vec<String> = dialoop.results.keys();
-    let n_dialoop: usize = dialoop_names.len();
-    if n_dialoop > 0 {
-        let dialoop_measured: Array2<f64> = dialoop.results.get("*").get("b").get("measured").get("value").unwrap_array2();
-        let dialoop_calculated: Array2<f64> = dialoop.results.get("*").get("b").get("calculated").get("value").unwrap_array2();
-        let dialoop_weight: Array1<f64> = dialoop.results.get("*").get("fit_settings").get("weight").unwrap_array1();
-        let dialoop_expected_value: Array1<f64> = dialoop.results.get("*").get("fit_settings").get("expected_value").unwrap_array1();
-        let dialoop_include: Vec<bool> = dialoop.results.get("*").get("fit_settings").get("include").unwrap_vec_bool();
-        for i_time in 0..n_time {
-            // dialoop
-            for i_dialoop in 0..n_dialoop {
-                if dialoop_include[i_dialoop] {
-                    let sigma: f64 = dialoop_expected_value[i_dialoop] / dialoop_weight[i_dialoop];
-                    chi_sq_mag_result[i_time] += (dialoop_measured[(i_time, i_dialoop)] - dialoop_calculated[(i_time, i_dialoop)]).powi(2) / sigma.powi(2);
-                }
-            }
+        // dialoop: the data dictionary has a single diamagnetic flux constraint, so at most one diamagnetic loop is fitted
+        if let Some(settings_diamagnetic_flux) = &settings_constraints.diamagnetic_flux
+            && settings_diamagnetic_flux.include
+        {
+            let sigma: f64 = constraints.diamagnetic_flux.expected_value / constraints.diamagnetic_flux.weight;
+            chi_sq_mag += (constraints.diamagnetic_flux.measured - constraints.diamagnetic_flux.reconstructed).powi(2) / sigma.powi(2);
         }
-    }
 
-    chi_sq_mag_result
+        time_slices[i_time].constraints.chi_squared_reduced = chi_sq_mag;
+    }
 }

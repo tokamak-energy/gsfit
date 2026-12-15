@@ -15,16 +15,16 @@ causes the magnetic-axis O-point to not be found, ending the iteration with `NoM
 This test uses data from a real ST40 experimental shot (12050), but to reproduce the bug we have
 deliberately created a fine vertical grid (`d_z = 0.00625 m = 6.25 mm`).
 
-The shot data is read from the mocked MDSplus trees in `data/` (see the `mock_st40_mdsplus`
-database_reader), so the test needs no database, network, or `st40_database` dependency.
+The shot data is read from a mock of ST40's MDSplus database, with the `mock_st40_mdsplus`
+database_reader, so the test needs no database, network, `st40_database` or `mdsthin`.
 """
 
-from pathlib import Path
-
 import numpy as np
+import numpy.typing as npt
 import pytest
 from gsfit import Gsfit
-from gsfit_rs.imas import equilibrium_paths as ep
+from gsfit.settings_schema.python.workflow import Workflow
+from gsfit_rs.imas import equilibrium_paths
 
 
 def test_02_delta_z_shift_greater_than_d_z() -> None:
@@ -35,56 +35,30 @@ def test_02_delta_z_shift_greater_than_d_z() -> None:
         settings_path="default",
         write_to_mds=False,
     )
+    settings_xml = gsfit_controller.settings_xml
 
-    code_settings = gsfit_controller.settings["GSFIT_code_settings.json"]
+    # Read the mock of ST40's MDSplus database, so no database is needed.
+    # The mock holds the runs which `workflow.xml` names, as `st40_mdsplus` reads them: the signals from before the digital filter, in MAG#BEST.
+    # Every IDS's settings link to the same `workflow.xml`, so changing it here changes it for all of them
+    settings_xml.database_reader.method = "mock_st40_mdsplus"
+    workflow: Workflow | None = settings_xml.ids.magnetics.workflow
+    assert workflow is not None
+    workflow.tree["MAG"].run_name = "BEST"
+    workflow.tree["PSU2COIL"].run_name = "RUN02"
+    # The mock holds no diamagnetic flux, so there is no DIALOOP run to read, and no diamagnetic flux to fit
+    workflow.tree.remove(workflow.tree["DIALOOP"])
+    settings_xml.ids.equilibrium.constraints.diamagnetic_flux = None
 
-    # Build the objects from the mocked MDSplus trees in `data/`, so no database is needed.
-    # `workflow` maps each read onto a mocked tree, exactly as it does for `st40_mdsplus`.
-    # `pulseNo = None` means "use the shot's pulseNo"; the machine-description reads pin
-    # their own fixed pulse, and are held under a separate workflow name because they use
-    # the same tree at a different pulse.
-    code_settings["database_reader"]["method"] = "mock_st40_mdsplus"
-    mock_dir = str(Path(__file__).parent / "data")
-    workflow = {
-        "elmag": {
-            "tree_name": "ELMAG",
-            "pulseNo": None,
-            "run_name": "RUN16",
-            "usage": "Vessel and limiter geometry and resistance",
-        },
-        "elmag_coils": {
-            "tree_name": "ELMAG",
-            "pulseNo": 11012050,
-            "run_name": "RUN16",
-            "usage": "PF coil geometry, from the machine description pulse",
-        },
-        "mag": {
-            "tree_name": "MAG",
-            "pulseNo": None,
-            "run_name": "BEST",
-            "usage": "Magnetic sensors geometry and measured values",
-        },
-        "psu2coil": {
-            "tree_name": "PSU2COIL",
-            "pulseNo": None,
-            "run_name": "RUN02",
-            "usage": "PF and TF coil currents",
-        },
-        "rog_gaps": {
-            "tree_name": "MAG",
-            "pulseNo": 11010605,
-            "run_name": "RUN14C",
-            "usage": "INIVC000 Rogowski coil gaps",
-        },
-    }
-    code_settings["database_reader"]["mock_st40_mdsplus"] = {"mock_dir": mock_dir, "workflow": workflow}
+    # Nothing is written: the results are read from `gsfit_controller`.
+    # The MDSplus database writers need `mdsthin`, which CI does not install
+    settings_xml.database_writer.method = []
 
     # Fine vertical grid so the first vertical-feedback step exceeds one cell height
-    code_settings["grid"]["n_z"] = 321
+    settings_xml.ids.equilibrium.grid.n_z = 321
 
     # Reconstruct only the single frozen time-slice
-    code_settings["timeslices"]["method"] = "user_defined"
-    code_settings["timeslices"]["user_defined"] = [130e-3]  # 130 ms
+    settings_xml.ids.equilibrium.timeslices.method = "user_defined"
+    settings_xml.ids.equilibrium.timeslices.user_defined = [130e-3]  # [second]
 
     # Run the reconstruction, which should converge
     # Note: The only way we know that the first iteration's vertical shift exceeds the cell height is by adding print statements
@@ -93,15 +67,15 @@ def test_02_delta_z_shift_greater_than_d_z() -> None:
     # To fix this we need to add more instrumentation into the Rust code "observability".
     gsfit_controller.run()
 
-    grid_z = gsfit_controller.plasma.get(ep.time_slice[0].profiles_2d[0].grid.dim2)
-    d_z = grid_z[1] - grid_z[0]
+    grid_z: npt.NDArray[np.float64] = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].profiles_2d[0].grid.dim2)  # [metre]
+    d_z: float = float(grid_z[1] - grid_z[0])  # [metre]
     print(f"test_02_delta_z_shift_greater_than_d_z:  d_z = {d_z} m")
-    grad_shafranov_deviation_value = gsfit_controller.plasma.get(ep.time_slice[0].convergence.grad_shafranov_deviation_value)
-    r_mag = gsfit_controller.plasma.get(ep.time_slice[0].global_quantities.magnetic_axis.r)
-    z_mag = gsfit_controller.plasma.get(ep.time_slice[0].global_quantities.magnetic_axis.z)
+    grad_shafranov_deviation_value: float = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].convergence.grad_shafranov_deviation_value)
+    mag_r: float = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].global_quantities.magnetic_axis.r)  # [metre]
+    mag_z: float = gsfit_controller.equilibrium.get(equilibrium_paths.time_slice[0].global_quantities.magnetic_axis.z)  # [metre]
 
     assert np.isfinite(grad_shafranov_deviation_value), "GS reconstruction failed, should have converged"
-    assert np.isfinite(r_mag) and np.isfinite(z_mag), "magnetic axis position is not finite"
+    assert np.isfinite(mag_r) and np.isfinite(mag_z), "magnetic axis position is not finite"
 
 
 if __name__ == "__main__":

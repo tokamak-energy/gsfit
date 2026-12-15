@@ -33,5 +33,5 @@ pub fn intermediate_values_placeholders() -> IntermediateValues {
 /// one or two fields the calculator under test actually reads.
 #[cfg(test)]
 pub fn intermediate_values_for_test() -> IntermediateValues {
-    return intermediate_values_placeholders();
+    intermediate_values_placeholders()
 }

@@ -10,8 +10,8 @@
 
 #![allow(clippy::all)]
 
-use super::{IndexSpec, Leaf, Node, NodeKind, gather, no_levels};
-use crate::dd_base_types::{FLT_0D, FLT_1D, INT_0D, INT_1D, INT_2D, STR_0D};
+use super::{IndexSpec, Leaf, Node, NodeKind, gather, no_levels, no_names};
+use crate::dd_base_types::{FLT_0D, FLT_1D, INT_0D, INT_1D, INT_2D, STR_0D, index_of_name};
 use crate::ids::magnetics::Magnetics;
 use std::any::Any;
 
@@ -59,15 +59,6 @@ fn lengths_flux_loop(magnetics: &Magnetics, level: usize, _at: &[usize]) -> Opti
     }
 }
 
-/// Length of each array-of-structures level along `flux_loop_greens_pf_active`.
-fn lengths_flux_loop_greens_pf_active(magnetics: &Magnetics, level: usize, at: &[usize]) -> Option<usize> {
-    match level {
-        0 => return Some(magnetics.flux_loop.len()),
-        1 => return Some(magnetics.flux_loop[at[0]].greens.pf_active.len()),
-        _ => return None,
-    }
-}
-
 /// Length of each array-of-structures level along `flux_loop_position`.
 fn lengths_flux_loop_position(magnetics: &Magnetics, level: usize, at: &[usize]) -> Option<usize> {
     match level {
@@ -81,6 +72,22 @@ fn lengths_flux_loop_position(magnetics: &Magnetics, level: usize, at: &[usize])
 fn lengths_ip(magnetics: &Magnetics, level: usize, _at: &[usize]) -> Option<usize> {
     match level {
         0 => return Some(magnetics.ip.len()),
+        _ => return None,
+    }
+}
+
+/// Length of each array-of-structures level along `isoflux`.
+fn lengths_isoflux(magnetics: &Magnetics, level: usize, _at: &[usize]) -> Option<usize> {
+    match level {
+        0 => return Some(magnetics.isoflux.len()),
+        _ => return None,
+    }
+}
+
+/// Length of each array-of-structures level along `isoflux_boundary`.
+fn lengths_isoflux_boundary(magnetics: &Magnetics, level: usize, _at: &[usize]) -> Option<usize> {
+    match level {
+        0 => return Some(magnetics.isoflux_boundary.len()),
         _ => return None,
     }
 }
@@ -110,6 +117,106 @@ fn lengths_shunt(magnetics: &Magnetics, level: usize, _at: &[usize]) -> Option<u
     }
 }
 
+/// Length of each array-of-structures level along `stationary_point`.
+fn lengths_stationary_point(magnetics: &Magnetics, level: usize, _at: &[usize]) -> Option<usize> {
+    match level {
+        0 => return Some(magnetics.stationary_point.len()),
+        _ => return None,
+    }
+}
+
+// ============================================================================
+// Array-of-structures names
+// ============================================================================
+
+/// Position of the element named `name` at each array-of-structures level along `b_field_phi_probe` whose elements have a `name`.
+fn position_of_name_b_field_phi_probe(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.b_field_phi_probe, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `b_field_pol_probe` whose elements have a `name`.
+fn position_of_name_b_field_pol_probe(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.b_field_pol_probe, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `code_library` whose elements have a `name`.
+fn position_of_name_code_library(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.code.library, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `flux_loop` whose elements have a `name`.
+fn position_of_name_flux_loop(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.flux_loop, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `flux_loop_position` whose elements have a `name`.
+fn position_of_name_flux_loop_position(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.flux_loop, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `isoflux` whose elements have a `name`.
+fn position_of_name_isoflux(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.isoflux, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `isoflux_boundary` whose elements have a `name`.
+fn position_of_name_isoflux_boundary(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.isoflux_boundary, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `rogowski_coil` whose elements have a `name`.
+fn position_of_name_rogowski_coil(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.rogowski_coil, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `rogowski_coil_position` whose elements have a `name`.
+fn position_of_name_rogowski_coil_position(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.rogowski_coil, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `shunt` whose elements have a `name`.
+fn position_of_name_shunt(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.shunt, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
+/// Position of the element named `name` at each array-of-structures level along `stationary_point` whose elements have a `name`.
+fn position_of_name_stationary_point(magnetics: &Magnetics, level: usize, at: &[usize], name: &str) -> Result<usize, String> {
+    match level {
+        0 => return index_of_name(&magnetics.stationary_point, name),
+        _ => return no_names(magnetics, level, at, name),
+    }
+}
+
 // ============================================================================
 // Nodes
 // ============================================================================
@@ -123,9 +230,14 @@ static NODES_FLUX_LOOP_TYPE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.flux_loop[at[0]].r#type.name.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.flux_loop[at[0]].r#type.name.clone() },
+                )
             },
         }),
     },
@@ -137,9 +249,14 @@ static NODES_FLUX_LOOP_TYPE: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.flux_loop[at[0]].r#type.index.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.flux_loop[at[0]].r#type.index.clone() },
+                )
             },
         }),
     },
@@ -151,9 +268,14 @@ static NODES_FLUX_LOOP_TYPE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.flux_loop[at[0]].r#type.description.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.flux_loop[at[0]].r#type.description.clone() },
+                )
             },
         }),
     },
@@ -173,6 +295,7 @@ static NODES_FLUX_LOOP_POSITION: &[Node] = &[
                     indices,
                     2,
                     lengths_flux_loop_position,
+                    position_of_name_flux_loop_position,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.flux_loop[at[0]].position[at[1]].r.clone() },
                 )
             },
@@ -191,6 +314,7 @@ static NODES_FLUX_LOOP_POSITION: &[Node] = &[
                     indices,
                     2,
                     lengths_flux_loop_position,
+                    position_of_name_flux_loop_position,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.flux_loop[at[0]].position[at[1]].phi.clone() },
                 )
             },
@@ -209,6 +333,7 @@ static NODES_FLUX_LOOP_POSITION: &[Node] = &[
                     indices,
                     2,
                     lengths_flux_loop_position,
+                    position_of_name_flux_loop_position,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.flux_loop[at[0]].position[at[1]].z.clone() },
                 )
             },
@@ -225,9 +350,14 @@ static NODES_FLUX_LOOP_FLUX: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.flux_loop[at[0]].flux.data.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.flux_loop[at[0]].flux.data.clone() },
+                )
             },
         }),
     },
@@ -239,9 +369,14 @@ static NODES_FLUX_LOOP_FLUX: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> INT_1D {
-                    magnetics.flux_loop[at[0]].flux.validity_timed.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.flux_loop[at[0]].flux.validity_timed.clone() },
+                )
             },
         }),
     },
@@ -253,9 +388,14 @@ static NODES_FLUX_LOOP_FLUX: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.flux_loop[at[0]].flux.validity.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.flux_loop[at[0]].flux.validity.clone() },
+                )
             },
         }),
     },
@@ -267,9 +407,14 @@ static NODES_FLUX_LOOP_FLUX: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.flux_loop[at[0]].flux.time.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.flux_loop[at[0]].flux.time.clone() },
+                )
             },
         }),
     },
@@ -284,9 +429,14 @@ static NODES_FLUX_LOOP_VOLTAGE: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.flux_loop[at[0]].voltage.data.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.flux_loop[at[0]].voltage.data.clone() },
+                )
             },
         }),
     },
@@ -298,9 +448,14 @@ static NODES_FLUX_LOOP_VOLTAGE: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> INT_1D {
-                    magnetics.flux_loop[at[0]].voltage.validity_timed.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.flux_loop[at[0]].voltage.validity_timed.clone() },
+                )
             },
         }),
     },
@@ -312,9 +467,14 @@ static NODES_FLUX_LOOP_VOLTAGE: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.flux_loop[at[0]].voltage.validity.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.flux_loop[at[0]].voltage.validity.clone() },
+                )
             },
         }),
     },
@@ -326,60 +486,18 @@ static NODES_FLUX_LOOP_VOLTAGE: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.flux_loop[at[0]].voltage.time.clone()
-                })
-            },
-        }),
-    },
-];
-
-static NODES_FLUX_LOOP_GREENS_PF_ACTIVE: &[Node] = &[
-    Node {
-        name: "name",
-        documentation: "Name of the coil, matching `pf_active/coil/name`, e.g. `\"BVL\"`",
-        units: "",
-        kind: NodeKind::Leaf(Leaf {
-            data_type: "STR_0D",
-            read: |ids: &dyn Any, indices: &[IndexSpec]| {
-                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
                 gather(
                     magnetics,
                     indices,
-                    2,
-                    lengths_flux_loop_greens_pf_active,
-                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.flux_loop[at[0]].greens.pf_active[at[1]].name.clone() },
-                )
-            },
-        }),
-    },
-    Node {
-        name: "value",
-        documentation: "Poloidal flux at the flux loop, per ampere in the coil",
-        units: "Wb.A^-1",
-        kind: NodeKind::Leaf(Leaf {
-            data_type: "FLT_0D",
-            read: |ids: &dyn Any, indices: &[IndexSpec]| {
-                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(
-                    magnetics,
-                    indices,
-                    2,
-                    lengths_flux_loop_greens_pf_active,
-                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.flux_loop[at[0]].greens.pf_active[at[1]].value.clone() },
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.flux_loop[at[0]].voltage.time.clone() },
                 )
             },
         }),
     },
 ];
-
-static NODES_FLUX_LOOP_GREENS: &[Node] = &[Node {
-    name: "pf_active",
-    documentation: "Active poloidal field coils, one entry per coil, in the same order as the `pf_active` IDS
-`coil` array of structures",
-    units: "",
-    kind: NodeKind::ArrayOfStructures(NODES_FLUX_LOOP_GREENS_PF_ACTIVE),
-}];
 
 static NODES_FLUX_LOOP: &[Node] = &[
     Node {
@@ -390,9 +508,14 @@ static NODES_FLUX_LOOP: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.flux_loop[at[0]].name.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.flux_loop[at[0]].name.clone() },
+                )
             },
         }),
     },
@@ -404,9 +527,14 @@ static NODES_FLUX_LOOP: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.flux_loop[at[0]].description.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.flux_loop[at[0]].description.clone() },
+                )
             },
         }),
     },
@@ -420,7 +548,10 @@ static NODES_FLUX_LOOP: &[Node] = &[
         name: "position",
         documentation: "List of (R,phi,Z) points defining the outline of the flux loop. Leave empty if ../type/index = 6 (differential loop)",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_FLUX_LOOP_POSITION),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_FLUX_LOOP_POSITION,
+            elements_are_named: false,
+        },
     },
     Node {
         name: "indices_differential",
@@ -430,9 +561,14 @@ static NODES_FLUX_LOOP: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> INT_1D {
-                    magnetics.flux_loop[at[0]].indices_differential.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.flux_loop[at[0]].indices_differential.clone() },
+                )
             },
         }),
     },
@@ -444,9 +580,14 @@ static NODES_FLUX_LOOP: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.flux_loop[at[0]].area.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.flux_loop[at[0]].area.clone() },
+                )
             },
         }),
     },
@@ -458,9 +599,14 @@ static NODES_FLUX_LOOP: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_flux_loop, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.flux_loop[at[0]].gm9.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_flux_loop,
+                    position_of_name_flux_loop,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.flux_loop[at[0]].gm9.clone() },
+                )
             },
         }),
     },
@@ -475,12 +621,6 @@ static NODES_FLUX_LOOP: &[Node] = &[
         documentation: "Measured voltage between the loop terminals",
         units: "V",
         kind: NodeKind::Structure(NODES_FLUX_LOOP_VOLTAGE),
-    },
-    Node {
-        name: "greens",
-        documentation: "Greens tables: the poloidal flux at this flux loop per ampere flowing in each current source",
-        units: "",
-        kind: NodeKind::Structure(NODES_FLUX_LOOP_GREENS),
     },
 ];
 
@@ -498,6 +638,7 @@ static NODES_B_FIELD_POL_PROBE_TYPE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_pol_probe[at[0]].r#type.name.clone() },
                 )
             },
@@ -516,6 +657,7 @@ static NODES_B_FIELD_POL_PROBE_TYPE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_pol_probe[at[0]].r#type.index.clone() },
                 )
             },
@@ -534,6 +676,7 @@ static NODES_B_FIELD_POL_PROBE_TYPE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_pol_probe[at[0]].r#type.description.clone() },
                 )
             },
@@ -555,6 +698,7 @@ static NODES_B_FIELD_POL_PROBE_POSITION: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].position.r.clone() },
                 )
             },
@@ -573,6 +717,7 @@ static NODES_B_FIELD_POL_PROBE_POSITION: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].position.phi.clone() },
                 )
             },
@@ -591,6 +736,7 @@ static NODES_B_FIELD_POL_PROBE_POSITION: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].position.z.clone() },
                 )
             },
@@ -612,6 +758,7 @@ static NODES_B_FIELD_POL_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].field.data.clone() },
                 )
             },
@@ -630,6 +777,7 @@ static NODES_B_FIELD_POL_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.b_field_pol_probe[at[0]].field.validity_timed.clone() },
                 )
             },
@@ -648,6 +796,7 @@ static NODES_B_FIELD_POL_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_pol_probe[at[0]].field.validity.clone() },
                 )
             },
@@ -666,6 +815,7 @@ static NODES_B_FIELD_POL_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].field.time.clone() },
                 )
             },
@@ -687,6 +837,7 @@ static NODES_B_FIELD_POL_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].voltage.data.clone() },
                 )
             },
@@ -705,6 +856,7 @@ static NODES_B_FIELD_POL_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.b_field_pol_probe[at[0]].voltage.validity_timed.clone() },
                 )
             },
@@ -723,6 +875,7 @@ static NODES_B_FIELD_POL_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_pol_probe[at[0]].voltage.validity.clone() },
                 )
             },
@@ -741,6 +894,7 @@ static NODES_B_FIELD_POL_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].voltage.time.clone() },
                 )
             },
@@ -762,6 +916,7 @@ static NODES_B_FIELD_POL_PROBE_NON_LINEAR_RESPONSE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].non_linear_response.b_field_linear.clone() },
                 )
             },
@@ -780,6 +935,7 @@ static NODES_B_FIELD_POL_PROBE_NON_LINEAR_RESPONSE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].non_linear_response.b_field_non_linear.clone() },
                 )
             },
@@ -801,6 +957,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_pol_probe[at[0]].name.clone() },
                 )
             },
@@ -819,6 +976,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_pol_probe[at[0]].description.clone() },
                 )
             },
@@ -849,6 +1007,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].poloidal_angle.clone() },
                 )
             },
@@ -867,6 +1026,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].toroidal_angle.clone() },
                 )
             },
@@ -885,6 +1045,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.b_field_pol_probe[at[0]].indices_differential.clone() },
                 )
             },
@@ -903,6 +1064,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_pol_probe[at[0]].bandwidth_3db.clone() },
                 )
             },
@@ -921,6 +1083,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].area.clone() },
                 )
             },
@@ -939,6 +1102,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_pol_probe[at[0]].length.clone() },
                 )
             },
@@ -957,6 +1121,7 @@ static NODES_B_FIELD_POL_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_pol_probe,
+                    position_of_name_b_field_pol_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_pol_probe[at[0]].turns.clone() },
                 )
             },
@@ -996,6 +1161,7 @@ static NODES_B_FIELD_PHI_PROBE_TYPE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_phi_probe[at[0]].r#type.name.clone() },
                 )
             },
@@ -1014,6 +1180,7 @@ static NODES_B_FIELD_PHI_PROBE_TYPE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_phi_probe[at[0]].r#type.index.clone() },
                 )
             },
@@ -1032,6 +1199,7 @@ static NODES_B_FIELD_PHI_PROBE_TYPE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_phi_probe[at[0]].r#type.description.clone() },
                 )
             },
@@ -1053,6 +1221,7 @@ static NODES_B_FIELD_PHI_PROBE_POSITION: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].position.r.clone() },
                 )
             },
@@ -1071,6 +1240,7 @@ static NODES_B_FIELD_PHI_PROBE_POSITION: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].position.phi.clone() },
                 )
             },
@@ -1089,6 +1259,7 @@ static NODES_B_FIELD_PHI_PROBE_POSITION: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].position.z.clone() },
                 )
             },
@@ -1110,6 +1281,7 @@ static NODES_B_FIELD_PHI_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].field.data.clone() },
                 )
             },
@@ -1128,6 +1300,7 @@ static NODES_B_FIELD_PHI_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.b_field_phi_probe[at[0]].field.validity_timed.clone() },
                 )
             },
@@ -1146,6 +1319,7 @@ static NODES_B_FIELD_PHI_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_phi_probe[at[0]].field.validity.clone() },
                 )
             },
@@ -1164,6 +1338,7 @@ static NODES_B_FIELD_PHI_PROBE_FIELD: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].field.time.clone() },
                 )
             },
@@ -1185,6 +1360,7 @@ static NODES_B_FIELD_PHI_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].voltage.data.clone() },
                 )
             },
@@ -1203,6 +1379,7 @@ static NODES_B_FIELD_PHI_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.b_field_phi_probe[at[0]].voltage.validity_timed.clone() },
                 )
             },
@@ -1221,6 +1398,7 @@ static NODES_B_FIELD_PHI_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_phi_probe[at[0]].voltage.validity.clone() },
                 )
             },
@@ -1239,6 +1417,7 @@ static NODES_B_FIELD_PHI_PROBE_VOLTAGE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].voltage.time.clone() },
                 )
             },
@@ -1260,6 +1439,7 @@ static NODES_B_FIELD_PHI_PROBE_NON_LINEAR_RESPONSE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].non_linear_response.b_field_linear.clone() },
                 )
             },
@@ -1278,6 +1458,7 @@ static NODES_B_FIELD_PHI_PROBE_NON_LINEAR_RESPONSE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].non_linear_response.b_field_non_linear.clone() },
                 )
             },
@@ -1299,6 +1480,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_phi_probe[at[0]].name.clone() },
                 )
             },
@@ -1317,6 +1499,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.b_field_phi_probe[at[0]].description.clone() },
                 )
             },
@@ -1347,6 +1530,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].poloidal_angle.clone() },
                 )
             },
@@ -1365,6 +1549,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].toroidal_angle.clone() },
                 )
             },
@@ -1383,6 +1568,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.b_field_phi_probe[at[0]].indices_differential.clone() },
                 )
             },
@@ -1401,6 +1587,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.b_field_phi_probe[at[0]].bandwidth_3db.clone() },
                 )
             },
@@ -1419,6 +1606,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].area.clone() },
                 )
             },
@@ -1437,6 +1625,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.b_field_phi_probe[at[0]].length.clone() },
                 )
             },
@@ -1455,6 +1644,7 @@ static NODES_B_FIELD_PHI_PROBE: &[Node] = &[
                     indices,
                     1,
                     lengths_b_field_phi_probe,
+                    position_of_name_b_field_phi_probe,
                     |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.b_field_phi_probe[at[0]].turns.clone() },
                 )
             },
@@ -1489,9 +1679,14 @@ static NODES_ROGOWSKI_COIL_MEASURED_QUANTITY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.rogowski_coil[at[0]].measured_quantity.name.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.rogowski_coil[at[0]].measured_quantity.name.clone() },
+                )
             },
         }),
     },
@@ -1503,9 +1698,14 @@ static NODES_ROGOWSKI_COIL_MEASURED_QUANTITY: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.rogowski_coil[at[0]].measured_quantity.index.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.rogowski_coil[at[0]].measured_quantity.index.clone() },
+                )
             },
         }),
     },
@@ -1517,9 +1717,14 @@ static NODES_ROGOWSKI_COIL_MEASURED_QUANTITY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.rogowski_coil[at[0]].measured_quantity.description.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.rogowski_coil[at[0]].measured_quantity.description.clone() },
+                )
             },
         }),
     },
@@ -1539,6 +1744,7 @@ static NODES_ROGOWSKI_COIL_POSITION: &[Node] = &[
                     indices,
                     2,
                     lengths_rogowski_coil_position,
+                    position_of_name_rogowski_coil_position,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.rogowski_coil[at[0]].position[at[1]].r.clone() },
                 )
             },
@@ -1557,6 +1763,7 @@ static NODES_ROGOWSKI_COIL_POSITION: &[Node] = &[
                     indices,
                     2,
                     lengths_rogowski_coil_position,
+                    position_of_name_rogowski_coil_position,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.rogowski_coil[at[0]].position[at[1]].phi.clone() },
                 )
             },
@@ -1575,6 +1782,7 @@ static NODES_ROGOWSKI_COIL_POSITION: &[Node] = &[
                     indices,
                     2,
                     lengths_rogowski_coil_position,
+                    position_of_name_rogowski_coil_position,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.rogowski_coil[at[0]].position[at[1]].z.clone() },
                 )
             },
@@ -1591,9 +1799,14 @@ static NODES_ROGOWSKI_COIL_CURRENT: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.rogowski_coil[at[0]].current.data.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.rogowski_coil[at[0]].current.data.clone() },
+                )
             },
         }),
     },
@@ -1605,9 +1818,14 @@ static NODES_ROGOWSKI_COIL_CURRENT: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> INT_1D {
-                    magnetics.rogowski_coil[at[0]].current.validity_timed.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.rogowski_coil[at[0]].current.validity_timed.clone() },
+                )
             },
         }),
     },
@@ -1619,9 +1837,14 @@ static NODES_ROGOWSKI_COIL_CURRENT: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.rogowski_coil[at[0]].current.validity.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.rogowski_coil[at[0]].current.validity.clone() },
+                )
             },
         }),
     },
@@ -1633,9 +1856,14 @@ static NODES_ROGOWSKI_COIL_CURRENT: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.rogowski_coil[at[0]].current.time.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.rogowski_coil[at[0]].current.time.clone() },
+                )
             },
         }),
     },
@@ -1650,9 +1878,14 @@ static NODES_ROGOWSKI_COIL: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.rogowski_coil[at[0]].name.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.rogowski_coil[at[0]].name.clone() },
+                )
             },
         }),
     },
@@ -1664,9 +1897,14 @@ static NODES_ROGOWSKI_COIL: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.rogowski_coil[at[0]].description.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.rogowski_coil[at[0]].description.clone() },
+                )
             },
         }),
     },
@@ -1680,7 +1918,10 @@ static NODES_ROGOWSKI_COIL: &[Node] = &[
         name: "position",
         documentation: "List of (R,Z,phi) points defining the position of the coil guiding centre. Values defining a single segment must be entered in contiguous order",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_ROGOWSKI_COIL_POSITION),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_ROGOWSKI_COIL_POSITION,
+            elements_are_named: false,
+        },
     },
     Node {
         name: "indices_compound",
@@ -1690,9 +1931,14 @@ static NODES_ROGOWSKI_COIL: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> INT_1D {
-                    magnetics.rogowski_coil[at[0]].indices_compound.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.rogowski_coil[at[0]].indices_compound.clone() },
+                )
             },
         }),
     },
@@ -1704,9 +1950,14 @@ static NODES_ROGOWSKI_COIL: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.rogowski_coil[at[0]].area.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.rogowski_coil[at[0]].area.clone() },
+                )
             },
         }),
     },
@@ -1718,9 +1969,14 @@ static NODES_ROGOWSKI_COIL: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_rogowski_coil, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.rogowski_coil[at[0]].turns_per_metre.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_rogowski_coil,
+                    position_of_name_rogowski_coil,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.rogowski_coil[at[0]].turns_per_metre.clone() },
+                )
             },
         }),
     },
@@ -1741,9 +1997,14 @@ static NODES_SHUNT_POSITION_FIRST_POINT: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.shunt[at[0]].position.first_point.r.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.shunt[at[0]].position.first_point.r.clone() },
+                )
             },
         }),
     },
@@ -1755,9 +2016,14 @@ static NODES_SHUNT_POSITION_FIRST_POINT: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.shunt[at[0]].position.first_point.z.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.shunt[at[0]].position.first_point.z.clone() },
+                )
             },
         }),
     },
@@ -1772,9 +2038,14 @@ static NODES_SHUNT_POSITION_SECOND_POINT: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.shunt[at[0]].position.second_point.r.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.shunt[at[0]].position.second_point.r.clone() },
+                )
             },
         }),
     },
@@ -1786,9 +2057,14 @@ static NODES_SHUNT_POSITION_SECOND_POINT: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.shunt[at[0]].position.second_point.z.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.shunt[at[0]].position.second_point.z.clone() },
+                )
             },
         }),
     },
@@ -1818,9 +2094,14 @@ static NODES_SHUNT_VOLTAGE: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.shunt[at[0]].voltage.data.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.shunt[at[0]].voltage.data.clone() },
+                )
             },
         }),
     },
@@ -1832,9 +2113,14 @@ static NODES_SHUNT_VOLTAGE: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> INT_1D {
-                    magnetics.shunt[at[0]].voltage.validity_timed.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.shunt[at[0]].voltage.validity_timed.clone() },
+                )
             },
         }),
     },
@@ -1846,9 +2132,14 @@ static NODES_SHUNT_VOLTAGE: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.shunt[at[0]].voltage.validity.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.shunt[at[0]].voltage.validity.clone() },
+                )
             },
         }),
     },
@@ -1860,9 +2151,14 @@ static NODES_SHUNT_VOLTAGE: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
-                    magnetics.shunt[at[0]].voltage.time.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.shunt[at[0]].voltage.time.clone() },
+                )
             },
         }),
     },
@@ -1877,9 +2173,14 @@ static NODES_SHUNT: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.shunt[at[0]].name.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.shunt[at[0]].name.clone() },
+                )
             },
         }),
     },
@@ -1891,9 +2192,14 @@ static NODES_SHUNT: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.shunt[at[0]].description.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.shunt[at[0]].description.clone() },
+                )
             },
         }),
     },
@@ -1911,9 +2217,14 @@ static NODES_SHUNT: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> FLT_0D {
-                    magnetics.shunt[at[0]].resistance.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_0D { magnetics.shunt[at[0]].resistance.clone() },
+                )
             },
         }),
     },
@@ -1931,9 +2242,14 @@ static NODES_SHUNT: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.shunt[at[0]].divertor_index.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.shunt[at[0]].divertor_index.clone() },
+                )
             },
         }),
     },
@@ -1945,9 +2261,14 @@ static NODES_SHUNT: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.shunt[at[0]].target_index.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.shunt[at[0]].target_index.clone() },
+                )
             },
         }),
     },
@@ -1959,9 +2280,14 @@ static NODES_SHUNT: &[Node] = &[
             data_type: "INT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_shunt, |magnetics: &Magnetics, at: &[usize]| -> INT_0D {
-                    magnetics.shunt[at[0]].tile_index.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_shunt,
+                    position_of_name_shunt,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.shunt[at[0]].tile_index.clone() },
+                )
             },
         }),
     },
@@ -1976,7 +2302,7 @@ static NODES_IP: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_ip, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 1, lengths_ip, no_names, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
                     magnetics.ip[at[0]].method_name.clone()
                 })
             },
@@ -1990,7 +2316,7 @@ static NODES_IP: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_ip, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
+                gather(magnetics, indices, 1, lengths_ip, no_names, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
                     magnetics.ip[at[0]].data.clone()
                 })
             },
@@ -2004,7 +2330,7 @@ static NODES_IP: &[Node] = &[
             data_type: "FLT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_ip, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
+                gather(magnetics, indices, 1, lengths_ip, no_names, |magnetics: &Magnetics, at: &[usize]| -> FLT_1D {
                     magnetics.ip[at[0]].time.clone()
                 })
             },
@@ -2026,6 +2352,7 @@ static NODES_DIAMAGNETIC_FLUX: &[Node] = &[
                     indices,
                     1,
                     lengths_diamagnetic_flux,
+                    no_names,
                     |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.diamagnetic_flux[at[0]].method_name.clone() },
                 )
             },
@@ -2044,6 +2371,7 @@ static NODES_DIAMAGNETIC_FLUX: &[Node] = &[
                     indices,
                     1,
                     lengths_diamagnetic_flux,
+                    no_names,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.diamagnetic_flux[at[0]].data.clone() },
                 )
             },
@@ -2062,6 +2390,7 @@ static NODES_DIAMAGNETIC_FLUX: &[Node] = &[
                     indices,
                     1,
                     lengths_diamagnetic_flux,
+                    no_names,
                     |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.diamagnetic_flux[at[0]].time.clone() },
                 )
             },
@@ -2078,9 +2407,14 @@ static NODES_CODE_LIBRARY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_code_library, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.code.library[at[0]].name.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_code_library,
+                    position_of_name_code_library,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.code.library[at[0]].name.clone() },
+                )
             },
         }),
     },
@@ -2092,9 +2426,14 @@ static NODES_CODE_LIBRARY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_code_library, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.code.library[at[0]].description.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_code_library,
+                    position_of_name_code_library,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.code.library[at[0]].description.clone() },
+                )
             },
         }),
     },
@@ -2106,9 +2445,14 @@ static NODES_CODE_LIBRARY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_code_library, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.code.library[at[0]].commit.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_code_library,
+                    position_of_name_code_library,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.code.library[at[0]].commit.clone() },
+                )
             },
         }),
     },
@@ -2120,9 +2464,14 @@ static NODES_CODE_LIBRARY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_code_library, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.code.library[at[0]].version.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_code_library,
+                    position_of_name_code_library,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.code.library[at[0]].version.clone() },
+                )
             },
         }),
     },
@@ -2134,9 +2483,14 @@ static NODES_CODE_LIBRARY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_code_library, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.code.library[at[0]].repository.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_code_library,
+                    position_of_name_code_library,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.code.library[at[0]].repository.clone() },
+                )
             },
         }),
     },
@@ -2148,9 +2502,14 @@ static NODES_CODE_LIBRARY: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 1, lengths_code_library, |magnetics: &Magnetics, at: &[usize]| -> STR_0D {
-                    magnetics.code.library[at[0]].parameters.clone()
-                })
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_code_library,
+                    position_of_name_code_library,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.code.library[at[0]].parameters.clone() },
+                )
             },
         }),
     },
@@ -2165,7 +2524,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
                     magnetics.code.name.clone()
                 })
             },
@@ -2179,7 +2538,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
                     magnetics.code.description.clone()
                 })
             },
@@ -2193,7 +2552,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
                     magnetics.code.commit.clone()
                 })
             },
@@ -2207,7 +2566,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
                     magnetics.code.version.clone()
                 })
             },
@@ -2221,7 +2580,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
                     magnetics.code.repository.clone()
                 })
             },
@@ -2235,7 +2594,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "STR_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> STR_0D {
                     magnetics.code.parameters.clone()
                 })
             },
@@ -2249,7 +2608,7 @@ static NODES_CODE: &[Node] = &[
             data_type: "INT_1D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> INT_1D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> INT_1D {
                     magnetics.code.output_flag.clone()
                 })
             },
@@ -2259,7 +2618,492 @@ static NODES_CODE: &[Node] = &[
         name: "library",
         documentation: "List of external libraries used by the code that has produced this IDS",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_CODE_LIBRARY),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_CODE_LIBRARY,
+            elements_are_named: true,
+        },
+    },
+];
+
+static NODES_ISOFLUX_POSITION_1: &[Node] = &[
+    Node {
+        name: "r",
+        documentation: "Major radius, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux[at[0]].position_1.r.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "z",
+        documentation: "Height, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux[at[0]].position_1.z.clone() },
+                )
+            },
+        }),
+    },
+];
+
+static NODES_ISOFLUX_POSITION_2: &[Node] = &[
+    Node {
+        name: "r",
+        documentation: "Major radius, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux[at[0]].position_2.r.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "z",
+        documentation: "Height, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux[at[0]].position_2.z.clone() },
+                )
+            },
+        }),
+    },
+];
+
+static NODES_ISOFLUX: &[Node] = &[
+    Node {
+        name: "name",
+        documentation: "Short string identifier, unique within the isoflux constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux/isoflux(i1)/name`",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "STR_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.isoflux[at[0]].name.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "description",
+        documentation: "Description, e.g. where the two points are read from",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "STR_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.isoflux[at[0]].description.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "position_1",
+        documentation: "The first point, at each `time`",
+        units: "",
+        kind: NodeKind::Structure(NODES_ISOFLUX_POSITION_1),
+    },
+    Node {
+        name: "position_2",
+        documentation: "The second point, at each `time`",
+        units: "",
+        kind: NodeKind::Structure(NODES_ISOFLUX_POSITION_2),
+    },
+    Node {
+        name: "validity_timed",
+        documentation: "Indicator of the validity of the points at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).\nA time with a negative value is not fitted. Empty when every time is valid",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "INT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.isoflux[at[0]].validity_timed.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "validity",
+        documentation: "Indicator of the validity of the points for the whole acquisition period, with the values of `validity_timed`.\nA negative value means the constraint is not fitted at all. Unset when the points are valid",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "INT_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.isoflux[at[0]].validity.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "time",
+        documentation: "The constraint's timebase, which `position_1`, `position_2` and `validity_timed` are on",
+        units: "s",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux,
+                    position_of_name_isoflux,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux[at[0]].time.clone() },
+                )
+            },
+        }),
+    },
+];
+
+static NODES_ISOFLUX_BOUNDARY_POSITION: &[Node] = &[
+    Node {
+        name: "r",
+        documentation: "Major radius, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux_boundary[at[0]].position.r.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "z",
+        documentation: "Height, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux_boundary[at[0]].position.z.clone() },
+                )
+            },
+        }),
+    },
+];
+
+static NODES_ISOFLUX_BOUNDARY: &[Node] = &[
+    Node {
+        name: "name",
+        documentation: "Short string identifier, unique within the isoflux boundary constraints, matching its fit settings, `equilibrium_settings/constraints/isoflux_boundary/isoflux_boundary(i1)/name`",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "STR_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.isoflux_boundary[at[0]].name.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "description",
+        documentation: "Description, e.g. where the point is read from",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "STR_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.isoflux_boundary[at[0]].description.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "position",
+        documentation: "The point, at each `time`",
+        units: "",
+        kind: NodeKind::Structure(NODES_ISOFLUX_BOUNDARY_POSITION),
+    },
+    Node {
+        name: "validity_timed",
+        documentation: "Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).\nA time with a negative value is not fitted. Empty when every time is valid",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "INT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.isoflux_boundary[at[0]].validity_timed.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "validity",
+        documentation: "Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.\nA negative value means the constraint is not fitted at all. Unset when the point is valid",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "INT_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.isoflux_boundary[at[0]].validity.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "time",
+        documentation: "The constraint's timebase, which `position` and `validity_timed` are on",
+        units: "s",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_isoflux_boundary,
+                    position_of_name_isoflux_boundary,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.isoflux_boundary[at[0]].time.clone() },
+                )
+            },
+        }),
+    },
+];
+
+static NODES_STATIONARY_POINT_POSITION: &[Node] = &[
+    Node {
+        name: "r",
+        documentation: "Major radius, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.stationary_point[at[0]].position.r.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "z",
+        documentation: "Height, at each `../time`",
+        units: "m",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.stationary_point[at[0]].position.z.clone() },
+                )
+            },
+        }),
+    },
+];
+
+static NODES_STATIONARY_POINT: &[Node] = &[
+    Node {
+        name: "name",
+        documentation: "Short string identifier, unique within the stationary point constraints, e.g. `\"MAGNETIC_AXIS\"` or `\"X_POINT_LOWER\"`, matching its fit settings, `equilibrium_settings/constraints/stationary_point/stationary_point(i1)/name`",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "STR_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.stationary_point[at[0]].name.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "description",
+        documentation: "Description, e.g. whether the point is the magnetic axis or an X-point, and where it is read from",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "STR_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> STR_0D { magnetics.stationary_point[at[0]].description.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "position",
+        documentation: "The point, at each `time`",
+        units: "",
+        kind: NodeKind::Structure(NODES_STATIONARY_POINT_POSITION),
+    },
+    Node {
+        name: "validity_timed",
+        documentation: "Indicator of the validity of the point at each `time`, as the data dictionary's `validity_timed` of a magnetic sensor's signal: 0: valid from automated processing, 1: valid and certified by the diagnostic RO; -1 means problem identified in the data processing (request verification by the diagnostic RO), -2: invalid data, should not be used (values lower than -2 have a code-specific meaning detailing the origin of their invalidity).\nA time with a negative value is not fitted. Empty when every time is valid",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "INT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_1D { magnetics.stationary_point[at[0]].validity_timed.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "validity",
+        documentation: "Indicator of the validity of the point for the whole acquisition period, with the values of `validity_timed`.\nA negative value means the constraint is not fitted at all. Unset when the point is valid",
+        units: "",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "INT_0D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> INT_0D { magnetics.stationary_point[at[0]].validity.clone() },
+                )
+            },
+        }),
+    },
+    Node {
+        name: "time",
+        documentation: "The constraint's timebase, which `position` and `validity_timed` are on",
+        units: "s",
+        kind: NodeKind::Leaf(Leaf {
+            data_type: "FLT_1D",
+            read: |ids: &dyn Any, indices: &[IndexSpec]| {
+                let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
+                gather(
+                    magnetics,
+                    indices,
+                    1,
+                    lengths_stationary_point,
+                    position_of_name_stationary_point,
+                    |magnetics: &Magnetics, at: &[usize]| -> FLT_1D { magnetics.stationary_point[at[0]].time.clone() },
+                )
+            },
+        }),
     },
 ];
 
@@ -2268,13 +3112,19 @@ static NODES_ROOT: &[Node] = &[
         name: "flux_loop",
         documentation: "Flux loops; partial flux loops can be described. In case of differential loops, the geometry of differential flux loops is stored in the flux_loop indices of the primitive loops. Signals may be stored on the primitive loop indices but this is optional if the index of the primitive loop is referenced by a differential loop index",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_FLUX_LOOP),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_FLUX_LOOP,
+            elements_are_named: true,
+        },
     },
     Node {
         name: "b_field_pol_probe",
         documentation: "Poloidal field probes",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_B_FIELD_POL_PROBE),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_B_FIELD_POL_PROBE,
+            elements_are_named: true,
+        },
     },
     Node {
         name: "b_field_pol_probe_equivalent",
@@ -2284,7 +3134,7 @@ static NODES_ROOT: &[Node] = &[
             data_type: "INT_2D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> INT_2D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> INT_2D {
                     magnetics.b_field_pol_probe_equivalent.clone()
                 })
             },
@@ -2294,31 +3144,46 @@ static NODES_ROOT: &[Node] = &[
         name: "b_field_phi_probe",
         documentation: "Toroidal field probes",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_B_FIELD_PHI_PROBE),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_B_FIELD_PHI_PROBE,
+            elements_are_named: true,
+        },
     },
     Node {
         name: "rogowski_coil",
         documentation: "Set of Rogowski coils. If some of the coils form a compound Rogowski sensor, they must be entered in contiguous order",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_ROGOWSKI_COIL),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_ROGOWSKI_COIL,
+            elements_are_named: true,
+        },
     },
     Node {
         name: "shunt",
         documentation: "Set of shunt resistances through which currents in the divertor structure are measured. Shunts are modelled as piecewise straight line segments in the poloidal plane.",
         units: "",
-        kind: NodeKind::ArrayOfStructures(NODES_SHUNT),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_SHUNT,
+            elements_are_named: true,
+        },
     },
     Node {
         name: "ip",
         documentation: "Plasma current. Positive sign means counter-clockwise when viewed from above. The array of structure corresponds to a set of calculation methods (starting with the generally recommended method).",
         units: "A",
-        kind: NodeKind::ArrayOfStructures(NODES_IP),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_IP,
+            elements_are_named: false,
+        },
     },
     Node {
         name: "diamagnetic_flux",
         documentation: "Diamagnetic flux. The array of structure corresponds to a set of calculation methods (starting with the generally recommended method). Positive sign means counter-clockwise when viewed from above",
         units: "Wb",
-        kind: NodeKind::ArrayOfStructures(NODES_DIAMAGNETIC_FLUX),
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_DIAMAGNETIC_FLUX,
+            elements_are_named: false,
+        },
     },
     Node {
         name: "latency",
@@ -2328,7 +3193,7 @@ static NODES_ROOT: &[Node] = &[
             data_type: "FLT_0D",
             read: |ids: &dyn Any, indices: &[IndexSpec]| {
                 let magnetics: &Magnetics = ids.downcast_ref().ok_or_else(|| "not a magnetics IDS".to_string())?;
-                gather(magnetics, indices, 0, no_levels, |magnetics: &Magnetics, _at: &[usize]| -> FLT_0D {
+                gather(magnetics, indices, 0, no_levels, no_names, |magnetics: &Magnetics, _at: &[usize]| -> FLT_0D {
                     magnetics.latency.clone()
                 })
             },
@@ -2339,6 +3204,33 @@ static NODES_ROOT: &[Node] = &[
         documentation: "",
         units: "",
         kind: NodeKind::Structure(NODES_CODE),
+    },
+    Node {
+        name: "isoflux",
+        documentation: "Set of isoflux constraints, each a pair of points which lie on the same flux surface.\nThe data dictionary has no node for them",
+        units: "",
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_ISOFLUX,
+            elements_are_named: true,
+        },
+    },
+    Node {
+        name: "isoflux_boundary",
+        documentation: "Set of isoflux boundary constraints, each a point which lies on the plasma boundary.\nThe data dictionary has no node for them",
+        units: "",
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_ISOFLUX_BOUNDARY,
+            elements_are_named: true,
+        },
+    },
+    Node {
+        name: "stationary_point",
+        documentation: "Set of stationary point constraints, each a point where both derivatives of the poloidal flux are zero: an X-point or the magnetic axis.\nThe data dictionary has no node for them",
+        units: "",
+        kind: NodeKind::ArrayOfStructures {
+            children: NODES_STATIONARY_POINT,
+            elements_are_named: true,
+        },
     },
 ];
 

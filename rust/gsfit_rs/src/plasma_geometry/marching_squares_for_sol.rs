@@ -53,6 +53,7 @@ fn cells_sharing_edge(edge: (usize, usize, usize, usize), n_r: usize, n_z: usize
     cells
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn marching_squares_for_sol(
     r: &Array1<f64>,
     z: &Array1<f64>,
@@ -89,8 +90,7 @@ pub fn marching_squares_for_sol(
 
                 let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                     cubic_interpolation(left_r, left_psi, left_d_psi_d_r, right_r, right_psi, right_d_psi_d_r, psi_b);
-                if cubic_interpolation_or_error.is_ok() {
-                    let cubic_interpolation_r: Array1<f64> = cubic_interpolation_or_error.unwrap();
+                if let Ok(cubic_interpolation_r) = cubic_interpolation_or_error {
                     if cubic_interpolation_r.len() != 1 {
                         println!("Warning: Found {} crossing points, in left to right march", cubic_interpolation_r.len());
                     }
@@ -128,9 +128,7 @@ pub fn marching_squares_for_sol(
 
                 let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                     cubic_interpolation(bottom_z, bottom_psi, bottom_d_psi_d_z, top_z, top_psi, top_d_psi_d_z, psi_b);
-                if cubic_interpolation_or_error.is_ok() {
-                    let cubic_interpolation_z: Array1<f64> = cubic_interpolation_or_error.unwrap();
-
+                if let Ok(cubic_interpolation_z) = cubic_interpolation_or_error {
                     // TODO: after some testing, it would appear that the difference between cubic_interpolation_z[0] and cubic_interpolation_z[1]
                     // doesn't affect anything? But this still needs investigating.
                     let r_cross: f64 = r[i_r];
@@ -228,8 +226,7 @@ pub fn marching_squares_for_sol(
             let right_d_psi_d_r: f64 = d_psi_d_r_2d[(i_z_from, i_r_to)];
             let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                 cubic_interpolation(left_r, left_psi, left_d_psi_d_r, right_r, right_psi, right_d_psi_d_r, psi_b);
-            if cubic_interpolation_or_error.is_ok() {
-                let cubic_interpolation_r: Array1<f64> = cubic_interpolation_or_error.unwrap();
+            if let Ok(cubic_interpolation_r) = cubic_interpolation_or_error {
                 let n_cubic_interpolation_r: usize = cubic_interpolation_r.len();
                 for i_r in 0..n_cubic_interpolation_r {
                     boundary_points_near_xpt_r.push(cubic_interpolation_r[i_r]);
@@ -247,8 +244,7 @@ pub fn marching_squares_for_sol(
             let top_d_psi_d_z: f64 = d_psi_d_z_2d[(i_z_to, i_r_from)];
             let cubic_interpolation_or_error: Result<Array1<f64>, String> =
                 cubic_interpolation(bottom_z, bottom_psi, bottom_d_psi_d_z, top_z, top_psi, top_d_psi_d_z, psi_b);
-            if cubic_interpolation_or_error.is_ok() {
-                let cubic_interpolation_z: Array1<f64> = cubic_interpolation_or_error.unwrap();
+            if let Ok(cubic_interpolation_z) = cubic_interpolation_or_error {
                 let n_cubic_interpolation_z: usize = cubic_interpolation_z.len();
                 for i_z in 0..n_cubic_interpolation_z {
                     boundary_points_near_xpt_r.push(r[i_r_from]);
@@ -383,6 +379,7 @@ pub fn marching_squares_for_sol(
 /// cell-edge connectivity: entering a cell on one edge and exiting on another.
 /// Stops when the contour leaves the vessel polygon or runs out of connected edges.
 /// Returns (sorted_r, sorted_z, left_vessel).
+#[allow(clippy::too_many_arguments)]
 pub fn sort_boundary_points_version_4(
     unsorted_boundary_points: &HashMap<(usize, usize, usize, usize), (f64, f64)>,
     start_r: f64,

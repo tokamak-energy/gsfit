@@ -9,9 +9,8 @@
 #![allow(dead_code)]
 #![allow(non_camel_case_types)]
 
-use crate::dd_base_types::{Accumulator, EMPTY_INT, Elements, FLT_0D, FLT_1D, INT_0D, INT_1D, STR_0D, STR_1D};
-use ndarray::{Dimension, Ix1};
-use std::slice::SliceIndex;
+use crate::dd_base_types::{Accumulator, ArrayOfStructuresElement, EMPTY_INT, Elements, FLT_0D, FLT_1D, INT_0D, INT_1D, Named, STR_0D, STR_1D, Selection};
+use ndarray::Dimension;
 
 // ============================================================================
 // Complex Types
@@ -331,6 +330,47 @@ pub struct PulseScheduleIcAntenna {
     pub frequency: PulseScheduleReferenceIc,
 }
 
+/// EC mirror movements
+#[derive(Debug, Clone, Default)]
+pub struct PulseScheduleEcMirrorMovement {
+    /// Description, e.g. “Core mirror steering”
+    pub description: STR_0D,
+    /// Type of movement
+    pub r#type: Identifier,
+    /// Linear displacement from reference position, along the direction vector
+    /// Units: m
+    pub translation: PulseScheduleReferenceEc,
+    /// Angular displacement with respect to the reference position, counter-clockwise around the direction vector
+    /// Units: rad
+    pub rotation_angle: PulseScheduleReferenceEc,
+}
+
+/// EC beam polarization
+#[derive(Debug, Clone, Default)]
+pub struct PulseScheduleEcBeamPolarization {
+    /// Fraction of EC beam power launched in ordinary (O) mode. If all power is launched in ordinary mode (O-mode), o_mode_fraction = 1.0. If all  power is launched in extraordinary mode (X-mode), o_mode_fraction = 0.0
+    pub o_mode_fraction: PulseScheduleReferenceEc,
+    /// Poincare sphere angle psi for mixed mode
+    /// Units: rad
+    pub azimuthal_angle: PulseScheduleReferenceEc,
+    /// Poincare sphere angle chi for mixed mode
+    /// Units: rad
+    pub ellipticity_angle: PulseScheduleReferenceEc,
+}
+
+/// EC mirror
+#[derive(Debug, Clone, Default)]
+pub struct PulseScheduleEcMirror {
+    /// Short string identifier (unique for a given device)
+    pub name: STR_0D,
+    /// Description, e.g. “Mirror in upper port 12”
+    pub description: STR_0D,
+    /// Set of degrees of freedom for this mirror, allowing the mirror to move around its reference position indicated in ../geometry. Can be cascaded for composite movements.
+    pub movement: Vec<PulseScheduleEcMirrorMovement>,
+    /// Normalized toroidal flux coordinate at which the main deposition should occur. For tracking a rational surface use a negative value (for example -1.5 or -2.0)"
+    pub deposition_rho_tor_norm: PulseScheduleReferenceEc,
+}
+
 /// EC beam
 #[derive(Debug, Clone, Default)]
 pub struct PulseScheduleEcBeam {
@@ -344,14 +384,14 @@ pub struct PulseScheduleEcBeam {
     /// Frequency
     /// Units: Hz
     pub frequency: PulseScheduleReferenceEc,
-    /// Normalized toroidal flux coordinate at which the main deposition should occur
-    pub deposition_rho_tor_norm: PulseScheduleReferenceEc,
     /// Steering angle of the EC beam in the R,Z plane (from the -R axis towards the -Z axis), angle_pol=atan2(-k_Z,-k_R), where k_Z and k_R are the Z and R components of the mean wave vector in the EC beam
     /// Units: rad
     pub steering_angle_pol: PulseScheduleReferenceEc,
     /// Steering angle of the EC beam away from the poloidal plane that is increasing towards the positive phi axis, angle_tor=arcsin(k_phi/k), where k_phi is the component of the wave vector in the phi direction and k is the length of the wave vector. Here the term wave vector refers to the mean wave vector in the EC beam
     /// Units: rad
     pub steering_angle_tor: PulseScheduleReferenceEc,
+    /// Wave polarization
+    pub polarization: PulseScheduleEcBeamPolarization,
 }
 
 /// LH antenna
@@ -443,6 +483,8 @@ pub struct PulseScheduleLh {
 pub struct PulseScheduleEc {
     /// Set of Electron Cyclotron beams
     pub beam: Vec<PulseScheduleEcBeam>,
+    /// Set of Electron Cyclotron mirrors
+    pub mirror: Vec<PulseScheduleEcMirror>,
     /// Total EC power launched in the plasma (sum over the beams)
     /// Units: W
     pub power_launched: PulseScheduleReferenceEc,
@@ -862,6 +904,121 @@ pub struct PulseSchedule {
 // View, Accessor, and Accumulator Types
 // ============================================================================
 
+// --- PulseScheduleEcMirrorMovement View Types ---
+
+/// View over `type` (Identifier) across multiple PulseScheduleEcMirrorMovement
+pub struct PulseScheduleEcMirrorMovementTypeView<'a, D> {
+    pub name: Accumulator<'a, PulseScheduleEcMirrorMovement, STR_0D, D>,
+    pub index: Accumulator<'a, PulseScheduleEcMirrorMovement, INT_0D, D>,
+    pub description: Accumulator<'a, PulseScheduleEcMirrorMovement, STR_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcMirrorMovement, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcMirrorMovementTypeView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcMirrorMovement, D>) -> Self {
+        Self {
+            name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.r#type.name.clone()),
+            index: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.r#type.index),
+            description: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.r#type.description.clone()),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over `translation` (PulseScheduleReferenceEc) across multiple PulseScheduleEcMirrorMovement
+pub struct PulseScheduleEcMirrorMovementTranslationView<'a, D> {
+    pub reference_name: Accumulator<'a, PulseScheduleEcMirrorMovement, STR_0D, D>,
+    pub reference_type: Accumulator<'a, PulseScheduleEcMirrorMovement, INT_0D, D>,
+    pub envelope_type: Accumulator<'a, PulseScheduleEcMirrorMovement, INT_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcMirrorMovement, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcMirrorMovementTranslationView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcMirrorMovement, D>) -> Self {
+        Self {
+            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.translation.reference_name.clone()),
+            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.translation.reference_type),
+            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.translation.envelope_type),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over `rotation_angle` (PulseScheduleReferenceEc) across multiple PulseScheduleEcMirrorMovement
+pub struct PulseScheduleEcMirrorMovementRotationAngleView<'a, D> {
+    pub reference_name: Accumulator<'a, PulseScheduleEcMirrorMovement, STR_0D, D>,
+    pub reference_type: Accumulator<'a, PulseScheduleEcMirrorMovement, INT_0D, D>,
+    pub envelope_type: Accumulator<'a, PulseScheduleEcMirrorMovement, INT_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcMirrorMovement, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcMirrorMovementRotationAngleView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcMirrorMovement, D>) -> Self {
+        Self {
+            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| {
+                item.rotation_angle.reference_name.clone()
+            }),
+            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.rotation_angle.reference_type),
+            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.rotation_angle.envelope_type),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over multiple PulseScheduleEcMirrorMovement with field accumulation
+pub struct PulseScheduleEcMirrorMovementSliceView<'a, D> {
+    pub description: Accumulator<'a, PulseScheduleEcMirrorMovement, STR_0D, D>,
+    pub r#type: PulseScheduleEcMirrorMovementTypeView<'a, D>,
+    pub translation: PulseScheduleEcMirrorMovementTranslationView<'a, D>,
+    pub rotation_angle: PulseScheduleEcMirrorMovementRotationAngleView<'a, D>,
+    slice_elements: Elements<'a, PulseScheduleEcMirrorMovement, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcMirrorMovementSliceView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcMirrorMovement, D>) -> Self {
+        Self {
+            description: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirrorMovement| item.description.clone()),
+            r#type: PulseScheduleEcMirrorMovementTypeView::new(elements.clone()),
+            translation: PulseScheduleEcMirrorMovementTranslationView::new(elements.clone()),
+            rotation_angle: PulseScheduleEcMirrorMovementRotationAngleView::new(elements.clone()),
+            slice_elements: elements,
+        }
+    }
+
+    /// Total number of elements, across every sliced level
+    pub fn len(&self) -> usize {
+        self.slice_elements.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.slice_elements.is_empty()
+    }
+
+    /// The length of each sliced level, in path order like the gathered arrays
+    pub fn shape(&self) -> Vec<usize> {
+        self.slice_elements.shape()
+    }
+
+    /// Every element, in path order: the first array of structures on the path varies slowest
+    pub fn iter(&self) -> impl Iterator<Item = &'a PulseScheduleEcMirrorMovement> + '_ {
+        self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleEcMirrorMovement {
+    type SliceView<'a, D>
+        = PulseScheduleEcMirrorMovementSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleEcMirrorMovementSliceView::new(elements)
+    }
+}
+
 // --- GasMixtureConstant View Types ---
 
 /// View over multiple GasMixtureConstant with field accumulation
@@ -899,16 +1056,33 @@ impl<'a, D: Dimension> GasMixtureConstantSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `element` under every element, e.g. `.element(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `element` under every element. A range, e.g. `.element(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn element<R>(&self, range: R) -> PlasmaCompositionNeutralElementConstantSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    pub fn element<S: Selection<'a, PlasmaCompositionNeutralElementConstant>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("element", &self.slice_elements, |item: &GasMixtureConstant| item.element.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for GasMixtureConstant {
+    type SliceView<'a, D>
+        = GasMixtureConstantSliceView<'a, D>
     where
-        R: SliceIndex<[PlasmaCompositionNeutralElementConstant], Output = [PlasmaCompositionNeutralElementConstant]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        PlasmaCompositionNeutralElementConstantSliceView::new(self.slice_elements.nest("element", |item: &GasMixtureConstant| item.element.as_slice(), range))
+        GasMixtureConstantSliceView::new(elements)
+    }
+}
+
+impl Named for GasMixtureConstant {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -991,19 +1165,35 @@ impl<'a, D: Dimension> PulseScheduleNbiUnitSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `species` under every element, e.g. `.species(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `species` under every element. A range, e.g. `.species(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
+    /// A name, `.species(name)`, takes the one element with that `name` under every element, and adds none.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn species<R>(&self, range: R) -> GasMixtureConstantSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    /// If, under any element, no element or more than one has the name.
+    pub fn species<S: Selection<'a, GasMixtureConstant>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("species", &self.slice_elements, |item: &PulseScheduleNbiUnit| item.species.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleNbiUnit {
+    type SliceView<'a, D>
+        = PulseScheduleNbiUnitSliceView<'a, D>
     where
-        R: SliceIndex<[GasMixtureConstant], Output = [GasMixtureConstant]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        GasMixtureConstantSliceView::new(
-            self.slice_elements
-                .nest("species", |item: &PulseScheduleNbiUnit| item.species.as_slice(), range),
-        )
+        PulseScheduleNbiUnitSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleNbiUnit {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -1126,6 +1316,26 @@ impl<'a, D: Dimension> PulseScheduleIcAntennaSliceView<'a, D> {
     /// Every element, in path order: the first array of structures on the path varies slowest
     pub fn iter(&self) -> impl Iterator<Item = &'a PulseScheduleIcAntenna> + '_ {
         self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleIcAntenna {
+    type SliceView<'a, D>
+        = PulseScheduleIcAntennaSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleIcAntennaSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleIcAntenna {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -1272,6 +1482,26 @@ impl<'a, D: Dimension> PulseScheduleLhAntennaSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PulseScheduleLhAntenna {
+    type SliceView<'a, D>
+        = PulseScheduleLhAntennaSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleLhAntennaSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleLhAntenna {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- PulseScheduleEcBeam View Types ---
 
 /// View over `power_launched` (PulseScheduleReferenceEc) across multiple PulseScheduleEcBeam
@@ -1307,27 +1537,6 @@ impl<'a, D: Dimension> PulseScheduleEcBeamFrequencyView<'a, D> {
             reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.frequency.reference_name.clone()),
             reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.frequency.reference_type),
             envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.frequency.envelope_type),
-            slice_elements: elements,
-        }
-    }
-}
-
-/// View over `deposition_rho_tor_norm` (PulseScheduleReferenceEc) across multiple PulseScheduleEcBeam
-pub struct PulseScheduleEcBeamDepositionRhoTorNormView<'a, D> {
-    pub reference_name: Accumulator<'a, PulseScheduleEcBeam, STR_0D, D>,
-    pub reference_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
-    pub envelope_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
-    slice_elements: Elements<'a, PulseScheduleEcBeam, D>,
-}
-
-impl<'a, D: Dimension> PulseScheduleEcBeamDepositionRhoTorNormView<'a, D> {
-    pub fn new(elements: Elements<'a, PulseScheduleEcBeam, D>) -> Self {
-        Self {
-            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| {
-                item.deposition_rho_tor_norm.reference_name.clone()
-            }),
-            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.deposition_rho_tor_norm.reference_type),
-            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.deposition_rho_tor_norm.envelope_type),
             slice_elements: elements,
         }
     }
@@ -1371,15 +1580,99 @@ impl<'a, D: Dimension> PulseScheduleEcBeamSteeringAngleTorView<'a, D> {
     }
 }
 
+/// View over `polarization.o_mode_fraction` (PulseScheduleReferenceEc) across multiple PulseScheduleEcBeam
+pub struct PulseScheduleEcBeamPolarizationOModeFractionView<'a, D> {
+    pub reference_name: Accumulator<'a, PulseScheduleEcBeam, STR_0D, D>,
+    pub reference_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
+    pub envelope_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcBeam, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcBeamPolarizationOModeFractionView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcBeam, D>) -> Self {
+        Self {
+            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| {
+                item.polarization.o_mode_fraction.reference_name.clone()
+            }),
+            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.polarization.o_mode_fraction.reference_type),
+            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.polarization.o_mode_fraction.envelope_type),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over `polarization.azimuthal_angle` (PulseScheduleReferenceEc) across multiple PulseScheduleEcBeam
+pub struct PulseScheduleEcBeamPolarizationAzimuthalAngleView<'a, D> {
+    pub reference_name: Accumulator<'a, PulseScheduleEcBeam, STR_0D, D>,
+    pub reference_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
+    pub envelope_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcBeam, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcBeamPolarizationAzimuthalAngleView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcBeam, D>) -> Self {
+        Self {
+            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| {
+                item.polarization.azimuthal_angle.reference_name.clone()
+            }),
+            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.polarization.azimuthal_angle.reference_type),
+            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.polarization.azimuthal_angle.envelope_type),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over `polarization.ellipticity_angle` (PulseScheduleReferenceEc) across multiple PulseScheduleEcBeam
+pub struct PulseScheduleEcBeamPolarizationEllipticityAngleView<'a, D> {
+    pub reference_name: Accumulator<'a, PulseScheduleEcBeam, STR_0D, D>,
+    pub reference_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
+    pub envelope_type: Accumulator<'a, PulseScheduleEcBeam, INT_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcBeam, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcBeamPolarizationEllipticityAngleView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcBeam, D>) -> Self {
+        Self {
+            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| {
+                item.polarization.ellipticity_angle.reference_name.clone()
+            }),
+            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| {
+                item.polarization.ellipticity_angle.reference_type
+            }),
+            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.polarization.ellipticity_angle.envelope_type),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over `polarization` (PulseScheduleEcBeamPolarization) across multiple PulseScheduleEcBeam
+pub struct PulseScheduleEcBeamPolarizationView<'a, D> {
+    pub o_mode_fraction: PulseScheduleEcBeamPolarizationOModeFractionView<'a, D>,
+    pub azimuthal_angle: PulseScheduleEcBeamPolarizationAzimuthalAngleView<'a, D>,
+    pub ellipticity_angle: PulseScheduleEcBeamPolarizationEllipticityAngleView<'a, D>,
+    slice_elements: Elements<'a, PulseScheduleEcBeam, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcBeamPolarizationView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcBeam, D>) -> Self {
+        Self {
+            o_mode_fraction: PulseScheduleEcBeamPolarizationOModeFractionView::new(elements.clone()),
+            azimuthal_angle: PulseScheduleEcBeamPolarizationAzimuthalAngleView::new(elements.clone()),
+            ellipticity_angle: PulseScheduleEcBeamPolarizationEllipticityAngleView::new(elements.clone()),
+            slice_elements: elements,
+        }
+    }
+}
+
 /// View over multiple PulseScheduleEcBeam with field accumulation
 pub struct PulseScheduleEcBeamSliceView<'a, D> {
     pub name: Accumulator<'a, PulseScheduleEcBeam, STR_0D, D>,
     pub description: Accumulator<'a, PulseScheduleEcBeam, STR_0D, D>,
     pub power_launched: PulseScheduleEcBeamPowerLaunchedView<'a, D>,
     pub frequency: PulseScheduleEcBeamFrequencyView<'a, D>,
-    pub deposition_rho_tor_norm: PulseScheduleEcBeamDepositionRhoTorNormView<'a, D>,
     pub steering_angle_pol: PulseScheduleEcBeamSteeringAnglePolView<'a, D>,
     pub steering_angle_tor: PulseScheduleEcBeamSteeringAngleTorView<'a, D>,
+    pub polarization: PulseScheduleEcBeamPolarizationView<'a, D>,
     slice_elements: Elements<'a, PulseScheduleEcBeam, D>,
 }
 
@@ -1390,9 +1683,9 @@ impl<'a, D: Dimension> PulseScheduleEcBeamSliceView<'a, D> {
             description: Accumulator::new(elements.clone(), |item: &PulseScheduleEcBeam| item.description.clone()),
             power_launched: PulseScheduleEcBeamPowerLaunchedView::new(elements.clone()),
             frequency: PulseScheduleEcBeamFrequencyView::new(elements.clone()),
-            deposition_rho_tor_norm: PulseScheduleEcBeamDepositionRhoTorNormView::new(elements.clone()),
             steering_angle_pol: PulseScheduleEcBeamSteeringAnglePolView::new(elements.clone()),
             steering_angle_tor: PulseScheduleEcBeamSteeringAngleTorView::new(elements.clone()),
+            polarization: PulseScheduleEcBeamPolarizationView::new(elements.clone()),
             slice_elements: elements,
         }
     }
@@ -1414,6 +1707,116 @@ impl<'a, D: Dimension> PulseScheduleEcBeamSliceView<'a, D> {
     /// Every element, in path order: the first array of structures on the path varies slowest
     pub fn iter(&self) -> impl Iterator<Item = &'a PulseScheduleEcBeam> + '_ {
         self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleEcBeam {
+    type SliceView<'a, D>
+        = PulseScheduleEcBeamSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleEcBeamSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleEcBeam {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
+// --- PulseScheduleEcMirror View Types ---
+
+/// View over `deposition_rho_tor_norm` (PulseScheduleReferenceEc) across multiple PulseScheduleEcMirror
+pub struct PulseScheduleEcMirrorDepositionRhoTorNormView<'a, D> {
+    pub reference_name: Accumulator<'a, PulseScheduleEcMirror, STR_0D, D>,
+    pub reference_type: Accumulator<'a, PulseScheduleEcMirror, INT_0D, D>,
+    pub envelope_type: Accumulator<'a, PulseScheduleEcMirror, INT_0D, D>,
+    slice_elements: Elements<'a, PulseScheduleEcMirror, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcMirrorDepositionRhoTorNormView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcMirror, D>) -> Self {
+        Self {
+            reference_name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirror| {
+                item.deposition_rho_tor_norm.reference_name.clone()
+            }),
+            reference_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirror| item.deposition_rho_tor_norm.reference_type),
+            envelope_type: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirror| item.deposition_rho_tor_norm.envelope_type),
+            slice_elements: elements,
+        }
+    }
+}
+
+/// View over multiple PulseScheduleEcMirror with field accumulation
+pub struct PulseScheduleEcMirrorSliceView<'a, D> {
+    pub name: Accumulator<'a, PulseScheduleEcMirror, STR_0D, D>,
+    pub description: Accumulator<'a, PulseScheduleEcMirror, STR_0D, D>,
+    pub deposition_rho_tor_norm: PulseScheduleEcMirrorDepositionRhoTorNormView<'a, D>,
+    slice_elements: Elements<'a, PulseScheduleEcMirror, D>,
+}
+
+impl<'a, D: Dimension> PulseScheduleEcMirrorSliceView<'a, D> {
+    pub fn new(elements: Elements<'a, PulseScheduleEcMirror, D>) -> Self {
+        Self {
+            name: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirror| item.name.clone()),
+            description: Accumulator::new(elements.clone(), |item: &PulseScheduleEcMirror| item.description.clone()),
+            deposition_rho_tor_norm: PulseScheduleEcMirrorDepositionRhoTorNormView::new(elements.clone()),
+            slice_elements: elements,
+        }
+    }
+
+    /// Total number of elements, across every sliced level
+    pub fn len(&self) -> usize {
+        self.slice_elements.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.slice_elements.is_empty()
+    }
+
+    /// The length of each sliced level, in path order like the gathered arrays
+    pub fn shape(&self) -> Vec<usize> {
+        self.slice_elements.shape()
+    }
+
+    /// Every element, in path order: the first array of structures on the path varies slowest
+    pub fn iter(&self) -> impl Iterator<Item = &'a PulseScheduleEcMirror> + '_ {
+        self.slice_elements.iter()
+    }
+
+    /// Select from `movement` under every element. A range, e.g. `.movement(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
+    ///
+    /// # Panics
+    /// If a range does not select the same number of elements under every element.
+    pub fn movement<S: Selection<'a, PulseScheduleEcMirrorMovement>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("movement", &self.slice_elements, |item: &PulseScheduleEcMirror| item.movement.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleEcMirror {
+    type SliceView<'a, D>
+        = PulseScheduleEcMirrorSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleEcMirrorSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleEcMirror {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -1454,6 +1857,20 @@ impl<'a, D: Dimension> PlasmaCompositionNeutralElementConstantSliceView<'a, D> {
     /// Every element, in path order: the first array of structures on the path varies slowest
     pub fn iter(&self) -> impl Iterator<Item = &'a PlasmaCompositionNeutralElementConstant> + '_ {
         self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for PlasmaCompositionNeutralElementConstant {
+    type SliceView<'a, D>
+        = PlasmaCompositionNeutralElementConstantSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PlasmaCompositionNeutralElementConstantSliceView::new(elements)
     }
 }
 
@@ -1517,19 +1934,37 @@ impl<'a, D: Dimension> PulseScheduleDensityControlValveSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `species` under every element, e.g. `.species(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `species` under every element. A range, e.g. `.species(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
+    /// A name, `.species(name)`, takes the one element with that `name` under every element, and adds none.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn species<R>(&self, range: R) -> GasMixtureConstantSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    /// If, under any element, no element or more than one has the name.
+    pub fn species<S: Selection<'a, GasMixtureConstant>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("species", &self.slice_elements, |item: &PulseScheduleDensityControlValve| {
+            item.species.as_slice()
+        })
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleDensityControlValve {
+    type SliceView<'a, D>
+        = PulseScheduleDensityControlValveSliceView<'a, D>
     where
-        R: SliceIndex<[GasMixtureConstant], Output = [GasMixtureConstant]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        GasMixtureConstantSliceView::new(
-            self.slice_elements
-                .nest("species", |item: &PulseScheduleDensityControlValve| item.species.as_slice(), range),
-        )
+        PulseScheduleDensityControlValveSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleDensityControlValve {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -1593,20 +2028,33 @@ impl<'a, D: Dimension> PulseScheduleDensityControlIonSliceView<'a, D> {
         self.slice_elements.iter()
     }
 
-    /// The slice view over a range of `element` under every element, e.g. `.element(..)`.
-    /// It adds one dimension, after those of the levels sliced above it and before the leaf's own.
+    /// Select from `element` under every element. A range, e.g. `.element(..)`, adds one dimension,
+    /// after those of the levels sliced above it and before the leaf's own.
     ///
     /// # Panics
-    /// If `range` does not select the same number of elements under every element.
-    pub fn element<R>(&self, range: R) -> PlasmaCompositionNeutralElementConstantSliceView<'a, D::Larger>
+    /// If a range does not select the same number of elements under every element.
+    pub fn element<S: Selection<'a, PlasmaCompositionNeutralElementConstant>>(&self, selection: S) -> S::NestedOutput<D> {
+        selection.select_nested("element", &self.slice_elements, |item: &PulseScheduleDensityControlIon| item.element.as_slice())
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleDensityControlIon {
+    type SliceView<'a, D>
+        = PulseScheduleDensityControlIonSliceView<'a, D>
     where
-        R: SliceIndex<[PlasmaCompositionNeutralElementConstant], Output = [PlasmaCompositionNeutralElementConstant]> + Clone,
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
     {
-        PlasmaCompositionNeutralElementConstantSliceView::new(self.slice_elements.nest(
-            "element",
-            |item: &PulseScheduleDensityControlIon| item.element.as_slice(),
-            range,
-        ))
+        PulseScheduleDensityControlIonSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleDensityControlIon {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -1692,6 +2140,26 @@ impl<'a, D: Dimension> PulseSchedulePfActiveCoilSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PulseSchedulePfActiveCoil {
+    type SliceView<'a, D>
+        = PulseSchedulePfActiveCoilSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseSchedulePfActiveCoilSliceView::new(elements)
+    }
+}
+
+impl Named for PulseSchedulePfActiveCoil {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- PulseSchedulePfActiveSupply View Types ---
 
 /// View over `voltage` (PulseScheduleReferencePfActive) across multiple PulseSchedulePfActiveSupply
@@ -1772,6 +2240,26 @@ impl<'a, D: Dimension> PulseSchedulePfActiveSupplySliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PulseSchedulePfActiveSupply {
+    type SliceView<'a, D>
+        = PulseSchedulePfActiveSupplySliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseSchedulePfActiveSupplySliceView::new(elements)
+    }
+}
+
+impl Named for PulseSchedulePfActiveSupply {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- PulseScheduleRz View Types ---
 
 /// View over `r` (PulseScheduleReferencePosition) across multiple PulseScheduleRz
@@ -1845,6 +2333,20 @@ impl<'a, D: Dimension> PulseScheduleRzSliceView<'a, D> {
     /// Every element, in path order: the first array of structures on the path varies slowest
     pub fn iter(&self) -> impl Iterator<Item = &'a PulseScheduleRz> + '_ {
         self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for PulseScheduleRz {
+    type SliceView<'a, D>
+        = PulseScheduleRzSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleRzSliceView::new(elements)
     }
 }
 
@@ -1924,6 +2426,20 @@ impl<'a, D: Dimension> PulseScheduleOutlineSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PulseScheduleOutline {
+    type SliceView<'a, D>
+        = PulseScheduleOutlineSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleOutlineSliceView::new(elements)
+    }
+}
+
 // --- PulseScheduleGap View Types ---
 
 /// View over `value` (PulseScheduleReferencePosition) across multiple PulseScheduleGap
@@ -1989,6 +2505,26 @@ impl<'a, D: Dimension> PulseScheduleGapSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PulseScheduleGap {
+    type SliceView<'a, D>
+        = PulseScheduleGapSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleGapSliceView::new(elements)
+    }
+}
+
+impl Named for PulseScheduleGap {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 // --- Library View Types ---
 
 /// View over multiple Library with field accumulation
@@ -2032,6 +2568,26 @@ impl<'a, D: Dimension> LibrarySliceView<'a, D> {
     /// Every element, in path order: the first array of structures on the path varies slowest
     pub fn iter(&self) -> impl Iterator<Item = &'a Library> + '_ {
         self.slice_elements.iter()
+    }
+}
+
+impl ArrayOfStructuresElement for Library {
+    type SliceView<'a, D>
+        = LibrarySliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        LibrarySliceView::new(elements)
+    }
+}
+
+impl Named for Library {
+    fn name(&self) -> &str {
+        &self.name
     }
 }
 
@@ -2140,18 +2696,52 @@ impl<'a, D: Dimension> PulseScheduleEventSliceView<'a, D> {
     }
 }
 
+impl ArrayOfStructuresElement for PulseScheduleEvent {
+    type SliceView<'a, D>
+        = PulseScheduleEventSliceView<'a, D>
+    where
+        Self: 'a;
+
+    fn slice_view<'a, D: Dimension>(elements: Elements<'a, Self, D>) -> Self::SliceView<'a, D>
+    where
+        Self: 'a,
+    {
+        PulseScheduleEventSliceView::new(elements)
+    }
+}
+
 // ============================================================================
 // Struct Impl Blocks for Vec Field Access
 // ============================================================================
 
+impl PulseScheduleEcMirror {
+    /// Select from `movement`. A range, e.g. `.movement(0..2)` or `.movement(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.movement[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn movement<'a, S: Selection<'a, PulseScheduleEcMirrorMovement>>(&'a self, selection: S) -> S::Output {
+        selection.select("movement", &self.movement)
+    }
+
+    /// Get the number of movement elements
+    pub fn movement_len(&self) -> usize {
+        self.movement.len()
+    }
+}
+
 impl PulseScheduleNbiUnit {
-    /// The slice view over a range of species, e.g. `.species(0..2)` or `.species(..)`,
-    /// whose leaves gather one value per element. A single element is `.species[i]`.
-    pub fn species<R>(&self, range: R) -> GasMixtureConstantSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[GasMixtureConstant], Output = [GasMixtureConstant]>,
-    {
-        GasMixtureConstantSliceView::new(Elements::from_slice(&self.species[range]))
+    /// Select from `species`. A range, e.g. `.species(0..2)` or `.species(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.species(name)`, gives the one element with that `name`.
+    /// A single element is `.species[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn species<'a, S: Selection<'a, GasMixtureConstant>>(&'a self, selection: S) -> S::Output {
+        selection.select("species", &self.species)
     }
 
     /// Get the number of species elements
@@ -2161,13 +2751,16 @@ impl PulseScheduleNbiUnit {
 }
 
 impl PulseScheduleNbi {
-    /// The slice view over a range of unit, e.g. `.unit(0..2)` or `.unit(..)`,
-    /// whose leaves gather one value per element. A single element is `.unit[i]`.
-    pub fn unit<R>(&self, range: R) -> PulseScheduleNbiUnitSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleNbiUnit], Output = [PulseScheduleNbiUnit]>,
-    {
-        PulseScheduleNbiUnitSliceView::new(Elements::from_slice(&self.unit[range]))
+    /// Select from `unit`. A range, e.g. `.unit(0..2)` or `.unit(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.unit(name)`, gives the one element with that `name`.
+    /// A single element is `.unit[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn unit<'a, S: Selection<'a, PulseScheduleNbiUnit>>(&'a self, selection: S) -> S::Output {
+        selection.select("unit", &self.unit)
     }
 
     /// Get the number of unit elements
@@ -2177,13 +2770,16 @@ impl PulseScheduleNbi {
 }
 
 impl PulseScheduleIc {
-    /// The slice view over a range of antenna, e.g. `.antenna(0..2)` or `.antenna(..)`,
-    /// whose leaves gather one value per element. A single element is `.antenna[i]`.
-    pub fn antenna<R>(&self, range: R) -> PulseScheduleIcAntennaSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleIcAntenna], Output = [PulseScheduleIcAntenna]>,
-    {
-        PulseScheduleIcAntennaSliceView::new(Elements::from_slice(&self.antenna[range]))
+    /// Select from `antenna`. A range, e.g. `.antenna(0..2)` or `.antenna(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.antenna(name)`, gives the one element with that `name`.
+    /// A single element is `.antenna[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn antenna<'a, S: Selection<'a, PulseScheduleIcAntenna>>(&'a self, selection: S) -> S::Output {
+        selection.select("antenna", &self.antenna)
     }
 
     /// Get the number of antenna elements
@@ -2193,13 +2789,16 @@ impl PulseScheduleIc {
 }
 
 impl PulseScheduleLh {
-    /// The slice view over a range of antenna, e.g. `.antenna(0..2)` or `.antenna(..)`,
-    /// whose leaves gather one value per element. A single element is `.antenna[i]`.
-    pub fn antenna<R>(&self, range: R) -> PulseScheduleLhAntennaSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleLhAntenna], Output = [PulseScheduleLhAntenna]>,
-    {
-        PulseScheduleLhAntennaSliceView::new(Elements::from_slice(&self.antenna[range]))
+    /// Select from `antenna`. A range, e.g. `.antenna(0..2)` or `.antenna(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.antenna(name)`, gives the one element with that `name`.
+    /// A single element is `.antenna[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn antenna<'a, S: Selection<'a, PulseScheduleLhAntenna>>(&'a self, selection: S) -> S::Output {
+        selection.select("antenna", &self.antenna)
     }
 
     /// Get the number of antenna elements
@@ -2209,13 +2808,16 @@ impl PulseScheduleLh {
 }
 
 impl PulseScheduleEc {
-    /// The slice view over a range of beam, e.g. `.beam(0..2)` or `.beam(..)`,
-    /// whose leaves gather one value per element. A single element is `.beam[i]`.
-    pub fn beam<R>(&self, range: R) -> PulseScheduleEcBeamSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleEcBeam], Output = [PulseScheduleEcBeam]>,
-    {
-        PulseScheduleEcBeamSliceView::new(Elements::from_slice(&self.beam[range]))
+    /// Select from `beam`. A range, e.g. `.beam(0..2)` or `.beam(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.beam(name)`, gives the one element with that `name`.
+    /// A single element is `.beam[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn beam<'a, S: Selection<'a, PulseScheduleEcBeam>>(&'a self, selection: S) -> S::Output {
+        selection.select("beam", &self.beam)
     }
 
     /// Get the number of beam elements
@@ -2224,14 +2826,34 @@ impl PulseScheduleEc {
     }
 }
 
+impl PulseScheduleEc {
+    /// Select from `mirror`. A range, e.g. `.mirror(0..2)` or `.mirror(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.mirror(name)`, gives the one element with that `name`.
+    /// A single element is `.mirror[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn mirror<'a, S: Selection<'a, PulseScheduleEcMirror>>(&'a self, selection: S) -> S::Output {
+        selection.select("mirror", &self.mirror)
+    }
+
+    /// Get the number of mirror elements
+    pub fn mirror_len(&self) -> usize {
+        self.mirror.len()
+    }
+}
+
 impl PulseScheduleDensityControlIon {
-    /// The slice view over a range of element, e.g. `.element(0..2)` or `.element(..)`,
-    /// whose leaves gather one value per element. A single element is `.element[i]`.
-    pub fn element<R>(&self, range: R) -> PlasmaCompositionNeutralElementConstantSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PlasmaCompositionNeutralElementConstant], Output = [PlasmaCompositionNeutralElementConstant]>,
-    {
-        PlasmaCompositionNeutralElementConstantSliceView::new(Elements::from_slice(&self.element[range]))
+    /// Select from `element`. A range, e.g. `.element(0..2)` or `.element(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.element[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn element<'a, S: Selection<'a, PlasmaCompositionNeutralElementConstant>>(&'a self, selection: S) -> S::Output {
+        selection.select("element", &self.element)
     }
 
     /// Get the number of element elements
@@ -2241,13 +2863,16 @@ impl PulseScheduleDensityControlIon {
 }
 
 impl PulseScheduleDensityControlValve {
-    /// The slice view over a range of species, e.g. `.species(0..2)` or `.species(..)`,
-    /// whose leaves gather one value per element. A single element is `.species[i]`.
-    pub fn species<R>(&self, range: R) -> GasMixtureConstantSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[GasMixtureConstant], Output = [GasMixtureConstant]>,
-    {
-        GasMixtureConstantSliceView::new(Elements::from_slice(&self.species[range]))
+    /// Select from `species`. A range, e.g. `.species(0..2)` or `.species(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.species(name)`, gives the one element with that `name`.
+    /// A single element is `.species[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn species<'a, S: Selection<'a, GasMixtureConstant>>(&'a self, selection: S) -> S::Output {
+        selection.select("species", &self.species)
     }
 
     /// Get the number of species elements
@@ -2257,13 +2882,16 @@ impl PulseScheduleDensityControlValve {
 }
 
 impl PulseScheduleDensityControl {
-    /// The slice view over a range of valve, e.g. `.valve(0..2)` or `.valve(..)`,
-    /// whose leaves gather one value per element. A single element is `.valve[i]`.
-    pub fn valve<R>(&self, range: R) -> PulseScheduleDensityControlValveSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleDensityControlValve], Output = [PulseScheduleDensityControlValve]>,
-    {
-        PulseScheduleDensityControlValveSliceView::new(Elements::from_slice(&self.valve[range]))
+    /// Select from `valve`. A range, e.g. `.valve(0..2)` or `.valve(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.valve(name)`, gives the one element with that `name`.
+    /// A single element is `.valve[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn valve<'a, S: Selection<'a, PulseScheduleDensityControlValve>>(&'a self, selection: S) -> S::Output {
+        selection.select("valve", &self.valve)
     }
 
     /// Get the number of valve elements
@@ -2273,13 +2901,16 @@ impl PulseScheduleDensityControl {
 }
 
 impl PulseScheduleDensityControl {
-    /// The slice view over a range of ion, e.g. `.ion(0..2)` or `.ion(..)`,
-    /// whose leaves gather one value per element. A single element is `.ion[i]`.
-    pub fn ion<R>(&self, range: R) -> PulseScheduleDensityControlIonSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleDensityControlIon], Output = [PulseScheduleDensityControlIon]>,
-    {
-        PulseScheduleDensityControlIonSliceView::new(Elements::from_slice(&self.ion[range]))
+    /// Select from `ion`. A range, e.g. `.ion(0..2)` or `.ion(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.ion(name)`, gives the one element with that `name`.
+    /// A single element is `.ion[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn ion<'a, S: Selection<'a, PulseScheduleDensityControlIon>>(&'a self, selection: S) -> S::Output {
+        selection.select("ion", &self.ion)
     }
 
     /// Get the number of ion elements
@@ -2289,13 +2920,16 @@ impl PulseScheduleDensityControl {
 }
 
 impl PulseSchedulePfActive {
-    /// The slice view over a range of coil, e.g. `.coil(0..2)` or `.coil(..)`,
-    /// whose leaves gather one value per element. A single element is `.coil[i]`.
-    pub fn coil<R>(&self, range: R) -> PulseSchedulePfActiveCoilSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseSchedulePfActiveCoil], Output = [PulseSchedulePfActiveCoil]>,
-    {
-        PulseSchedulePfActiveCoilSliceView::new(Elements::from_slice(&self.coil[range]))
+    /// Select from `coil`. A range, e.g. `.coil(0..2)` or `.coil(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.coil(name)`, gives the one element with that `name`.
+    /// A single element is `.coil[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn coil<'a, S: Selection<'a, PulseSchedulePfActiveCoil>>(&'a self, selection: S) -> S::Output {
+        selection.select("coil", &self.coil)
     }
 
     /// Get the number of coil elements
@@ -2305,13 +2939,16 @@ impl PulseSchedulePfActive {
 }
 
 impl PulseSchedulePfActive {
-    /// The slice view over a range of supply, e.g. `.supply(0..2)` or `.supply(..)`,
-    /// whose leaves gather one value per element. A single element is `.supply[i]`.
-    pub fn supply<R>(&self, range: R) -> PulseSchedulePfActiveSupplySliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseSchedulePfActiveSupply], Output = [PulseSchedulePfActiveSupply]>,
-    {
-        PulseSchedulePfActiveSupplySliceView::new(Elements::from_slice(&self.supply[range]))
+    /// Select from `supply`. A range, e.g. `.supply(0..2)` or `.supply(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.supply(name)`, gives the one element with that `name`.
+    /// A single element is `.supply[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn supply<'a, S: Selection<'a, PulseSchedulePfActiveSupply>>(&'a self, selection: S) -> S::Output {
+        selection.select("supply", &self.supply)
     }
 
     /// Get the number of supply elements
@@ -2321,13 +2958,14 @@ impl PulseSchedulePfActive {
 }
 
 impl PulseSchedulePosition {
-    /// The slice view over a range of x_point, e.g. `.x_point(0..2)` or `.x_point(..)`,
-    /// whose leaves gather one value per element. A single element is `.x_point[i]`.
-    pub fn x_point<R>(&self, range: R) -> PulseScheduleRzSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleRz], Output = [PulseScheduleRz]>,
-    {
-        PulseScheduleRzSliceView::new(Elements::from_slice(&self.x_point[range]))
+    /// Select from `x_point`. A range, e.g. `.x_point(0..2)` or `.x_point(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.x_point[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn x_point<'a, S: Selection<'a, PulseScheduleRz>>(&'a self, selection: S) -> S::Output {
+        selection.select("x_point", &self.x_point)
     }
 
     /// Get the number of x_point elements
@@ -2337,13 +2975,14 @@ impl PulseSchedulePosition {
 }
 
 impl PulseSchedulePosition {
-    /// The slice view over a range of strike_point, e.g. `.strike_point(0..2)` or `.strike_point(..)`,
-    /// whose leaves gather one value per element. A single element is `.strike_point[i]`.
-    pub fn strike_point<R>(&self, range: R) -> PulseScheduleRzSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleRz], Output = [PulseScheduleRz]>,
-    {
-        PulseScheduleRzSliceView::new(Elements::from_slice(&self.strike_point[range]))
+    /// Select from `strike_point`. A range, e.g. `.strike_point(0..2)` or `.strike_point(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.strike_point[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn strike_point<'a, S: Selection<'a, PulseScheduleRz>>(&'a self, selection: S) -> S::Output {
+        selection.select("strike_point", &self.strike_point)
     }
 
     /// Get the number of strike_point elements
@@ -2353,13 +2992,14 @@ impl PulseSchedulePosition {
 }
 
 impl PulseSchedulePosition {
-    /// The slice view over a range of boundary_outline, e.g. `.boundary_outline(0..2)` or `.boundary_outline(..)`,
-    /// whose leaves gather one value per element. A single element is `.boundary_outline[i]`.
-    pub fn boundary_outline<R>(&self, range: R) -> PulseScheduleOutlineSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleOutline], Output = [PulseScheduleOutline]>,
-    {
-        PulseScheduleOutlineSliceView::new(Elements::from_slice(&self.boundary_outline[range]))
+    /// Select from `boundary_outline`. A range, e.g. `.boundary_outline(0..2)` or `.boundary_outline(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.boundary_outline[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn boundary_outline<'a, S: Selection<'a, PulseScheduleOutline>>(&'a self, selection: S) -> S::Output {
+        selection.select("boundary_outline", &self.boundary_outline)
     }
 
     /// Get the number of boundary_outline elements
@@ -2369,13 +3009,16 @@ impl PulseSchedulePosition {
 }
 
 impl PulseSchedulePosition {
-    /// The slice view over a range of gap, e.g. `.gap(0..2)` or `.gap(..)`,
-    /// whose leaves gather one value per element. A single element is `.gap[i]`.
-    pub fn gap<R>(&self, range: R) -> PulseScheduleGapSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleGap], Output = [PulseScheduleGap]>,
-    {
-        PulseScheduleGapSliceView::new(Elements::from_slice(&self.gap[range]))
+    /// Select from `gap`. A range, e.g. `.gap(0..2)` or `.gap(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.gap(name)`, gives the one element with that `name`.
+    /// A single element is `.gap[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn gap<'a, S: Selection<'a, PulseScheduleGap>>(&'a self, selection: S) -> S::Output {
+        selection.select("gap", &self.gap)
     }
 
     /// Get the number of gap elements
@@ -2385,13 +3028,14 @@ impl PulseSchedulePosition {
 }
 
 impl GasMixtureConstant {
-    /// The slice view over a range of element, e.g. `.element(0..2)` or `.element(..)`,
-    /// whose leaves gather one value per element. A single element is `.element[i]`.
-    pub fn element<R>(&self, range: R) -> PlasmaCompositionNeutralElementConstantSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PlasmaCompositionNeutralElementConstant], Output = [PlasmaCompositionNeutralElementConstant]>,
-    {
-        PlasmaCompositionNeutralElementConstantSliceView::new(Elements::from_slice(&self.element[range]))
+    /// Select from `element`. A range, e.g. `.element(0..2)` or `.element(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.element[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn element<'a, S: Selection<'a, PlasmaCompositionNeutralElementConstant>>(&'a self, selection: S) -> S::Output {
+        selection.select("element", &self.element)
     }
 
     /// Get the number of element elements
@@ -2401,13 +3045,16 @@ impl GasMixtureConstant {
 }
 
 impl Code {
-    /// The slice view over a range of library, e.g. `.library(0..2)` or `.library(..)`,
-    /// whose leaves gather one value per element. A single element is `.library[i]`.
-    pub fn library<R>(&self, range: R) -> LibrarySliceView<'_, Ix1>
-    where
-        R: SliceIndex<[Library], Output = [Library]>,
-    {
-        LibrarySliceView::new(Elements::from_slice(&self.library[range]))
+    /// Select from `library`. A range, e.g. `.library(0..2)` or `.library(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A name, `.library(name)`, gives the one element with that `name`.
+    /// A single element is `.library[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    /// If no element, or more than one, has the name.
+    pub fn library<'a, S: Selection<'a, Library>>(&'a self, selection: S) -> S::Output {
+        selection.select("library", &self.library)
     }
 
     /// Get the number of library elements
@@ -2417,13 +3064,14 @@ impl Code {
 }
 
 impl PulseSchedule {
-    /// The slice view over a range of event, e.g. `.event(0..2)` or `.event(..)`,
-    /// whose leaves gather one value per element. A single element is `.event[i]`.
-    pub fn event<R>(&self, range: R) -> PulseScheduleEventSliceView<'_, Ix1>
-    where
-        R: SliceIndex<[PulseScheduleEvent], Output = [PulseScheduleEvent]>,
-    {
-        PulseScheduleEventSliceView::new(Elements::from_slice(&self.event[range]))
+    /// Select from `event`. A range, e.g. `.event(0..2)` or `.event(..)`, gives the slice view over
+    /// those elements, whose leaves gather one value per element.
+    /// A single element is `.event[i]`.
+    ///
+    /// # Panics
+    /// If a range is out of bounds.
+    pub fn event<'a, S: Selection<'a, PulseScheduleEvent>>(&'a self, selection: S) -> S::Output {
+        selection.select("event", &self.event)
     }
 
     /// Get the number of event elements

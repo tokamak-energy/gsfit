@@ -196,7 +196,7 @@ fn r_at_psi(
     }
 
     // The surface does not reach `z = 0` on this side of the grid
-    return f64::NAN;
+    f64::NAN
 }
 
 /// Solve one radial cell's cubic for the crossing on one side of the magnetic axis.
@@ -263,7 +263,7 @@ fn crossing_in_cell(
         }
     }
 
-    return r_crossing;
+    r_crossing
 }
 
 /// `psi` at a major radius inside one radial cell, from the cubic Hermite along the row.
@@ -294,7 +294,7 @@ fn psi_hermite_at(r: &Array1<f64>, psi_at_grid_lines: &Array1<f64>, d_psi_d_r_at
     let c: f64 = delta_r * d_psi_d_r_left;
     let d: f64 = psi_left;
 
-    return ((a * t + b) * t + c) * t + d;
+    ((a * t + b) * t + c) * t + d
 }
 
 /// Does `psi_target` lie between the two ends of an interval being walked?
@@ -318,7 +318,7 @@ fn brackets(psi_near: f64, psi_far: f64, psi_target: f64) -> bool {
         return false;
     }
 
-    return (psi_near < psi_target) != (psi_far < psi_target);
+    (psi_near < psi_target) != (psi_far < psi_target)
 }
 
 #[cfg(test)]
@@ -375,7 +375,7 @@ mod tests {
         time_slice.boundary.psi = 3.0;
         time_slice.profiles_2d = vec![profiles_2d];
 
-        return time_slice;
+        time_slice
     }
 
     /// The major radius of a surface on the fixture's `z = 0` row, from the closed form rather than
@@ -386,10 +386,10 @@ mod tests {
     fn r_at_z_0_for_test(psi_norm: f64, side: MidplaneSide) -> f64 {
         let discriminant: f64 = (16.0 * psi_norm - 0.069375).sqrt();
 
-        return match side {
+        match side {
             MidplaneSide::Outboard => 0.65 + (0.175 + discriminant) / 8.0,
             MidplaneSide::Inboard => 0.65 + (0.175 - discriminant) / 8.0,
-        };
+        }
     }
 
     #[test]

@@ -68,11 +68,11 @@ pub(super) fn time_slice_for_test() -> imas_rs::EquilibriumTimeSlice {
     time_slice.boundary.psi = 3.0;
     time_slice.profiles_2d = vec![profiles_2d];
 
-    return time_slice;
+    time_slice
 }
 
 /// The analytic `psi` the test fixture is built from, [weber]
 #[cfg(test)]
 pub(super) fn psi_for_test(r: f64, z: f64) -> f64 {
-    return 2.0 * r + 3.0 * z + 5.0 * r * z;
+    2.0 * r + 3.0 * z + 5.0 * r * z
 }

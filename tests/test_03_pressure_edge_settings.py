@@ -1,101 +1,76 @@
-import json
+"""
+The edge pressure, `p(psi_norm = 1)`, p''s constant of integration, is set by `pressure_edge` in `equilibrium/source_function_p_prime.xml`:
+`free`, whether it is a free parameter of the fit, and `regularisation_weight`, the weight of the prior which pulls it towards zero.
+"""
+
 from pathlib import Path
-from unittest.mock import patch
+from xml.etree import ElementTree
 
-import numpy as np
 import pytest
-from gsfit_rs import EfitPolynomial, Plasma
-from gsfit_rs.imas import equilibrium_paths as ep
+import xmlschema
+from diagnostic_and_simulation_base.xml_reader_and_writer import read_xml_settings_to_dataclasses
+from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
+from gsfit.settings_schema import XSD_DIRECTORY_PATH
+from gsfit.settings_schema.python.gsfit_code_settings import GsfitCodeSettings
+from gsfit_rs import Equilibrium
+from gsfit_rs.imas import equilibrium_paths
 
-from gsfit.database_readers.mock_st40_mdsplus.setup_plasma import setup_plasma
+SETTINGS_ROOT_PATH: Path = Path(__file__).resolve().parents[1] / "python" / "gsfit" / "settings"
 
 
-SETTINGS_ROOT = Path(__file__).resolve().parents[1] / "python" / "gsfit" / "settings"
+def read_gsfit_code_settings(settings_directory_path: Path) -> GsfitCodeSettings:
+    """Read a settings directory's `GSFIT_code_settings.xml`, and the XML files it links to, checking each against its XML schema"""
 
-
-@pytest.mark.parametrize("directory", sorted(path for path in SETTINGS_ROOT.iterdir() if (path / "source_function_p_prime.json").exists()))
-def test_pressure_edge_settings_in_p_prime_file(directory: Path) -> None:
-    p_prime = json.loads((directory / "source_function_p_prime.json").read_text())
-    code = json.loads((directory / "GSFIT_code_settings.json").read_text())
-
-    assert p_prime["pressure_edge"]["free"] is False
-    assert p_prime["pressure_edge"]["regularisation_weight"] == 1.0e-4
-    assert "pressure_edge" not in code["numerics"]
+    settings: GsfitCodeSettings
+    settings, _ = read_xml_settings_to_dataclasses(
+        xml_file_path=settings_directory_path / "GSFIT_code_settings.xml",
+        xsd_directory_path=XSD_DIRECTORY_PATH,
+        settings_class=GsfitCodeSettings,
+    )
+    return settings
 
 
 @pytest.mark.parametrize(
-    ("pressure_edge", "legacy_pressure_edge", "expected"),
-    [
-        ({"free": True, "regularisation_weight": 2.0e-4}, None, (True, 2.0e-4)),
-        ({"free": True}, None, (True, 1.0e-4)),
-        ({"free": False, "regularisation_weight": 1.0e-4}, {"free": True, "regularisation_weight": 3.0e-4}, (False, 1.0e-4)),
-        (None, {"free": True, "regularisation_weight": 3.0e-4}, (True, 3.0e-4)),
-        (None, None, (False, 1.0e-4)),
-    ],
+    "settings_directory_path",
+    sorted(path for path in SETTINGS_ROOT_PATH.iterdir() if (path / "GSFIT_code_settings.xml").exists()),
+    ids=lambda path: path.name,
 )
-def test_plasma_reads_pressure_edge_from_p_prime_settings(
-    pressure_edge: dict[str, float | bool] | None,
-    legacy_pressure_edge: dict[str, float | bool] | None,
-    expected: tuple[bool, float],
-) -> None:
-    settings = {
-        name: json.loads((SETTINGS_ROOT / "default" / name).read_text())
-        for name in ("GSFIT_code_settings.json", "source_function_p_prime.json", "source_function_ff_prime.json")
-    }
-    if legacy_pressure_edge is not None:
-        settings["GSFIT_code_settings.json"]["numerics"]["pressure_edge"] = legacy_pressure_edge
-    if pressure_edge is None:
-        del settings["source_function_p_prime.json"]["pressure_edge"]
-    else:
-        settings["source_function_p_prime.json"]["pressure_edge"] = pressure_edge
+def test_pressure_edge_settings_in_p_prime_file(settings_directory_path: Path) -> None:
+    settings: GsfitCodeSettings = read_gsfit_code_settings(settings_directory_path)
+    pressure_edge = settings.ids.equilibrium.source_function_p_prime.pressure_edge
 
-    with patch("gsfit.database_readers.mock_st40_mdsplus.setup_plasma.Plasma") as plasma:
-        setup_plasma(None, 0, settings, np.array([0.1]))
-
-    assert plasma.call_args.args[-2:] == expected
+    assert pressure_edge.free is False
+    assert pressure_edge.regularisation_weight == 1.0e-4
 
 
-def make_plasma(**edge_settings: float | bool) -> Plasma:
-    p_prime = EfitPolynomial(1, np.zeros((0, 1)))
-    ff_prime = EfitPolynomial(1, np.zeros((0, 1)))
-    return Plasma(
-        n_r=3,
-        n_z=3,
-        r_min=0.5,
-        r_max=0.7,
-        z_min=-0.1,
-        z_max=0.1,
-        psi_norm=np.linspace(0.0, 1.0, 3),
-        p_prime_source_function=p_prime,
-        ff_prime_source_function=ff_prime,
-        initial_guess_ip=1.0e4,
-        initial_guess_cur_r=0.6,
-        initial_guess_cur_z=0.0,
-        initial_guess_minor_radius=0.05,
-        initial_guess_elongation=1.0,
-        n_iter_max=5,
-        n_iter_min=1,
-        n_iter_no_vertical_feedback=0,
-        grad_shafranov_deviation_tolerance=1.0e-5,
-        use_anderson_mixing=False,
-        anderson_mixing_from_previous_iter=0.0,
-        times_to_reconstruct=np.array([0.1]),
-        **edge_settings,
+@pytest.mark.parametrize(("free", "regularisation_weight"), [(True, 2.0e-4), (False, 3.0e-4)])
+def test_equilibrium_reads_pressure_edge_from_p_prime_settings(free: bool, regularisation_weight: float) -> None:
+    settings: GsfitCodeSettings = read_gsfit_code_settings(SETTINGS_ROOT_PATH / "default")
+    pressure_edge = settings.ids.equilibrium.source_function_p_prime.pressure_edge
+    pressure_edge.free = free
+    pressure_edge.regularisation_weight = regularisation_weight
+
+    equilibrium: Equilibrium = Equilibrium(
+        serialise_python_dataclass_to_imas_parameters_input(settings=settings.ids.equilibrium, xsd_directory_path=XSD_DIRECTORY_PATH)
     )
 
-
-def test_free_edge_pressure_uses_positive_constructor_default() -> None:
-    plasma = make_plasma(pressure_edge_free=True)
-    assert plasma.get(ep.code.numerics.pressure_edge.free) == 1
-    assert plasma.get(ep.code.numerics.pressure_edge.regularisation_weight) == 1.0e-4
-
-
-@pytest.mark.parametrize("weight", [0.0, -1.0e-4, float("nan"), float("inf"), -float("inf")])
-def test_free_edge_pressure_rejects_invalid_weight(weight: float) -> None:
-    with pytest.raises(ValueError, match="pressure_edge_regularisation_weight must be positive and finite"):
-        make_plasma(pressure_edge_free=True, pressure_edge_regularisation_weight=weight)
+    # The equilibrium records the settings it was built with in `code/parameters`
+    parameters: ElementTree.Element = ElementTree.fromstring(equilibrium.get(equilibrium_paths.code.parameters))
+    free_element: ElementTree.Element | None = parameters.find(".//source_function_p_prime/pressure_edge/free")
+    regularisation_weight_element: ElementTree.Element | None = parameters.find(".//source_function_p_prime/pressure_edge/regularisation_weight")
+    assert free_element is not None and free_element.text == str(free).lower()
+    assert regularisation_weight_element is not None and regularisation_weight_element.text is not None
+    assert float(regularisation_weight_element.text) == regularisation_weight
 
 
-def test_fixed_edge_pressure_does_not_require_prior() -> None:
-    plasma = make_plasma(pressure_edge_free=False, pressure_edge_regularisation_weight=0.0)
-    assert plasma.get(ep.code.numerics.pressure_edge.free) == 0
+@pytest.mark.parametrize("free", [True, False])
+@pytest.mark.parametrize("regularisation_weight", [0.0, -1.0e-4, float("nan"), float("inf"), -float("inf")])
+def test_pressure_edge_rejects_invalid_weight(free: bool, regularisation_weight: float) -> None:
+    # The XML schema requires a positive and finite weight, even when `free` is false and the weight is not used
+    settings: GsfitCodeSettings = read_gsfit_code_settings(SETTINGS_ROOT_PATH / "default")
+    pressure_edge = settings.ids.equilibrium.source_function_p_prime.pressure_edge
+    pressure_edge.free = free
+    pressure_edge.regularisation_weight = regularisation_weight
+
+    with pytest.raises(xmlschema.XMLSchemaValidationError):
+        serialise_python_dataclass_to_imas_parameters_input(settings=settings.ids.equilibrium, xsd_directory_path=XSD_DIRECTORY_PATH)

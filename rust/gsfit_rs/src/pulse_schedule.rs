@@ -1,9 +1,12 @@
-use imas_rs::Equilibrium;
-use imas_rs::ids::equilibrium::EquilibriumGap;
-use imas_rs::ids::pulse_schedule::{PulseSchedule as PulseScheduleIds, PulseScheduleGap};
-use imas_rs::python::{PyPath, PyPulseSchedule, read_path};
+use crate::settings::settings_pulse_schedule::SettingsPulseSchedule;
+use imas_rs::ids::pulse_schedule::{Code, PulseSchedule as PulseScheduleIds, PulseScheduleGap};
+use imas_rs::python::{PickleState, PickleStateError, PyParametersInput, PyPath, PyPulseSchedule, read_path};
+use oxml::Document;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyDict;
+use std::time::{SystemTime, SystemTimeError, UNIX_EPOCH};
+use xmlschema::{Report, Schema, SchemaError};
 
 /// The machine's pulse schedule, stored as an IMAS `pulse_schedule` IDS.
 ///
@@ -18,7 +21,7 @@ use pyo3::prelude::*;
 /// The reference waveforms, `gap(i)/value`, are deliberately left empty: GSFit measures the gaps,
 /// it does not control them.
 ///
-/// `solve_grad_shafranov` copies the definitions onto every time-slice's
+/// `Equilibrium.copy_from_pulse_schedule_ids` copies the definitions onto every time-slice's
 /// `equilibrium/time_slice(itime)/boundary/gap`, which is where the calculated values go.
 ///
 /// # Angle convention
@@ -37,26 +40,81 @@ use pyo3::prelude::*;
 ///
 /// Read the data back through `pulse_schedule_ids` and a path from
 /// `gsfit_rs.imas.pulse_schedule_paths`; there are no bespoke accessors.
+///
+/// # Settings
+///
+/// The pulse schedule is constructed with the settings it is built from, e.g. which run of which
+/// database the gaps are read from, as an IMAS `parameters_input`. They are validated against the
+/// XML schema in `parameters_input`, and only their XML is kept: it is written to
+/// `pulse_schedule/code/parameters`, where IMAS records the parameters of the code which made an IDS.
+///
+/// They are also read into `settings_pulse_schedule`, whose structs are generated from the XML schema
+/// `pulse_schedule.xsd`. They are kept here, not in the IDS, as the pulse_schedule IDS can also be made
+/// by another code, whose `pulse_schedule/code/parameters` would not hold GSFit's settings.
 #[pyclass(module = "gsfit_rs")]
 pub struct PulseSchedule {
     pub pulse_schedule_ids: PulseScheduleIds,
-}
-
-impl Default for PulseSchedule {
-    fn default() -> Self {
-        Self::new()
-    }
+    #[allow(dead_code, reason = "Standard design: the struct keeps its typed settings, even if nothing reads them yet")]
+    pub settings_pulse_schedule: SettingsPulseSchedule,
 }
 
 /// Python accessible methods
 #[pymethods]
 impl PulseSchedule {
-    /// Construct an empty pulse schedule, with no gaps, ready for `add_gap` to be called.
+    /// Construct a mostly empty pulse schedule IDS, with no gaps, from its settings.
+    /// Later it will be fully populated by reading from a database, with `add_gap`.
+    ///
+    /// # Arguments
+    /// * `parameters_input` - the settings the pulse schedule IDS is built from:
+    ///   - `parameters_input.parameters_value` = XML data as a string
+    ///   - `parameters_input.schema` = XML schema as a string
+    ///   - `parameters_input.parameters_default` = default XML values as a string
+    ///
+    /// # Errors:
+    /// * `ValueError` if:
+    ///   - there is no XSD schema, or it cannot be read
+    ///   - there is no XML, or it is not well-formed
+    ///   - the XML does not follow the XSD schema
+    ///   - the XML cannot be read into `settings_pulse_schedule` data types, e.g. a `pulseNo` too large for an `i64`
     #[new]
-    pub fn new() -> Self {
-        Self {
-            pulse_schedule_ids: PulseScheduleIds::default(),
+    pub fn new(parameters_input: &PyParametersInput) -> PyResult<Self> {
+        // Create schema from the XSD string
+        let schema: Schema = xmlschema::parse_schema(&parameters_input.inner.schema).map_err(|error: SchemaError| {
+            PyValueError::new_err(format!(
+                "`parameters_input.schema`, the XML schema of the pulse schedule's settings, cannot be read: {error}"
+            ))
+        })?;
+        // Create XML document from the XML string
+        let settings_document: Document = oxml::parse(&parameters_input.inner.parameters_value).map_err(|error: oxml::Error| {
+            PyValueError::new_err(format!(
+                "`parameters_input.parameters_value`, the pulse schedule's settings, is not well-formed XML: {error}"
+            ))
+        })?;
+        // Validate the XML document against the schema
+        let report: Report = xmlschema::validate(&settings_document, &schema);
+        if !report.is_valid() {
+            return Err(PyValueError::new_err(format!(
+                "The pulse schedule's settings do not follow their XML schema:\n{report}"
+            )));
         }
+
+        // Parse the XML string settings into a typed `SettingsPulseSchedule` struct
+        let settings_pulse_schedule: SettingsPulseSchedule = SettingsPulseSchedule::from_xml(&parameters_input.inner.parameters_value)
+            .map_err(|error: String| PyValueError::new_err(format!("The pulse schedule's settings cannot be read into `SettingsPulseSchedule`: {error}")))?;
+
+        // Construct the pulse schedule IDS from the parsed settings
+        let pulse_schedule_ids: PulseScheduleIds = PulseScheduleIds {
+            code: Code {
+                parameters: parameters_input.inner.parameters_value.clone(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+
+        Ok(Self {
+            pulse_schedule_ids,
+            settings_pulse_schedule,
+        })
     }
 
     /// Append a gap to `pulse_schedule/position_control/gap`.
@@ -122,6 +180,61 @@ impl PulseSchedule {
 
         string_output
     }
+
+    /// Pickle this. Its state is a `dict` of the version of `gsfit_rs` which pickled it, `version`, when, `pickled_datetime`, in
+    /// seconds since 1970, and its data: `pulse_schedule_ids`, the `dict` of the IDS's nodes, see `imas_rs::python::PickleState`.
+    /// `_from_pickle_state` reads it back.
+    ///
+    /// The settings, `settings_pulse_schedule`, are not pickled: they are read again from the XML which `pulse_schedule_ids` holds in
+    /// `code/parameters`, which they were read from.
+    fn __reduce__<'py>(&self, py: Python<'py>) -> PyResult<(Bound<'py, PyAny>, (Bound<'py, PyDict>,))> {
+        let state: Bound<'py, PyDict> = PyDict::new(py);
+        state.set_item("version", env!("CARGO_PKG_VERSION"))?;
+        let pickled_datetime: f64 = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|error: SystemTimeError| PyValueError::new_err(format!("The system clock is before 1970: {error}")))?
+            .as_secs_f64();
+        state.set_item("pickled_datetime", pickled_datetime)?;
+        state.set_item("pulse_schedule_ids", self.pulse_schedule_ids.to_pickle_state(py)?)?;
+        Ok((py.get_type::<Self>().getattr("_from_pickle_state")?, (state,)))
+    }
+
+    /// Unpickle: read back the state which `__reduce__` made.
+    ///
+    /// # Errors
+    /// `ValueError` if the state is not what `__reduce__` makes, e.g. it was pickled by a version of `gsfit_rs` with a different
+    /// data dictionary, or its settings cannot be read into `settings_pulse_schedule`. A different version of `gsfit_rs` whose state is
+    /// the same only gives a warning
+    #[staticmethod]
+    fn _from_pickle_state(state: &Bound<'_, PyDict>) -> PyResult<Self> {
+        let version: String = state
+            .get_item("version")?
+            .ok_or_else(|| PyValueError::new_err("The pickled `PulseSchedule` has no `version`"))?
+            .extract()?;
+        if version != env!("CARGO_PKG_VERSION") {
+            eprintln!(
+                "Warning: the `PulseSchedule` being unpickled was pickled by gsfit_rs v{version}, but this is v{}",
+                env!("CARGO_PKG_VERSION")
+            );
+        }
+        let pulse_schedule_ids_state: Bound<'_, PyAny> = state
+            .get_item("pulse_schedule_ids")?
+            .ok_or_else(|| PyValueError::new_err("The pickled `PulseSchedule` has no `pulse_schedule_ids`"))?;
+        let pulse_schedule_ids: PulseScheduleIds = PickleState::from_pickle_state(&pulse_schedule_ids_state)
+            .map_err(|error: PickleStateError| error.into_py_err("`PulseSchedule.pulse_schedule_ids`"))?;
+        // The settings are read from the XML which they were read from by `new`, which the IDS holds in `code/parameters`
+        let settings_pulse_schedule: SettingsPulseSchedule =
+            SettingsPulseSchedule::from_xml(&pulse_schedule_ids.code.parameters).map_err(|error: String| {
+                PyValueError::new_err(format!(
+                    "The pickled `PulseSchedule`'s settings cannot be read into `SettingsPulseSchedule`: {error}"
+                ))
+            })?;
+
+        Ok(Self {
+            pulse_schedule_ids,
+            settings_pulse_schedule,
+        })
+    }
 }
 
 /// Build one gap definition, checked for being usable and for not repeating an existing name.
@@ -165,50 +278,61 @@ fn checked_gap(gaps: &[PulseScheduleGap], name: &str, r: f64, z: f64, angle: f64
     })
 }
 
-/// Copy the gap definitions onto every time-slice of the equilibrium IDS.
-///
-/// Fills `equilibrium/time_slice(itime)/boundary/gap(i)/name`, `.../description`, `.../r`,
-/// `.../z` and `.../angle` from `pulse_schedule/position_control/gap(i)`, in the same order.
-/// `.../value` is left unset, for the equilibrium post-processor to calculate.
-///
-/// Every time-slice gets the definitions, including one which did not converge: where the gaps
-/// are measured from is known whether or not the plasma was found, and it keeps the gap array the
-/// same length on every time-slice. Only the value of such a slice is left unset.
-///
-/// Any gaps already on a time-slice are replaced rather than added to, so calling this twice does
-/// not repeat them. A pulse schedule with no gaps leaves every time-slice with none.
-///
-/// # Arguments
-/// * `pulse_schedule_ids` - the pulse_schedule IDS, holding the gap definitions
-/// * `equilibrium_ids` - the equilibrium IDS, whose time-slices are written into
-pub fn fill_equilibrium_gaps(pulse_schedule_ids: &PulseScheduleIds, equilibrium_ids: &mut Equilibrium) {
-    let pulse_schedule_gaps: &Vec<PulseScheduleGap> = &pulse_schedule_ids.position_control.gap;
-    let n_gaps: usize = pulse_schedule_gaps.len();
-
-    let mut equilibrium_gaps: Vec<EquilibriumGap> = Vec::with_capacity(n_gaps);
-    for i_gap in 0..n_gaps {
-        equilibrium_gaps.push(EquilibriumGap {
-            name: pulse_schedule_gaps[i_gap].name.clone(),
-            description: pulse_schedule_gaps[i_gap].description.clone(),
-            r: pulse_schedule_gaps[i_gap].r,
-            z: pulse_schedule_gaps[i_gap].z,
-            // Stored in the equilibrium's convention already; see the `PulseSchedule` documentation
-            angle: pulse_schedule_gaps[i_gap].angle,
-            // Left unset, for the equilibrium post-processor to calculate
-            value: f64::NAN,
-        });
-    }
-
-    let n_time: usize = equilibrium_ids.time_slice.len();
-    for i_time in 0..n_time {
-        equilibrium_ids.time_slice[i_time].boundary.gap = equilibrium_gaps.clone();
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ndarray::array;
+    use imas_rs::dd_support::parameters_input::ParametersInput;
+
+    /// The XML schema the settings' structs are generated from
+    const SCHEMA_XSD: &str = include_str!("../../../python/gsfit/settings_schema/xsd/pulse_schedule/pulse_schedule.xsd");
+
+    /// `pulse_schedule.xml` without its optional link to `workflow.xml`, so it follows `pulse_schedule.xsd`, in which `workflow` is still a link
+    const SETTINGS_XML: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<pulse_schedule_settings/>
+"#;
+
+    fn parameters_input_with_xml(parameters_value: &str) -> PyParametersInput {
+        PyParametersInput::new(ParametersInput {
+            parameters_value: parameters_value.to_string(),
+            parameters_default: String::new(),
+            schema: SCHEMA_XSD.to_string(),
+        })
+    }
+
+    #[test]
+    fn the_settings_xml_is_written_to_code_parameters() {
+        let pulse_schedule: PulseSchedule = PulseSchedule::new(&parameters_input_with_xml(SETTINGS_XML)).expect("the settings follow their XML schema");
+
+        assert_eq!(pulse_schedule.pulse_schedule_ids.code.parameters, SETTINGS_XML);
+    }
+
+    #[test]
+    fn the_settings_are_read_without_the_optional_link_to_the_workflow() {
+        let pulse_schedule: PulseSchedule = PulseSchedule::new(&parameters_input_with_xml(SETTINGS_XML)).expect("the settings follow their XML schema");
+
+        assert_eq!(pulse_schedule.settings_pulse_schedule.workflow, None);
+    }
+
+    #[test]
+    fn settings_which_do_not_follow_their_xml_schema_are_an_error() {
+        // Not XML at all, which is what an empty `ParametersInput()` holds
+        assert!(PulseSchedule::new(&parameters_input_with_xml("")).is_err());
+        // Another IDS's settings
+        assert!(PulseSchedule::new(&parameters_input_with_xml("<tf_settings/>")).is_err());
+        // An element which is not in the XML schema
+        assert!(PulseSchedule::new(&parameters_input_with_xml("<pulse_schedule_settings><extra/></pulse_schedule_settings>")).is_err());
+    }
+
+    #[test]
+    fn settings_without_their_xml_schema_are_an_error() {
+        let parameters_input: PyParametersInput = PyParametersInput::new(ParametersInput {
+            parameters_value: SETTINGS_XML.to_string(),
+            parameters_default: String::new(),
+            schema: String::new(),
+        });
+
+        assert!(PulseSchedule::new(&parameters_input).is_err());
+    }
 
     #[test]
     fn a_gap_is_stored_with_its_definition() {
@@ -240,51 +364,5 @@ mod tests {
         assert!(checked_gap(&[], "IMGAP", f64::NAN, 0.0, 0.0).is_err());
         assert!(checked_gap(&[], "IMGAP", 0.175, f64::INFINITY, 0.0).is_err());
         assert!(checked_gap(&[], "IMGAP", 0.175, 0.0, f64::NAN).is_err());
-    }
-
-    #[test]
-    fn every_time_slice_gets_every_gap_in_order() {
-        let mut pulse_schedule: PulseSchedule = PulseSchedule::new();
-        pulse_schedule.add_gap("IMGAP", 0.175, 0.0, 0.0).unwrap();
-        pulse_schedule.add_gap("MCTGAP", 0.716, 0.32, 2.48).unwrap();
-
-        let mut equilibrium_ids: Equilibrium = Equilibrium::with_time(&array![0.1, 0.2, 0.3]);
-        fill_equilibrium_gaps(&pulse_schedule.pulse_schedule_ids, &mut equilibrium_ids);
-
-        let n_time: usize = equilibrium_ids.time_slice.len();
-        for i_time in 0..n_time {
-            let gaps: &Vec<EquilibriumGap> = &equilibrium_ids.time_slice[i_time].boundary.gap;
-            assert_eq!(gaps.len(), 2);
-            assert_eq!(gaps[0].name, "IMGAP");
-            assert_eq!(gaps[1].name, "MCTGAP");
-            assert_eq!(gaps[1].r, 0.716);
-            assert_eq!(gaps[1].z, 0.32);
-            assert_eq!(gaps[1].angle, 2.48);
-            // The value is the post-processor's to calculate
-            assert!(gaps[1].value.is_nan());
-        }
-    }
-
-    #[test]
-    fn filling_twice_does_not_repeat_the_gaps() {
-        let mut pulse_schedule: PulseSchedule = PulseSchedule::new();
-        pulse_schedule.add_gap("IMGAP", 0.175, 0.0, 0.0).unwrap();
-
-        let mut equilibrium_ids: Equilibrium = Equilibrium::with_time(&array![0.1]);
-        fill_equilibrium_gaps(&pulse_schedule.pulse_schedule_ids, &mut equilibrium_ids);
-        fill_equilibrium_gaps(&pulse_schedule.pulse_schedule_ids, &mut equilibrium_ids);
-
-        assert_eq!(equilibrium_ids.time_slice[0].boundary.gap.len(), 1);
-    }
-
-    #[test]
-    fn a_pulse_schedule_with_no_gaps_leaves_no_gaps() {
-        let pulse_schedule: PulseSchedule = PulseSchedule::new();
-
-        let mut equilibrium_ids: Equilibrium = Equilibrium::with_time(&array![0.1, 0.2]);
-        fill_equilibrium_gaps(&pulse_schedule.pulse_schedule_ids, &mut equilibrium_ids);
-
-        assert!(equilibrium_ids.time_slice[0].boundary.gap.is_empty());
-        assert!(equilibrium_ids.time_slice[1].boundary.gap.is_empty());
     }
 }
