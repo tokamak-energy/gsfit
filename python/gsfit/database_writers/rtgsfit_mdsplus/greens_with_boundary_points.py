@@ -1,3 +1,5 @@
+import math
+
 import gsfit_rs
 import numpy as np
 import numpy.typing as npt
@@ -111,23 +113,75 @@ def greens_with_boundary_points(equilibrium: gsfit_rs.Equilibrium) -> npt.NDArra
 
 def self_inductance_rectangle_cross_section(r: float, delta_r: float, delta_z: float) -> float:
     """
-    Calculate the self-inductance of an axisymmetric wire  with a rectangular cross-section
-    of height delta_z and width delta_r, centered at (r, z).
+    Approximate the cross-section averaged self-inductance of a circular loop carrying uniform current,
+    using Weinstein's formula in Rosa and Grover's Eq. (88).
 
-    :param r: The R coordinate of the center of the rectangle.
-    :param z: The Z coordinate of the center of the rectangle.
-    :param delta_r: The width of the rectangle in the R direction.
-    :param delta_z: The height of the rectangle in the Z direction.
-    :return: The self-inductance of the rectangle in H (Henries).
+    E. B. Rosa and F. W. Grover, "Formulas and tables for the calculation of mutual and self-inductance",
+    Bulletin of the Bureau of Standards 8(1), p. 137, Eq. (88).
+    J.-M. Moret et al., Fusion Engineering and Design 91 (2015), Eq. (52),
+    https://doi.org/10.1016/j.fusengdes.2014.09.019, uses a simpler approximation; in particular, its
+    horizontal limit omits Rosa's non-logarithmic correction without explaining why.
+
+    :param r: Mean radius of the loop in m.
+    :param delta_r: Radial width of the cross-section in m.
+    :param delta_z: Vertical height of the cross-section in m.
+    :return: Self-inductance in H.
     """
 
     mu_0 = 4e-7 * np.pi  # Vacuum permeability in H/m
-    return (
-        mu_0
-        * r
-        * (
-            (1 + 2 * (delta_z / (8 * r)) ** 2 + 2 / 3 * (delta_r / (8 * r)) ** 2) * float(np.log(8 * r / (delta_r + delta_z)))
-            - 0.5
-            + 0.5 * (delta_z / (8 * r)) ** 2
+    if delta_r == 0:
+        delta_z_over_r = delta_z / r
+        vertical_logarithm = math.log(8 * r / delta_z)
+        return mu_0 * r * ((1 + delta_z_over_r**2 / 32) * vertical_logarithm - 0.5 + delta_z_over_r**2 / 128)
+
+    if delta_z == 0:
+        delta_r_over_r = delta_r / r
+        horizontal_logarithm = math.log(8 * r / delta_r)
+        return mu_0 * r * ((1 + delta_r_over_r**2 / 96) * horizontal_logarithm - 0.5 + 43 * delta_r_over_r**2 / 1152)
+
+    delta_r_over_r = delta_r / r
+    delta_z_over_r = delta_z / r
+    logarithm = math.log(8 * r / math.hypot(delta_r, delta_z))
+
+    # The leading shape function is symmetric in the two cross-section dimensions.
+    aspect_ratio = min(delta_r, delta_z) / max(delta_r, delta_z)
+    aspect_ratio_squared = aspect_ratio**2
+    if aspect_ratio_squared == 0:
+        lambda_shape = -0.5
+    else:
+        lambda_shape = (
+            1 / 12
+            - np.pi * aspect_ratio / 3
+            + math.log1p(aspect_ratio_squared) / (12 * aspect_ratio_squared)
+            + aspect_ratio_squared / 12 * (-2 * math.log(aspect_ratio) + math.log1p(aspect_ratio_squared))
+            + 2 / 3 * (aspect_ratio_squared - 1) * (math.atan(aspect_ratio) / aspect_ratio)
         )
-    )
+    lambda_value = logarithm + lambda_shape
+
+    if delta_z <= delta_r:
+        x = delta_z / delta_r
+        x_squared = x**2
+        f = (
+            69 / 20 * x_squared
+            + 221 / 60
+            - 8 * np.pi / 5 * x**3
+            + 16 / 5 * x**3 * math.atan(x)
+            - math.log1p(x_squared) / (10 * x_squared)
+            + x**4 / 2 * (-2 * math.log(x) + math.log1p(x_squared))
+        )
+        correction = delta_r_over_r**2 * ((1 + 3 * x_squared) * logarithm + f) / 96
+    else:
+        inverse_x = delta_r / delta_z
+        inverse_x_squared = inverse_x**2
+        f_over_x_squared = (
+            69 / 20
+            + 221 / 60 * inverse_x_squared
+            - 16 / 5 * (math.atan(inverse_x) / inverse_x)
+            - inverse_x**4 / 10 * (2 * math.log(delta_z / delta_r) + math.log1p(inverse_x_squared))
+            + math.log1p(inverse_x_squared) / (2 * inverse_x_squared)
+        )
+        correction = (
+            (delta_r_over_r**2 + 3 * delta_z_over_r**2) * logarithm + delta_z_over_r**2 * f_over_x_squared
+        ) / 96
+
+    return mu_0 * r * (lambda_value + correction)
