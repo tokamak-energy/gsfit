@@ -203,7 +203,7 @@ Each IDS is held by a Rust class of the same name, e.g. `gsfit_rs.PfActive` hold
 * **`pf_passive`** the toroidally conducting structures, such as the vacuum vessel and passive plates: their geometry and resistivity. Which of them to fit, and their degrees of freedom, are set by the `equilibrium` settings, in `equilibrium/pf_passive_dof.xml`
 * **`tf`** the vacuum toroidal field, times the major radius
 * **`wall`** the limiter: the vacuum vessel's contour, and the components which protrude inside it
-* **`magnetics`** the magnetic sensors: the poloidal field probes, flux loops, Rogowski coils, diamagnetic flux and plasma current. It also holds the constraints at points which can move: the isoflux, isoflux boundary and stationary point constraints. Note the flux loops are in weber
+* **`magnetics`** (optional) the magnetic sensors: the poloidal field probes, flux loops, Rogowski coils, diamagnetic flux and plasma current. It also holds the constraints at points which can move: the isoflux, isoflux boundary and stationary point constraints. Note the flux loops are in weber
 * **`pulse_schedule`** (optional) the gap definitions, whose values are calculated from the reconstructed equilibrium
 * **`core_profiles`** (optional) the kinetic profiles, e.g. from Thomson scattering, which the pressure constraints are made from. It is only read when the equilibrium fits pressure
 
