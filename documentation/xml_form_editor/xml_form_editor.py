@@ -2,7 +2,7 @@
 
 XML Form Editor (https://github.com/pfbuxton/xml-form-editor) is a VS Code extension which opens an XML file as a form, built from the file's XSD
 schema. This draws it showing `GSFIT_code_settings.xml`, GSFit's default settings, as VS Code shows it, in VS Code's Dark+ and Light+ themes.
-The README shows whichever matches the reader's theme.
+The README shows the light version, and the dark version when the reader opens it.
 
 The form is not redrawn by hand. The extension is downloaded from the VS Code Marketplace and its webview, which is compiled to WebAssembly, is run in
 a headless Chromium inside `harness.html`, which stands in for VS Code and the extension. The sections in `SECTIONS_TO_EXPAND` are expanded, as a user
