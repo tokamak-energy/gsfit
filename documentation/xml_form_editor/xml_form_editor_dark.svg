@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="900" viewBox="0 0 800 900">
+<!-- Drawn by xml_form_editor.py, beside this file: XML Form Editor 0.1.11 (https://github.com/pfbuxton/xml-form-editor) showing python/gsfit/settings/default/GSFIT_code_settings.xml in VS Code's Dark+ theme -->
+<title>GSFit's settings in XML Form Editor</title>
+<defs>
+<clipPath id="window"><rect width="800" height="900" rx="8"/></clipPath>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1e1e" stop-opacity="0"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient>
+</defs>
+<g clip-path="url(#window)">
+<foreignObject width="800" height="900">
+<div xmlns="http://www.w3.org/1999/xhtml" class="window">
+<style><![CDATA[
+.window {
+  --vscode-badge-background: #4d4d4d;
+  --vscode-badge-foreground: #ffffff;
+  --vscode-breadcrumb-background: #1e1e1e;
+  --vscode-breadcrumb-foreground: rgba(204, 204, 204, 0.8);
+  --vscode-button-background: #0e639c;
+  --vscode-button-foreground: #ffffff;
+  --vscode-button-secondaryBackground: #2a2d2e;
+  --vscode-button-secondaryForeground: #cccccc;
+  --vscode-checkbox-background: #3c3c3c;
+  --vscode-checkbox-border: #6b6b6b;
+  --vscode-checkbox-foreground: #f0f0f0;
+  --vscode-checkbox-selectBackground: #252526;
+  --vscode-descriptionForeground: rgba(204, 204, 204, 0.7);
+  --vscode-disabledForeground: rgba(204, 204, 204, 0.5);
+  --vscode-dropdown-background: #3c3c3c;
+  --vscode-dropdown-border: #3c3c3c;
+  --vscode-dropdown-foreground: #f0f0f0;
+  --vscode-editor-background: #1e1e1e;
+  --vscode-editor-font-family: Consolas, Menlo, Monaco, "Droid Sans Mono", "DejaVu Sans Mono", monospace;
+  --vscode-editor-foreground: #d4d4d4;
+  --vscode-editorGroupHeader-tabsBackground: #252526;
+  --vscode-focusBorder: #007fd4;
+  --vscode-font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, "Ubuntu", "Droid Sans", sans-serif;
+  --vscode-font-size: 13px;
+  --vscode-font-weight: normal;
+  --vscode-foreground: #cccccc;
+  --vscode-icon-foreground: #c5c5c5;
+  --vscode-input-background: #3c3c3c;
+  --vscode-input-foreground: #cccccc;
+  --vscode-input-placeholderForeground: #a6a6a6;
+  --vscode-keybindingTable-headerBackground: rgba(204, 204, 204, 0.04);
+  --vscode-list-inactiveSelectionBackground: #37373d;
+  --vscode-panel-border: rgba(128, 128, 128, 0.35);
+  --vscode-scrollbarSlider-background: rgba(121, 121, 121, 0.4);
+  --vscode-settings-headerForeground: #e7e7e7;
+  --vscode-tab-activeBackground: #1e1e1e;
+  --vscode-tab-activeForeground: #ffffff;
+  --vscode-tab-border: #252526;
+  --vscode-textLink-foreground: #3794ff;
+  --vscode-textPreformat-background: rgba(255, 255, 255, 0.1);
+  --vscode-textPreformat-foreground: #d7ba7d;
+  --vscode-widget-border: #303031;
+}
+
+.window {
+  width: 800px;
+  height: 900px;
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: 13px;
+}
+.tabs {
+  display: flex;
+  height: 35px;
+  background: var(--vscode-editorGroupHeader-tabsBackground);
+}
+.tab {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 35px;
+  padding: 0 8px 0 12px;
+  border-right: 1px solid var(--vscode-tab-border);
+  background: var(--vscode-tab-activeBackground);
+  color: var(--vscode-tab-activeForeground);
+  white-space: nowrap;
+}
+.file-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  fill: #e37933;
+  stroke: #e37933;
+  stroke-width: 1.8;
+}
+.close {
+  width: 16px;
+  height: 16px;
+  margin-left: 12px;
+  fill: none;
+  stroke: var(--vscode-icon-foreground);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding-left: 12px;
+  background: var(--vscode-breadcrumb-background);
+  color: var(--vscode-breadcrumb-foreground);
+  white-space: nowrap;
+}
+.separator {
+  width: 16px;
+  height: 16px;
+  margin: 0 3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@layer vscode-default {
+.webview { scrollbar-color: var(--vscode-scrollbarSlider-background) var(--vscode-editor-background); }
+.webview { overscroll-behavior-x: none; background-color: transparent; color: var(--vscode-editor-foreground); font-family: var(--vscode-font-family); font-weight: var(--vscode-font-weight); font-size: var(--vscode-font-size); margin: 0px; padding: 0px 20px; }
+a { color: var(--vscode-textLink-foreground); }
+code { font-family: var(--monaco-monospace-font); color: var(--vscode-textPreformat-foreground); background-color: var(--vscode-textPreformat-background); padding: 1px 3px; border-radius: 4px; }
+}
+.webview { --page-background: var(--vscode-editor-background, #1f1f1f); --indent: 20px; --gutter: 20px; --border: var(--vscode-widget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35))); --grid-line: var(--vscode-input-border, rgba(128, 128, 128, 0.35)); --grid-header: var(--vscode-keybindingTable-headerBackground, rgba(128, 128, 128, 0.12)); --grid-header-active: var(--vscode-list-inactiveSelectionBackground, rgba(128, 128, 128, 0.28)); }
+.webview { margin: 0px; padding: 0px; background: var(--page-background); color: var(--vscode-foreground, #cccccc); font-family: var(--vscode-font-family, system-ui, sans-serif); font-size: var(--vscode-font-size, 13px); line-height: 1.45; }
+.webview { min-height: 100vh; }
+button, .input, .select { font: inherit; }
+code { font-family: var(--vscode-editor-font-family, monospace); }
+.toolbar { position: sticky; top: 0px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px var(--gutter); background: var(--page-background); border-bottom: 1px solid var(--border); }
+.toolbar .filter { flex: 1 1 220px; min-width: 140px; max-width: 420px; }
+.toolbar .spacer { flex: 1 1 0px; }
+button { padding: 3px 10px; border: 1px solid var(--vscode-button-border, transparent); border-radius: 2px; background: var(--vscode-button-secondaryBackground, #313131); color: var(--vscode-button-secondaryForeground, #cccccc); cursor: pointer; }
+button.save { background: var(--vscode-button-background, #0078d4); color: var(--vscode-button-foreground, #ffffff); }
+button:disabled { background: var(--vscode-button-secondaryBackground, #313131); color: var(--vscode-disabledForeground, #8c8c8c); opacity: 0.6; cursor: default; }
+.input, .select { box-sizing: border-box; height: 26px; padding: 2px 6px; border: 1px solid var(--vscode-input-border, var(--border)); border-radius: 2px; background: var(--vscode-input-background, #313131); color: var(--vscode-input-foreground, #cccccc); }
+.select { border-color: var(--vscode-dropdown-border, var(--border)); background: var(--vscode-dropdown-background, #313131); color: var(--vscode-dropdown-foreground, #cccccc); }
+.input.placeholder { color: var(--vscode-input-placeholderForeground, #989898); }
+.checkbox-box { margin: 0px; accent-color: var(--vscode-checkbox-selectBackground, var(--vscode-focusBorder, #0078d4)); }
+.control { width: 100%; max-width: 420px; }
+.units { color: var(--vscode-descriptionForeground, #9d9d9d); font-family: var(--vscode-editor-font-family, monospace); white-space: nowrap; }
+.control-line { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.checkbox { display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; }
+.checkbox { padding: 2px 8px 2px 6px; border: 1px solid transparent; border-radius: 2px; }
+.status { margin: 10px var(--gutter) 0; }
+.status { color: var(--vscode-descriptionForeground, #9d9d9d); }
+a { color: var(--vscode-textLink-foreground, #4daafc); text-decoration: none; }
+.rows { max-width: 980px; padding: 6px 0px 48px; }
+.row { padding: 8px var(--gutter) 10px; border-left: 2px solid transparent; scroll-margin-top: 64px; }
+.row.section { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.row.section.depth-0 { margin-top: 0px; border-top: none; }
+.row.unused { opacity: 0.6; }
+.depth-1 { padding-left: calc(var(--gutter) + 1 * var(--indent)); }
+.depth-2 { padding-left: calc(var(--gutter) + 2 * var(--indent)); }
+.depth-3 { padding-left: calc(var(--gutter) + 3 * var(--indent)); }
+.depth-4 { padding-left: calc(var(--gutter) + 4 * var(--indent)); }
+.depth-5 { padding-left: calc(var(--gutter) + 5 * var(--indent)); }
+.depth-6 { padding-left: calc(var(--gutter) + 6 * var(--indent)); }
+.title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.name.toggle { cursor: pointer; }
+.section .name { color: var(--vscode-settings-headerForeground, #e7e7e7); font-size: 1.15em; }
+.section.depth-0 .name { font-size: 1.35em; }
+.twisty { display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 20px; height: 20px; margin-left: -26px; padding: 0px; border: none; background: none; color: var(--vscode-descriptionForeground, #9d9d9d); }
+.chevron { width: 14px; height: 14px; fill: none; stroke: currentcolor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.twisty.open .chevron { transform: rotate(90deg); }
+.copy { display: inline-flex; align-items: center; justify-content: center; align-self: center; width: 22px; height: 22px; margin-left: auto; padding: 0px; border: none; border-radius: 3px; background: none; color: var(--vscode-descriptionForeground, #9d9d9d); opacity: 0.45; }
+.icon { width: 16px; height: 16px; fill: none; stroke: currentcolor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.copy .tick { display: none; }
+.type { color: var(--vscode-descriptionForeground, #9d9d9d); font-family: var(--vscode-editor-font-family, monospace); font-size: 0.92em; }
+.file { color: var(--vscode-textLink-foreground, #4daafc); font-family: var(--vscode-editor-font-family, monospace); font-size: 0.92em; cursor: pointer; }
+.doc { margin-top: 2px; color: var(--vscode-descriptionForeground, #9d9d9d); white-space: pre-line; }
+.badge { padding: 0px 7px; border: 1px solid transparent; border-radius: 9px; font-size: 0.85em; white-space: nowrap; }
+.badge.used { background: var(--vscode-badge-background, #616161); color: var(--vscode-badge-foreground, #f8f8f8); }
+.badge.unused { border-color: var(--vscode-descriptionForeground, #9d9d9d); color: var(--vscode-descriptionForeground, #9d9d9d); }
+
+.input,
+.select {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chevron-down {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.checkbox-box {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--vscode-checkbox-border, var(--border));
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background, var(--vscode-input-background));
+}
+.checkbox-box .tick {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--vscode-checkbox-foreground, var(--vscode-foreground));
+  stroke-width: 1.6;
+}
+.webview {
+  min-height: 0;
+}
+.toolbar {
+  position: static;
+}
+button:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--vscode-button-secondaryBackground, #313131) 60%, var(--page-background));
+  color: color-mix(in srgb, var(--vscode-disabledForeground, #8c8c8c) 60%, var(--page-background));
+}
+.copy {
+  opacity: 1;
+  color: color-mix(in srgb, var(--vscode-descriptionForeground, #9d9d9d) 45%, var(--page-background));
+}
+.twisty.open .chevron {
+  transform: none;
+}
+
+]]></style>
+<div class="tabs"><div class="tab"><svg xmlns="http://www.w3.org/2000/svg" class="file-icon" viewBox="0 0 16 16"><circle cx="4.5" cy="11.5" r="1.6"/><path d="M3 7.6a5.4 5.4 0 0 1 5.4 5.4M3 3.8a9.2 9.2 0 0 1 9.2 9.2" fill="none"/></svg><span>GSFIT_code_settings.xml</span><svg xmlns="http://www.w3.org/2000/svg" class="close" viewBox="0 0 16 16"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg></div></div><div class="breadcrumbs"><span>python</span><svg xmlns="http://www.w3.org/2000/svg" class="separator" viewBox="0 0 16 16"><path d="M6.5 4 10.5 8 6.5 12"/></svg><span>gsfit</span><svg xmlns="http://www.w3.org/2000/svg" class="separator" viewBox="0 0 16 16"><path d="M6.5 4 10.5 8 6.5 12"/></svg><span>settings</span><svg xmlns="http://www.w3.org/2000/svg" class="separator" viewBox="0 0 16 16"><path d="M6.5 4 10.5 8 6.5 12"/></svg><span>default</span><svg xmlns="http://www.w3.org/2000/svg" class="separator" viewBox="0 0 16 16"><path d="M6.5 4 10.5 8 6.5 12"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="file-icon" viewBox="0 0 16 16"><circle cx="4.5" cy="11.5" r="1.6"/><path d="M3 7.6a5.4 5.4 0 0 1 5.4 5.4M3 3.8a9.2 9.2 0 0 1 9.2 9.2" fill="none"/></svg><span>GSFIT_code_settings.xml</span></div>
+<div class="webview vscode-dark"><header class="toolbar"><span class="input filter placeholder">Filter by name, description or value</span><button>Expand all</button><button>Collapse all</button><span class="spacer"></span><button class="save" disabled="">Save</button><button disabled="">Cancel</button><button>Open XML</button></header><div class="status">Schema: <a href="#">../../settings_schema/xsd/GSFIT_code_settings.xsd</a></div><main class="rows"><div class="row section depth-0"><div class="title"><button class="twisty open"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6 8 10.5 3.5 6"/></svg></button><span class="name toggle">gsfit_code_settings</span></div><div class="doc">GSFit's settings. This is the root file: every other settings file is linked from here.</div></div><div class="row section depth-1"><div class="title"><button class="twisty"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button><span class="name toggle">database_reader</span><span class="file">database_reader.xml</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">The Python <code>database_reader</code> to use for the whole run.</div></div><div class="row section depth-1"><div class="title"><button class="twisty"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button><span class="name toggle">database_writer</span><span class="file">database_writer.xml</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">List of Python <code>database_writer</code>'s to call after the run completes. Results can be written to multiple databases, or to none.</div></div><div class="row section depth-1"><div class="title"><button class="twisty open"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6 8 10.5 3.5 6"/></svg></button><span class="name toggle">ids</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Settings needed to build IDSs.</div></div><div class="row section depth-2"><div class="title"><button class="twisty open"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6 8 10.5 3.5 6"/></svg></button><span class="name toggle">equilibrium</span><span class="file">equilibrium/equilibrium.xml</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Settings needed to build <code>equilibrium</code> IDS; e.g. <code>time_slices</code>, the numerical grid, ...</div></div><div class="row section depth-3"><div class="title"><button class="twisty"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button><span class="name toggle">timeslices</span><span class="file">timeslices.xml</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">The times to reconstruct.</div></div><div class="row section depth-3"><div class="title"><button class="twisty open"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6 8 10.5 3.5 6"/></svg></button><span class="name toggle">numerics</span><span class="file">numerics.xml</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Numerical settings: solver, convergence, threads and Green's functions.</div></div><div class="row value depth-4"><div class="title"><span class="name">RAYON_NUM_THREADS</span><span class="type">nonNegativeInteger</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Number of threads for the Rust code. Sets the RAYON_NUM_THREADS environment variable, read by Rayon, Rust's parallelisation library; 0 lets Rayon choose one per CPU.</div><div class="control-line"><span class="input control">10</span></div></div><div class="row value depth-4"><div class="title"><span class="name">n_iter_max</span><span class="type">positiveInteger</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Maximum number of nonlinear solver iterations; a time-slice which has not converged by then is marked as failed.</div><div class="control-line"><span class="input control">100</span></div></div><div class="row value depth-4"><div class="title"><span class="name">grad_shafranov_deviation_tolerance</span><span class="type">FinitePositiveDouble: double &gt; 0.0 ≤ 1.7976931348623157e308</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">The solve has converged once the Grad-Shafranov deviation, |psi_a - psi_a_previous| / |psi_b - psi_a| (EFIT's <code>cerror</code>), is below this.</div><div class="control-line"><span class="input control">5.0e-6</span><span class="units">dimensionless</span></div></div><div class="row value depth-4"><div class="title"><span class="name">n_iter_min</span><span class="type">nonNegativeInteger</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Minimum number of nonlinear solver iterations before the convergence test may pass.</div><div class="control-line"><span class="input control">0</span></div></div><div class="row section depth-4"><div class="title"><button class="twisty open"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6 8 10.5 3.5 6"/></svg></button><span class="name toggle">nonlinear_solver</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">The nonlinear solver for the Grad-Shafranov equation.</div></div><div class="row value depth-5"><div class="title"><span class="name">method</span><span class="type">NonlinearSolverMethod</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">The nonlinear solver to use.</div><div class="control-line"><span class="select control"><span>picard</span><svg xmlns="http://www.w3.org/2000/svg" class="chevron-down" viewBox="0 0 16 16"><path d="M4 6 8 10 12 6"/></svg></span></div></div><div class="row section depth-5"><div class="title"><button class="twisty open"><svg xmlns="http://www.w3.org/2000/svg" class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 6 8 10.5 3.5 6"/></svg></button><span class="name toggle">picard</span><span class="badge used">used: chosen by method</span><button class="copy"><svg xmlns="http://www.w3.org/2000/svg" class="icon clipboard" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="5.5" width="8" height="8" rx="1"/><path d="M5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/></svg><svg xmlns="http://www.w3.org/2000/svg" class="icon tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div><div class="doc">Settings for the Picard nonlinear solver.</div></div></main></div>
+</div>
+</foreignObject>
+<rect y="828" width="800" height="72" fill="url(#fade)"/>
+</g>
+<rect x="0.5" y="0.5" width="799" height="899" rx="7.5" fill="none" stroke="#3f3f3f"/>
+</svg>

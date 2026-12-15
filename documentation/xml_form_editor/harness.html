@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<!--
+  XML Form Editor's webview, outside VS Code. `xml_form_editor.py` serves this page, with the webview taken from the extension, to a headless
+  Chromium, which shows GSFit's settings in it as VS Code would. `collect()` then returns a static copy of the form for the SVG.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="vscode-default.css">
+  <link rel="stylesheet" href="media/webview.css">
+  <title>XML Form Editor, outside VS Code</title>
+</head>
+<body>
+  <script>
+    const params = new URLSearchParams(location.search);
+
+    // In place of the extension: answers the webview's messages as its `src/extension.ts` does, from files served over HTTP
+    const MAIN = new URL(params.get("file"), location.href).href;
+    const send = (message) => setTimeout(() => window.postMessage(message, "*"), 0);
+    const read = async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`${url}: ${response.status}`);
+      }
+      return response.text();
+    };
+    async function receive(message) {
+      switch (message.type) {
+        case "ready": {
+          const text = await read(MAIN);
+          send({ type: "saved", uri: MAIN, text });
+          send({ type: "document", uri: MAIN, main: true, text, version: 1, dirty: false });
+          break;
+        }
+        case "requestSchema": {
+          const target = new URL(message.location, message.document);
+          const answer = { type: "schema", document: message.document, location: message.location, path: decodeURIComponent(target.pathname) };
+          try {
+            send({ ...answer, text: await read(target.href) });
+          } catch (error) {
+            send({ ...answer, error: String(error) });
+          }
+          break;
+        }
+        case "openLink": {
+          const target = new URL(message.href, message.document);
+          let text;
+          try {
+            text = await read(target.href);
+          } catch (error) {
+            send({ type: "link", document: message.document, href: message.href, error: String(error) });
+            break;
+          }
+          send({ type: "link", document: message.document, href: message.href, uri: target.href });
+          send({ type: "saved", uri: target.href, text });
+          send({ type: "document", uri: target.href, main: false, text, version: 1, dirty: false });
+          break;
+        }
+      }
+    }
+    window.acquireVsCodeApi = () => ({ postMessage: (message) => void receive(message), getState: () => undefined, setState: (state) => state });
+
+    // A picture shows no hover, focus or scrollbars
+    const STATEFUL = /:(hover|focus|focus-visible|focus-within|active)\b|::-webkit-scrollbar|::highlight/;
+
+    // For the static copy, made by `collect()`: its form controls are drawn as boxes, and the webview's rules for positions and effects which
+    // WebKit, Safari's engine, can misplace inside an SVG image are replaced by flat equivalents
+    const STATIC_CSS = `
+.input,
+.select {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chevron-down {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.checkbox-box {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--vscode-checkbox-border, var(--border));
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background, var(--vscode-input-background));
+}
+.checkbox-box .tick {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--vscode-checkbox-foreground, var(--vscode-foreground));
+  stroke-width: 1.6;
+}
+.webview {
+  min-height: 0;
+}
+.toolbar {
+  position: static;
+}
+button:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--vscode-button-secondaryBackground, #313131) 60%, var(--page-background));
+  color: color-mix(in srgb, var(--vscode-disabledForeground, #8c8c8c) 60%, var(--page-background));
+}
+.copy {
+  opacity: 1;
+  color: color-mix(in srgb, var(--vscode-descriptionForeground, #9d9d9d) 45%, var(--page-background));
+}
+.twisty.open .chevron {
+  transform: none;
+}
+`;
+
+    /** The webview's selector, for the same element in the static copy, where the page is a `div.webview` and the form controls are boxes */
+    function forStaticCopy(selector) {
+      return selector
+        .replace(/^(:root|html|body)/, ".webview")
+        .replaceAll('input[type="text"]', ".input")
+        .replaceAll('input[type="search"]', ".input")
+        .replaceAll('input[type="checkbox"]', ".checkbox-box")
+        .replaceAll("input::placeholder", ".input.placeholder")
+        .replace(/(^|[\s>+~(])(input|select):disabled/g, "$1.$2.disabled")
+        .replace(/(^|[\s>+~(])(input|select)\b/g, "$1.$2");
+    }
+
+    /** The rules which apply to the page, for the static copy, as CSS */
+    function cssOf(rules) {
+      const lines = [];
+      for (const rule of rules) {
+        if (rule instanceof CSSLayerBlockRule) {
+          const inner = cssOf(rule.cssRules);
+          if (inner) {
+            lines.push(`@layer ${rule.name} {\n${inner}\n}`);
+          }
+        } else if (rule instanceof CSSStyleRule) {
+          const selectors = [];
+          for (const selector of rule.selectorText.split(",")) {
+            const trimmed = selector.trim();
+            if (STATEFUL.test(trimmed)) {
+              continue;
+            }
+            let applies = false;
+            try {
+              // Pseudo-elements, such as `::placeholder`, can't be queried, and apply where their element is
+              applies = document.querySelector(trimmed.replace(/::[\w-]+(\([^)]*\))?/g, "")) !== null;
+            } catch {
+              applies = false;
+            }
+            const converted = forStaticCopy(trimmed);
+            if (applies && !selectors.includes(converted)) {
+              selectors.push(converted);
+            }
+          }
+          if (selectors.length > 0) {
+            lines.push(`${selectors.join(", ")} { ${rule.style.cssText} }`);
+          }
+        }
+      }
+      return lines.join("\n");
+    }
+
+    /**
+     * A static copy of the form, as XHTML, with its CSS. Rows which start lower than `keepRowsAbove` pixels down the page are left out, as they
+     * would be below the bottom of the picture.
+     */
+    function collect(keepRowsAbove) {
+      // Values and states set as properties are written as attributes, so that the copy has them
+      for (const input of document.querySelectorAll("input")) {
+        if (input.type === "checkbox") {
+          input.toggleAttribute("checked", input.checked);
+        } else {
+          input.setAttribute("value", input.value);
+        }
+      }
+      for (const control of document.querySelectorAll("button, input, select")) {
+        control.toggleAttribute("disabled", control.disabled);
+      }
+      for (const option of document.querySelectorAll("option")) {
+        option.toggleAttribute("selected", option.selected);
+      }
+
+      const css = [];
+      for (const sheet of document.styleSheets) {
+        css.push(cssOf(sheet.cssRules));
+      }
+      css.push(STATIC_CSS);
+
+      const webview = document.createElement("div");
+      webview.className = "webview " + document.body.className;
+      for (const child of document.body.children) {
+        if (child.tagName !== "SCRIPT") {
+          webview.appendChild(child.cloneNode(true));
+        }
+      }
+      const rows = document.querySelectorAll(".row");
+      const copiedRows = webview.querySelectorAll(".row");
+      for (let i_row = 0; i_row < rows.length; i_row++) {
+        if (rows[i_row].getBoundingClientRect().top > keepRowsAbove) {
+          copiedRows[i_row].remove();
+        }
+      }
+      const comments = [];
+      const walker = document.createTreeWalker(webview, NodeFilter.SHOW_COMMENT);
+      for (let comment = walker.nextNode(); comment !== null; comment = walker.nextNode()) {
+        comments.push(comment);
+      }
+      for (const comment of comments) {
+        comment.remove();
+      }
+      for (const element of webview.querySelectorAll("[title], [aria-label], [data-path]")) {
+        element.removeAttribute("title");
+        element.removeAttribute("aria-label");
+        element.removeAttribute("data-path");
+      }
+
+      // Form controls become text in boxes, as each browser draws its own controls, and WebKit can misplace them inside an SVG image
+      const icon = (className, d) => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", className);
+        svg.setAttribute("viewBox", "0 0 16 16");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+        return svg;
+      };
+      for (const input of webview.querySelectorAll("input")) {
+        const box = document.createElement("span");
+        if (input.type === "checkbox") {
+          box.className = input.checked ? "checkbox-box checked" : "checkbox-box";
+          if (input.checked) {
+            box.appendChild(icon("tick", "M3.5 8.5 6.5 11.5 12.5 4.5"));
+          }
+        } else {
+          const classes = ["input"];
+          if (input.className) {
+            classes.push(input.className);
+          }
+          if (!input.value) {
+            classes.push("placeholder");
+          }
+          if (input.disabled) {
+            classes.push("disabled");
+          }
+          box.className = classes.join(" ");
+          box.textContent = input.value || input.placeholder;
+        }
+        input.replaceWith(box);
+      }
+      for (const select of webview.querySelectorAll("select")) {
+        const box = document.createElement("span");
+        box.className = ["select", select.className, select.disabled ? "disabled" : ""].join(" ").trim();
+        const text = document.createElement("span");
+        text.textContent = select.selectedOptions.length > 0 ? select.selectedOptions[0].textContent : "";
+        box.append(text, icon("chevron-down", "M4 6 8 10 12 6"));
+        select.replaceWith(box);
+      }
+      // An open twisty's chevron, which the webview rotates, is drawn pointing down
+      for (const path of webview.querySelectorAll(".twisty.open .chevron path")) {
+        path.setAttribute("d", "M12.5 6 8 10.5 3.5 6");
+      }
+
+      return { xhtml: new XMLSerializer().serializeToString(webview), css: css.join("\n") };
+    }
+  </script>
+  <script type="module">
+    // In place of VS Code: the theme's variables on <html>, and its kind as a class on <body>
+    const theme = new URLSearchParams(location.search).get("theme");
+    const variables = await (await fetch(`themes/${theme}.json`)).json();
+    for (const [name, value] of Object.entries(variables)) {
+      document.documentElement.style.setProperty(name, value);
+    }
+    document.body.classList.add(`vscode-${theme}`);
+    const { default: init } = await import("./dist/webview/xml_form_editor_ui.js");
+    await init({ module_or_path: "./dist/webview/xml_form_editor_ui_bg.wasm" });
+  </script>
+</body>
+</html>

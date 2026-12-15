@@ -92,6 +92,8 @@ docs/_build/
 *.mov
 *.mkv
 *.mp4
+# The README's pictures of XML Form Editor, which can't be drawn in CI as `code_flow.svg` is
+!documentation/xml_form_editor/*.svg
 
 # Temporary director
 tmp/

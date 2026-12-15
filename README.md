@@ -48,7 +48,7 @@ Using Python allows easy integration into existing workflows. For example, in
 # 1. Installation and environment
 
 ## 1.1 Python environment
-GSFit can be run on Python 3.11, 3.12, 3.13, and 3.14.
+GSFit can be run on Python 3.11, 3.12, 3.13, 3.14, and 3.15.
 
 `uv` is both an environment and package manager and is recommended.
 There are several other Python virtual environment providers which *should* work, but we have not tested against them.
@@ -58,7 +58,7 @@ There are several other Python virtual environment providers which *should* work
 python -m pip install uv
 
 # Creating and activating a virtual environment, called `venv_gsfit`
-uv venv --python=3.13
+uv venv --python=3.15
 source .venv/bin/activate
 ```
 
@@ -135,6 +135,8 @@ uv pip install --reinstall --editable .[dev]
 
 A particularly useful extension is [`rust-analyzer`](https://github.com/rust-lang/rust-analyzer), which *"is a part of a larger rls-2.0 effort to create excellent IDE support for Rust."*
 
+Another useful extension is [XML Form Editor](https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor), which opens GSFit's settings files as forms, see [section 2.1](#21-initialisation).
+
 The [`PyO3`](https://crates.io/crates/pyo3) crate requires Python>=3.7.
 On machines where the `python3` command links to an unsupported Python version, you can change the following file: `~/.vscode-server/data/Machine/settings.json` to point to your desired Python's "standard library files", which will be <ins>**similar**</ins> to:
 ```json
@@ -192,26 +194,40 @@ gsfit_controller.run()
 ```
 
 To improve reliability and traceability, the number of arguments needed to initialise the `gsfit_controller` object is <ins>deliberately kept to a minimum</ins>.
-The `settings_path="default"` argument tells GSFit to use the settings (JSON files) from this directory [`python/gsfit/settings/default/`](python/gsfit/settings/default/).
-By storing all the settings needed to run GSFit in JSON files allows changes to be tracked through Git.
+The `settings_path="default"` argument tells GSFit to use the settings (XML files) from this directory [`python/gsfit/settings/default/`](python/gsfit/settings/default/).
+Storing all the settings needed to run GSFit in XML files allows changes to be tracked through Git.
+Each settings file names its XSD schema, from [`python/gsfit/settings_schema/xsd/`](python/gsfit/settings_schema/xsd/), which documents the settings with their types and units.
+
+The settings are easiest to edit with the [XML Form Editor](https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor) VS Code extension ([source code](https://github.com/pfbuxton/xml-form-editor)).
+It uses the schemas to show each settings file as a form: settings are shown with their documentation and units, values are checked as you type, and the files linked from `GSFIT_code_settings.xml` can be searched and edited from one form.
+To use it, open a settings file and click **Open Form Editor to the Side** in the editor title bar, or right-click the file in the Explorer and choose **Open in Form Editor**.
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tokamak-energy/gsfit/main/documentation/xml_form_editor/xml_form_editor_dark.svg">
+      <img src="https://raw.githubusercontent.com/tokamak-energy/gsfit/main/documentation/xml_form_editor/xml_form_editor_light.svg" width="800" alt="GSFit's settings, GSFIT_code_settings.xml, open in the XML Form Editor VS Code extension">
+    </picture>
+  </a>
+</p>
 
 ### Initial plasma-current guess
 
-The initial toroidal current density is a smooth quadratic distribution centred at `r_cur`, `z_cur`:
+The initial toroidal current density is a smooth quadratic distribution centred at `cur_r`, `cur_z`:
 
 ```text
-j_phi(R, Z) = C * max(1 - ((R - r_cur) / minor_radius)^2
-                          - ((Z - z_cur) / (minor_radius * kappa))^2, 0)
+j_phi(R, Z) = C * max(1 - ((R - cur_r) / minor_radius)^2
+                          - ((Z - cur_z) / (minor_radius * elongation))^2, 0)
 ```
 
 `C` is calculated on the discrete plasma grid so that the integrated current equals the configured initial `ip`. The edge of this current-density support is an initial numerical guess, not an LCFS or an inverse-problem constraint. The configured ellipse must lie inside the plasma grid and vessel and must not contain a limiter point.
 
-Custom settings directories must add `minor_radius` in metres and dimensionless `kappa` to the `initial_guess` section of `GSFIT_code_settings.json`. Direct callers of `gsfit_rs.Plasma(...)` must likewise pass `initial_guess_minor_radius` and `initial_guess_elongation`; these are required constructor arguments.
+Custom settings directories must add `minor_radius` in metres and dimensionless `elongation` to `equilibrium/initial_guess.xml`. Direct callers of `gsfit_rs.Plasma(...)` must likewise pass `initial_guess_minor_radius` and `initial_guess_elongation`; these are required constructor arguments.
 
 ## 2.2 Adding a new experimental device or coupling to a new forward Grad-Shafranov code
 The information needed to run GSFit comes from two sources:
 
-1. **[`python/gsfit/settings/`](python/gsfit/settings/)**: Contains parameters in JSON files, such as:
+1. **[`python/gsfit/settings/`](python/gsfit/settings/)**: Contains parameters in XML files, such as:
     * the maximum number of iterations,
     * which magnetic sensors to use in the reconstruction,
     * the degrees of freedom given to `p_prime` and `ff_prime`,
