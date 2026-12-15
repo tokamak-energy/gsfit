@@ -171,14 +171,15 @@ GSFit's inputs and results are held in IDSs (Interface Data Structures), from th
 Each IDS describes one part of the machine or of the plasma, for example `pf_active` holds the poloidal field coils, `magnetics` the magnetic sensors, and `equilibrium` the reconstructed equilibrium.
 GSFit's IDSs are Rust structs, generated from the Data Dictionary in [`rust/imas_rs/`](rust/imas_rs/), and they are read from Python through `gsfit_rs.imas`.
 
-<p>
-  <a href="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_light.svg"><kbd>☀️ Light</kbd></a>
-  <a href="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_dark.svg"><kbd>🌙 Dark</kbd></a>
-</p>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_dark.svg">
-  <img src="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_light.svg" alt="How GSFit's settings, Python database reader and Rust IDSs flow into a reconstructed equilibrium">
-</picture>
+<details name="code-flow-theme" open>
+<summary><b>Light</b></summary>
+<img src="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_light.svg" alt="How GSFit's settings, Python database reader and Rust IDSs flow into a reconstructed equilibrium">
+</details>
+
+<details name="code-flow-theme">
+<summary><b>Dark</b></summary>
+<img src="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_dark.svg" alt="How GSFit's settings, Python database reader and Rust IDSs flow into a reconstructed equilibrium">
+</details>
 
 The figure shows how the settings, the database reader and the IDSs flow into a reconstructed equilibrium, from left to right:
 * **XML settings**: each IDS has its own settings file, which `GSFIT_code_settings.xml` links to, e.g. [`pf_active/pf_active.xml`](python/gsfit/settings/default/pf_active/pf_active.xml) says where the PF coils' data is read from.
@@ -248,18 +249,23 @@ The settings are easiest to edit with the open-source [XML Form Editor](https://
 It uses the schemas to show each settings file as a form: settings are shown with their documentation and units, values are checked as you type, and the files linked from `GSFIT_code_settings.xml` can be searched and edited from one form.
 To use it, open a settings file and click **Open Form Editor to the Side** in the editor title bar, or right-click the file in the Explorer and choose **Open in Form Editor**.
 
-<p>
-  <a href="https://github.com/tokamak-energy/gsfit/blob/main/documentation/xml_form_editor/xml_form_editor_light.svg"><kbd>☀️ Light</kbd></a>
-  <a href="https://github.com/tokamak-energy/gsfit/blob/main/documentation/xml_form_editor/xml_form_editor_dark.svg"><kbd>🌙 Dark</kbd></a>
-</p>
+<details name="xml-form-editor-theme" open>
+<summary><b>Light</b></summary>
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tokamak-energy/gsfit/main/documentation/xml_form_editor/xml_form_editor_dark.svg">
-      <img src="https://raw.githubusercontent.com/tokamak-energy/gsfit/main/documentation/xml_form_editor/xml_form_editor_light.svg" width="800" alt="GSFit's settings, GSFIT_code_settings.xml, open in the XML Form Editor VS Code extension">
-    </picture>
+    <img src="https://raw.githubusercontent.com/tokamak-energy/gsfit/main/documentation/xml_form_editor/xml_form_editor_light.svg" width="800" alt="GSFit's settings, GSFIT_code_settings.xml, open in the XML Form Editor VS Code extension">
   </a>
 </p>
+</details>
+
+<details name="xml-form-editor-theme">
+<summary><b>Dark</b></summary>
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor">
+    <img src="https://raw.githubusercontent.com/tokamak-energy/gsfit/main/documentation/xml_form_editor/xml_form_editor_dark.svg" width="800" alt="GSFit's settings, GSFIT_code_settings.xml, open in the XML Form Editor VS Code extension">
+  </a>
+</p>
+</details>
 
 ### Initial plasma-current guess
 

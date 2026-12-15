@@ -22,9 +22,10 @@ The SVGs, which the README shows, keep their text as text instead, which the bro
 README's pictures of XML Form Editor are, as it is easier to read on screen than the thin strokes of Computer Modern (see `SVG_FONT_CSS`).
 So every line of text is in one font, and is centred, or aligned on one end, so that it is placed right whatever its width.
 
-The figure is drawn twice, in the colours of each `Palette`: a light version, on white, and a dark version, on the background of GitHub's dark
-theme, which the README shows when that is the reader's theme. In the dark version each tile is a dark tint of its colour, with its edge and icon
-in lighter shades of it, and its text and arrows are light grey, so that they stand out from the page as the light version's do from white.
+The figure is drawn twice, in the colours of each `Palette`: a light version, on white, which the README shows, and a dark version, on the
+background of GitHub's dark theme, which the README shows when the reader opens it. In the dark version each tile is a dark tint of its
+colour, with its edge and icon in lighter shades of it, and its text and arrows are light grey, so that they stand out from the page as the
+light version's do from white.
 
 Usage: python code_flow.py
 Needs only numpy and matplotlib.
