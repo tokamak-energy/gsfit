@@ -9,21 +9,27 @@ The input IDSs, and any optional IDSs, are added to the `equilibrium` IDS, which
 The database reader is written in Python, so that a reader for any database can be written, and the IDSs are Rust. Each database reader tile has
 a ".py" badge, in Python's blue and yellow, and each IDS tile a ".rs" badge, in Rust's red.
 
-This is how GSFit will work once the rewrite onto IMAS IDSs is complete, not how it works today.
-
 Each step is an icon on a tile, labelled underneath. There is a lane for each input IDS, then one lane which stands for any optional IDSs, and under
-them a lane for the `equilibrium` IDS, which the input and optional IDSs are copied into. An IDS is drawn as a tree, whose leaves are white when it
+them a lane for the `equilibrium` IDS, which the input and optional IDSs are copied into. An IDS is drawn as a tree, whose leaves are blank when it
 is empty, and half filled with its colour when it holds data.
-An IDS which is not filled has a white tile with a dashed edge, whose background is hatched when it is partially filled, as the `equilibrium` IDS is
-before it is solved. The optional IDSs' steps are faded, and their arrows are dotted. A faded step is drawn as it would be otherwise, and then all of
-it but its labels is blended towards white, so that its labels can still be read.
+An IDS which is not filled has a tile of the page's colour with a dashed edge, whose background is hatched when it is partially filled, as the
+`equilibrium` IDS is before it is solved. The optional IDSs' steps are faded, and their arrows are dotted. A faded step is drawn as it would be
+otherwise, and then all of it but its labels is blended towards the page's colour, so that its labels can still be read.
 Everything is laid out by hand in millimetres, on an axes which covers the whole figure.
 The text is set in the paper's caption font, Computer Modern, with the IDS and file names in its typewriter face, so the figure reads with the
 paper's other figures. The figure is the 153 millimetre \\textwidth set by the IOP class.
+The SVGs, which the README shows, keep their text as text instead, which the browser they are viewed in sets in that system's fonts, as the
+README's pictures of XML Form Editor are, as it is easier to read on screen than the thin strokes of Computer Modern (see `SVG_FONT_CSS`).
+So every line of text is in one font, and is centred, or aligned on one end, so that it is placed right whatever its width.
+
+The figure is drawn twice, in the colours of each `Palette`: a light version, on white, and a dark version, on the background of GitHub's dark
+theme, which the README shows when that is the reader's theme. In the dark version each tile is a dark tint of its colour, with its edge and icon
+in lighter shades of it, and its text and arrows are light grey, so that they stand out from the page as the light version's do from white.
 
 Usage: python code_flow.py
 Needs only numpy and matplotlib.
-Writes `code_flow.svg`, shown at `SVG_DISPLAY_SCALE` times the figure's size, into this script's directory.
+Writes `code_flow_light.svg` and `code_flow_dark.svg`, shown at `SVG_DISPLAY_SCALE` times the figure's size, and the light version, in
+Computer Modern, as `code_flow.png`, into this script's directory.
 """
 
 import re
@@ -36,6 +42,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import to_hex
 from matplotlib.colors import to_rgba
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
@@ -70,6 +77,18 @@ CAPTION_FONT = "cmr10"
 CAPTION_FONT_BOLD = "cmb10"
 CAPTION_FONT_ITALIC = "cmti10"
 TYPEWRITER_FONT = "cmtt10"
+# The SVGs, which the README shows, keep their text as text, which the browser they are viewed in sets in that system's fonts, in place of
+# Computer Modern, whose thin strokes are hard to read on screen, above all light on dark. These are the fonts which the README's pictures of
+# XML Form Editor are set in, VS Code's on Windows, macOS and Linux (see `FONT_VARIABLES` in `../xml_form_editor/xml_form_editor.py`)
+SANS_SERIF_CSS = "-apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif"
+MONOSPACE_CSS = "Consolas, Menlo, Monaco, 'Droid Sans Mono', 'DejaVu Sans Mono', monospace"
+# The CSS which each Computer Modern font's text is given in the SVGs
+SVG_FONT_CSS: dict[str, str] = {
+    CAPTION_FONT: f"font-family: {SANS_SERIF_CSS}",
+    CAPTION_FONT_BOLD: f"font-family: {SANS_SERIF_CSS}; font-weight: 600",
+    CAPTION_FONT_ITALIC: f"font-family: {SANS_SERIF_CSS}; font-style: italic",
+    TYPEWRITER_FONT: f"font-family: {MONOSPACE_CSS}",
+}
 BODY_FONT_SIZE = 5.8  # [point]
 SMALL_FONT_SIZE = 5.3  # [point]
 # The distance between the baselines of consecutive lines, as a multiple of the font size
@@ -88,14 +107,14 @@ TILE_LINE_WIDTH = 0.6  # [point]
 ICON_LINE_WIDTH = 0.5  # [point]
 # An empty IDS is drawn with a dashed edge, given as (dash, gap) in multiples of the line width
 EMPTY_DASH_PATTERN: tuple[float, float] = (4.0, 2.5)  # [dimensionless]
-# A partially filled IDS has its tile's background hatched, and its tree's leaves half filled. Both are the IDS's colour at this opacity over white,
-# drawn as the opaque colour which that makes, so that the hatch does not show through the leaves
+# A partially filled IDS has its tile's background hatched, and its tree's leaves half filled. Both are the IDS's colour at this opacity over the
+# tile's background, the page's colour, drawn as the opaque colour which that makes, so that the hatch does not show through the leaves
 PARTIAL_HATCH = "//"
 PARTIAL_HATCH_LINE_WIDTH = 0.5  # [point]
 PARTIAL_ALPHA = 0.5  # [dimensionless]
 # A filled IDS has its tree's leaves filled with the IDS's colour at this opacity, over its tile's tinted background
 FILLED_LEAF_ALPHA = 0.5  # [dimensionless]
-# An optional step is faded: all of it but its labels is blended this far towards white
+# An optional step is faded: all of it but its labels is blended this far towards the page's colour
 OPTIONAL_FADE_FRACTION = 0.6  # [dimensionless]
 # The labels under a tile start this far below it
 LABEL_GAP = 0.8  # [millimetre]
@@ -207,10 +226,73 @@ class Badge:
     text_color: str
 
 
+@dataclass(frozen=True)
+class Palette:
+    """
+    The colours of one version of the figure, which is drawn on a page of `page_color`.
+    """
+
+    name: str  # "light" or "dark", which the version's SVG is named by
+    # The figure's background. An IDS which is not filled has a tile of this colour, and an optional step is faded towards it
+    page_color: str
+    arrow_color: str
+    header_color: str
+    label_color: str
+    role_styles: dict[str, RoleStyle]
+
+
+def blend_over(color: str, alpha: float, background_color: str) -> tuple[float, float, float, float]:
+    """
+    :param color: A colour
+    :param alpha: Its opacity [dimensionless]
+    :param background_color: The colour it is over
+    :return: The opaque colour which `color` makes at opacity `alpha` over `background_color`, as (red, green, blue, alpha) [dimensionless]
+    """
+    red, green, blue, _ = to_rgba(color)
+    background_red, background_green, background_blue, _ = to_rgba(background_color)
+    return (
+        alpha * red + (1.0 - alpha) * background_red,
+        alpha * green + (1.0 - alpha) * background_green,
+        alpha * blue + (1.0 - alpha) * background_blue,
+        1.0,
+    )
+
+
+def fade_color(color: str | tuple[float, float, float, float], page_color: str) -> tuple[float, float, float, float]:
+    """
+    :param color: A colour, which may be partly transparent
+    :param page_color: The colour of the page the figure is drawn on
+    :return: `color` blended `OPTIONAL_FADE_FRACTION` of the way towards `page_color`, with the same opacity, as (red, green, blue, alpha)
+        [dimensionless]
+    """
+    red, green, blue, alpha = to_rgba(color)
+    page_red, page_green, page_blue, _ = to_rgba(page_color)
+    return (
+        red + OPTIONAL_FADE_FRACTION * (page_red - red),
+        green + OPTIONAL_FADE_FRACTION * (page_green - green),
+        blue + OPTIONAL_FADE_FRACTION * (page_blue - blue),
+        alpha,
+    )
+
+
+def make_dark_role_style(color: str, page_color: str) -> RoleStyle:
+    """
+    A tile's colours on a dark page: a dark tint of its colour, with its edge and icon in lighter shades of it, so that they stand out from the
+    page as the light version's darker shades do from white.
+
+    :param color: The tile's colour, which is its edge's colour in the light version
+    :param page_color: The colour of the dark page
+    :return: The tile's style
+    """
+    return RoleStyle(
+        edge_color=to_hex(blend_over(color, DARK_EDGE_ALPHA, "#ffffff")),
+        face_color=to_hex(blend_over(color, DARK_FACE_ALPHA, page_color)),
+        icon_edge_color=to_hex(blend_over(color, DARK_ICON_EDGE_ALPHA, "#ffffff")),
+        icon_face_color=to_hex(blend_over(color, DARK_ICON_FACE_ALPHA, page_color)),
+    )
+
+
 # --- The colours ---
-ARROW_COLOR = "#505050"
-HEADER_COLOR = "#555555"
-LABEL_COLOR = "#333333"
 # Python's own blue and yellow
 PYTHON_BLUE = "#3776ab"
 PYTHON_YELLOW = "#ffd43b"
@@ -221,7 +303,7 @@ PYTHON_BADGE = Badge(text=".py", face_color=PYTHON_BLUE, text_color=PYTHON_YELLO
 RUST_BADGE = Badge(text=".rs", face_color=RUST_RED, text_color="#ffffff")
 # Each IDS is in its own colour from Paul Tol's colour-blind safe "bright" scheme, the XML settings in grey and the database reader in amber.
 # The optional IDSs have no colour of their own, so they are in a darker grey, which still shows when faded
-ROLE_STYLES: dict[str, RoleStyle] = {
+LIGHT_ROLE_STYLES: dict[str, RoleStyle] = {
     "equilibrium": RoleStyle(edge_color="#aa3377", face_color="#f5e1ec", icon_edge_color="#882255", icon_face_color="#d99cc2"),
     "optional": RoleStyle(edge_color="#777777", face_color="#ececec", icon_edge_color="#555555", icon_face_color="#bbbbbb"),
     "pf_active": RoleStyle(edge_color="#c8465a", face_color="#fbe3e6", icon_edge_color="#a23447", icon_face_color="#ee8e9c"),
@@ -231,57 +313,68 @@ ROLE_STYLES: dict[str, RoleStyle] = {
     "tf": RoleStyle(edge_color="#228833", face_color="#ddf0e0", icon_edge_color="#1b6b29", icon_face_color="#7cc48a"),
     "wall": RoleStyle(edge_color="#3399bb", face_color="#dff3f9", icon_edge_color="#1f7699", icon_face_color="#9ad8ec"),
 }
+LIGHT_PALETTE = Palette(
+    name="light",
+    page_color="#ffffff",
+    arrow_color="#505050",
+    header_color="#555555",
+    label_color="#333333",
+    role_styles=LIGHT_ROLE_STYLES,
+)
+# The dark version is drawn on the background of GitHub's dark theme. Each tile's colours are made from its colour, the edge colour of its light
+# version, as that colour at these opacities: over the page for the tile and the icon's fill, which tints them, and over white for the edges,
+# which lightens them
+DARK_PAGE_COLOR = "#0d1117"
+DARK_FACE_ALPHA = 0.2  # [dimensionless]
+DARK_ICON_FACE_ALPHA = 0.6  # [dimensionless]
+DARK_EDGE_ALPHA = 0.8  # [dimensionless]
+DARK_ICON_EDGE_ALPHA = 0.55  # [dimensionless]
+DARK_ROLE_STYLES: dict[str, RoleStyle] = {}
+for role_name, light_role_style in LIGHT_ROLE_STYLES.items():
+    DARK_ROLE_STYLES[role_name] = make_dark_role_style(light_role_style.edge_color, DARK_PAGE_COLOR)
+# The text and arrows are light grey, about as far from the page as the light version's dark grey is from white
+DARK_PALETTE = Palette(
+    name="dark",
+    page_color=DARK_PAGE_COLOR,
+    arrow_color="#afafaf",
+    header_color="#aaaaaa",
+    label_color="#cccccc",
+    role_styles=DARK_ROLE_STYLES,
+)
 
 
-def make_white_tile_role_style(ids_name: str) -> RoleStyle:
+def make_unfilled_ids_role_style(ids_name: str, palette: Palette) -> RoleStyle:
     """
-    An IDS which is not filled, empty or partially filled, keeps its IDS's colour on its edge and icon, but its tile is white.
+    An IDS which is not filled, empty or partially filled, keeps its IDS's colour on its edge and icon, but its tile is the page's colour.
 
     :param ids_name: The IDS's name, or "optional" for the optional IDSs
-    :return: The style of the IDS's white tile
+    :param palette: The colours of the version of the figure being drawn
+    :return: The style of the IDS's tile
     """
-    ids_style = ROLE_STYLES[ids_name]
-    return RoleStyle(edge_color=ids_style.edge_color, face_color="#ffffff", icon_edge_color=ids_style.edge_color, icon_face_color="#ffffff")
-
-
-def blend_with_white(color: str, alpha: float) -> tuple[float, float, float, float]:
-    """
-    :param color: A colour
-    :param alpha: Its opacity [dimensionless]
-    :return: The opaque colour which `color` makes at opacity `alpha` over white, as (red, green, blue, alpha) [dimensionless]
-    """
-    red, green, blue, _ = to_rgba(color)
-    return (alpha * red + 1.0 - alpha, alpha * green + 1.0 - alpha, alpha * blue + 1.0 - alpha, 1.0)
-
-
-def fade_color(color: str | tuple[float, float, float, float]) -> tuple[float, float, float, float]:
-    """
-    :param color: A colour, which may be partly transparent
-    :return: `color` blended `OPTIONAL_FADE_FRACTION` of the way towards white, with the same opacity, as (red, green, blue, alpha) [dimensionless]
-    """
-    red, green, blue, alpha = to_rgba(color)
-    return (
-        red + OPTIONAL_FADE_FRACTION * (1.0 - red),
-        green + OPTIONAL_FADE_FRACTION * (1.0 - green),
-        blue + OPTIONAL_FADE_FRACTION * (1.0 - blue),
-        alpha,
+    ids_style = palette.role_styles[ids_name]
+    return RoleStyle(
+        edge_color=ids_style.edge_color,
+        face_color=palette.page_color,
+        icon_edge_color=ids_style.edge_color,
+        icon_face_color=palette.page_color,
     )
 
 
 # ======================================================================================================================================
 # Drawing primitives
 # ======================================================================================================================================
-def create_canvas(width: float, height: float) -> tuple[plt.Figure, plt.Axes]:
+def create_canvas(width: float, height: float, page_color: str) -> tuple[plt.Figure, plt.Axes]:
     """
     Make a figure whose axes run in millimetres from (0, 0) at the bottom left of the drawing, with `CANVAS_MARGIN` around it.
 
     :param width: The drawing's width, without the margin [millimetre]
     :param height: The drawing's height, without the margin [millimetre]
+    :param page_color: The figure's background
     :return: The figure and its axes
     """
     figure_width = width + 2.0 * CANVAS_MARGIN  # [millimetre]
     figure_height = height + 2.0 * CANVAS_MARGIN  # [millimetre]
-    fig = plt.figure(figsize=(figure_width / MILLIMETRE_PER_INCH, figure_height / MILLIMETRE_PER_INCH))
+    fig = plt.figure(figsize=(figure_width / MILLIMETRE_PER_INCH, figure_height / MILLIMETRE_PER_INCH), facecolor=page_color)
     ax = fig.add_axes((0.0, 0.0, 1.0, 1.0))
     ax.set_xlim(-CANVAS_MARGIN, width + CANVAS_MARGIN)
     ax.set_ylim(-CANVAS_MARGIN, height + CANVAS_MARGIN)
@@ -290,12 +383,13 @@ def create_canvas(width: float, height: float) -> tuple[plt.Figure, plt.Axes]:
 
 
 @contextmanager
-def fade_drawing(ax: plt.Axes) -> Iterator[None]:
+def fade_drawing(ax: plt.Axes, page_color: str) -> Iterator[None]:
     """
-    Fade everything drawn on the axes inside this context, by blending its colours towards white, which marks an optional step.
+    Fade everything drawn on the axes inside this context, by blending its colours towards the page's colour, which marks an optional step.
     The fade is applied once the step is drawn, so that a step is drawn by the same functions whether it is faded or not.
 
     :param ax: The axes being drawn on
+    :param page_color: The colour of the page the figure is drawn on
     """
     artists_before = set(ax.get_children())
     yield
@@ -303,12 +397,12 @@ def fade_drawing(ax: plt.Axes) -> Iterator[None]:
         if artist in artists_before:
             continue
         if isinstance(artist, Patch):
-            artist.set_facecolor(fade_color(artist.get_facecolor()))
-            artist.set_edgecolor(fade_color(artist.get_edgecolor()))
+            artist.set_facecolor(fade_color(artist.get_facecolor(), page_color))
+            artist.set_edgecolor(fade_color(artist.get_edgecolor(), page_color))
             if artist.get_hatch() is not None:
-                artist.set_hatchcolor(fade_color(artist.get_hatchcolor()))
+                artist.set_hatchcolor(fade_color(artist.get_hatchcolor(), page_color))
         elif isinstance(artist, Line2D | Text):
-            artist.set_color(fade_color(artist.get_color()))
+            artist.set_color(fade_color(artist.get_color(), page_color))
         else:
             raise TypeError(f"Cannot fade a {type(artist).__name__}")
 
@@ -319,17 +413,6 @@ def get_line_height(font_size: float) -> float:
     :return: The distance between the baselines of consecutive lines [millimetre]
     """
     return LINE_SPACING * font_size * MILLIMETRE_PER_POINT
-
-
-def get_text_width(text: str, font: str, size: float) -> float:
-    """
-    :param text: One line of text
-    :param font: The font name
-    :param size: The font size [point]
-    :return: The text's width, measured as matplotlib lays it out [millimetre]
-    """
-    text_width, _, _ = TEXT_TO_PATH.get_text_width_height_descent(text, FontProperties(family=font, size=size), ismath=False)  # [point]
-    return text_width * MILLIMETRE_PER_POINT
 
 
 def draw_text_line(
@@ -405,79 +488,36 @@ def draw_text_ink_centred(ax: plt.Axes, x: float, y: float, text: str, font: str
     ax.text(x, baseline_y, text, ha="center", va="baseline", fontname=font, fontsize=size, color=color, clip_on=False)
 
 
-def draw_text_segments(ax: plt.Axes, center_x: float, center_y: float, segments: list[tuple[str, str]], font: str, size: float) -> None:
+def draw_text_down(ax: plt.Axes, baseline_x: float, center_y: float, text: str, font: str, size: float, color: str) -> None:
     """
-    Write one line of text whose words are in different colours, centred on (`center_x`, `center_y`).
-    Each segment is placed after the one before it by its measured width and a space, so that the line reads as one.
-
-    :param ax: The axes to draw on
-    :param center_x: The line's horizontal centre [millimetre]
-    :param center_y: The middle of the line's capital letters [millimetre]
-    :param segments: The segments, from left to right, each as (text, colour), with no space at either end
-    :param font: The font name
-    :param size: The font size [point]
-    """
-    space_width = get_text_width("x x", font, size) - get_text_width("xx", font, size)  # [millimetre]
-    n_segment = len(segments)
-    segment_widths: list[float] = []  # [millimetre]
-    for i_segment in range(n_segment):
-        segment_widths.append(get_text_width(segments[i_segment][0], font, size))
-    line_width = sum(segment_widths) + (n_segment - 1) * space_width  # [millimetre]
-    segment_x = center_x - 0.5 * line_width  # [millimetre]
-    for i_segment in range(n_segment):
-        segment_text, segment_color = segments[i_segment]
-        draw_text_line(ax, segment_x, center_y, segment_text, font, size, segment_color, ha="left")
-        segment_x += segment_widths[i_segment] + space_width
-
-
-def draw_text_segments_down(
-    ax: plt.Axes,
-    baseline_x: float,
-    center_y: float,
-    segments: list[tuple[str, str]],
-    size: float,
-    color: str,
-) -> None:
-    """
-    Write one line of text, turned clockwise to read downwards, whose words are in different fonts, centred vertically on `center_y`.
+    Write one line of text, turned clockwise to read downwards, centred vertically on `center_y`.
     Turned clockwise, the tops of the letters face right, so its baseline runs down `baseline_x` with any descenders to its left.
-    Each segment is placed below the one before it by its measured width and a space, so that the line reads as one.
 
     :param ax: The axes to draw on
     :param baseline_x: The line's baseline [millimetre]
     :param center_y: The line's vertical centre [millimetre]
-    :param segments: The segments, from first to last, each as (text, font), with no space at either end
+    :param text: The text, one line
+    :param font: The font name
     :param size: The font size [point]
     :param color: The text colour
     """
-    space_width = get_text_width("x x", CAPTION_FONT, size) - get_text_width("xx", CAPTION_FONT, size)  # [millimetre]
-    n_segment = len(segments)
-    segment_widths: list[float] = []  # [millimetre]
-    for i_segment in range(n_segment):
-        segment_text, segment_font = segments[i_segment]
-        segment_widths.append(get_text_width(segment_text, segment_font, size))
-    line_length = sum(segment_widths) + (n_segment - 1) * space_width  # [millimetre]
-    segment_top = center_y + 0.5 * line_length  # [millimetre]
-    for i_segment in range(n_segment):
-        segment_text, segment_font = segments[i_segment]
-        # Anchored at the start of its baseline, which stays put as the text is turned
-        ax.text(
-            baseline_x,
-            segment_top,
-            segment_text,
-            rotation=-90.0,
-            rotation_mode="anchor",
-            ha="left",
-            va="baseline",
-            fontname=segment_font,
-            fontsize=size,
-            color=color,
-            clip_on=False,
-        )
-        segment_top -= segment_widths[i_segment] + space_width
+    # Anchored at the middle of its baseline, which stays put as the text is turned
+    ax.text(
+        baseline_x,
+        center_y,
+        text,
+        rotation=-90.0,
+        rotation_mode="anchor",
+        ha="center",
+        va="baseline",
+        fontname=font,
+        fontsize=size,
+        color=color,
+        clip_on=False,
+    )
 
 
-def draw_tile_labels(ax: plt.Axes, tile_center_x: float, tile_center_y: float, labels: list[TextItem]) -> None:
+def draw_tile_labels(ax: plt.Axes, tile_center_x: float, tile_center_y: float, labels: list[TextItem], color: str) -> None:
     """
     Write labels one under the other, under a tile and centred on it.
 
@@ -485,16 +525,17 @@ def draw_tile_labels(ax: plt.Axes, tile_center_x: float, tile_center_y: float, l
     :param tile_center_x: The tile's centre [millimetre]
     :param tile_center_y: The tile's centre [millimetre]
     :param labels: The labels, from the top down
+    :param color: The labels' colour
     """
     label_top = tile_center_y - 0.5 * TILE_SIZE - LABEL_GAP  # [millimetre]
     for label in labels:
         n_line = label.text.count("\n") + 1
         label_height = n_line * get_line_height(label.size)  # [millimetre]
-        draw_text_lines(ax, tile_center_x, label_top - 0.5 * label_height, label.text, label.font, label.size, LABEL_COLOR)
+        draw_text_lines(ax, tile_center_x, label_top - 0.5 * label_height, label.text, label.font, label.size, color)
         label_top -= label_height
 
 
-def draw_fill_label(ax: plt.Axes, x: float, tile_center_y: float, text: str, ha: str) -> None:
+def draw_fill_label(ax: plt.Axes, x: float, tile_center_y: float, text: str, ha: str, color: str) -> None:
     """
     Write how full an IDS is, above its tile, set like the column headers, which say how full the input lanes' IDSs are.
     Its last line is just above the tile, clear of the tile's badge, so a label over more lines reaches higher.
@@ -504,11 +545,12 @@ def draw_fill_label(ax: plt.Axes, x: float, tile_center_y: float, text: str, ha:
     :param tile_center_y: The tile's centre [millimetre]
     :param text: The label, which may run over several lines, split on "\\n"
     :param ha: Horizontal alignment
+    :param color: The label's colour, which is the column headers' colour
     """
     n_line = text.count("\n") + 1
     last_line_y = tile_center_y + 0.5 * TILE_SIZE + FILL_LABEL_ABOVE_TILE  # [millimetre]
     center_y = last_line_y + 0.5 * (n_line - 1) * get_line_height(BODY_FONT_SIZE)  # [millimetre]
-    draw_text_lines(ax, x, center_y, text, CAPTION_FONT_BOLD, BODY_FONT_SIZE, HEADER_COLOR, ha)
+    draw_text_lines(ax, x, center_y, text, CAPTION_FONT_BOLD, BODY_FONT_SIZE, color, ha)
 
 
 def make_rounded_polyline(points: list[tuple[float, float]], corner_radius: float) -> MatplotlibPath:
@@ -542,12 +584,13 @@ def make_rounded_polyline(points: list[tuple[float, float]], corner_radius: floa
     return MatplotlibPath(vertices, codes)
 
 
-def draw_arrow(ax: plt.Axes, points: list[tuple[float, float]], has_head: bool = True) -> None:
+def draw_arrow(ax: plt.Axes, points: list[tuple[float, float]], color: str, has_head: bool = True) -> None:
     """
     Draw an arrow through the points, with rounded corners and its head at the last point.
 
     :param ax: The axes to draw on
     :param points: The arrow's corners, from its tail to its head [millimetre]
+    :param color: The arrow's colour
     :param has_head: Whether to draw the head; a line which joins another arrow has none
     """
     arrow_style = f"-|>,head_length={ARROW_HEAD_LENGTH},head_width={ARROW_HEAD_WIDTH}" if has_head else "-"
@@ -555,7 +598,7 @@ def draw_arrow(ax: plt.Axes, points: list[tuple[float, float]], has_head: bool =
         path=make_rounded_polyline(points, ARROW_CORNER_RADIUS),
         arrowstyle=arrow_style,
         mutation_scale=ARROW_HEAD_SCALE,
-        color=ARROW_COLOR,
+        color=color,
         linewidth=ARROW_LINE_WIDTH,
         joinstyle="round",
         capstyle="butt",
@@ -567,12 +610,13 @@ def draw_arrow(ax: plt.Axes, points: list[tuple[float, float]], has_head: bool =
     ax.add_patch(arrow)
 
 
-def draw_dots(ax: plt.Axes, path: MatplotlibPath) -> None:
+def draw_dots(ax: plt.Axes, path: MatplotlibPath, color: str) -> None:
     """
     Draw round dots along a path, as close to `ARROW_DOT_SPACING` apart as a whole number of gaps allows, so that there is a dot at each end.
 
     :param ax: The axes to draw on
     :param path: The path, of straight lines and curves [millimetre]
+    :param color: The dots' colour
     """
     sample_points: list[np.ndarray] = []  # [millimetre]
     for bezier_segment, code in path.iter_bezier():
@@ -590,15 +634,16 @@ def draw_dots(ax: plt.Axes, path: MatplotlibPath) -> None:
     dot_xs = np.interp(dot_distances, path_distances, path_points[:, 0])  # [millimetre]
     dot_ys = np.interp(dot_distances, path_distances, path_points[:, 1])  # [millimetre]
     for i_dot in range(n_dot):
-        ax.add_patch(Circle((dot_xs[i_dot], dot_ys[i_dot]), ARROW_DOT_RADIUS, facecolor=ARROW_COLOR, edgecolor="none", clip_on=False))
+        ax.add_patch(Circle((dot_xs[i_dot], dot_ys[i_dot]), ARROW_DOT_RADIUS, facecolor=color, edgecolor="none", clip_on=False))
 
 
-def draw_dotted_arrow(ax: plt.Axes, points: list[tuple[float, float]]) -> None:
+def draw_dotted_arrow(ax: plt.Axes, points: list[tuple[float, float]], color: str) -> None:
     """
     Draw an arrow through the points as `draw_arrow` does, but with its line drawn as dots, which marks an optional step. Its head is solid.
 
     :param ax: The axes to draw on
     :param points: The arrow's corners, from its tail to its head [millimetre]
+    :param color: The arrow's colour
     """
     tip_x, tip_y = points[-1]
     before_tip_x, before_tip_y = points[-2]
@@ -609,11 +654,11 @@ def draw_dotted_arrow(ax: plt.Axes, points: list[tuple[float, float]]) -> None:
         float(tip_x - head_length * (tip_x - before_tip_x) / last_length),
         float(tip_y - head_length * (tip_y - before_tip_y) / last_length),
     )
-    draw_dots(ax, make_rounded_polyline(points[:-1] + [head_base], ARROW_CORNER_RADIUS))
-    draw_arrow(ax, [head_base, points[-1]])
+    draw_dots(ax, make_rounded_polyline(points[:-1] + [head_base], ARROW_CORNER_RADIUS), color)
+    draw_arrow(ax, [head_base, points[-1]], color)
 
 
-def draw_join(ax: plt.Axes, points: list[tuple[float, float]], direction: tuple[float, float], is_dotted: bool = False) -> None:
+def draw_join(ax: plt.Axes, points: list[tuple[float, float]], direction: tuple[float, float], color: str, is_dotted: bool = False) -> None:
     """
     Draw a line through the points which, at its last point, turns onto another arrow running in `direction`, and stops just after its
     rounded corner has joined it. Each of the arrows which merge is drawn once, so that no part of them is drawn on top of another,
@@ -623,6 +668,7 @@ def draw_join(ax: plt.Axes, points: list[tuple[float, float]], direction: tuple[
     :param ax: The axes to draw on
     :param points: The line's corners, the last of which is on the other arrow [millimetre]
     :param direction: The unit vector along which the other arrow runs, away from the last point [dimensionless]
+    :param color: The line's colour
     :param is_dotted: Whether to draw the line as dots, which marks an optional step
     """
     join_x, join_y = points[-1]
@@ -631,9 +677,9 @@ def draw_join(ax: plt.Axes, points: list[tuple[float, float]], direction: tuple[
     if is_dotted:
         join_path = make_rounded_polyline(points + [join_end], ARROW_CORNER_RADIUS)
         # Without its last straight line, which runs along the other arrow from the end of the rounded corner
-        draw_dots(ax, MatplotlibPath(join_path.vertices[:-1], join_path.codes[:-1]))
+        draw_dots(ax, MatplotlibPath(join_path.vertices[:-1], join_path.codes[:-1]), color)
     else:
-        draw_arrow(ax, points + [join_end], has_head=False)
+        draw_arrow(ax, points + [join_end], color, has_head=False)
 
 
 def draw_rounded_box(
@@ -682,14 +728,15 @@ def draw_rounded_box(
     ax.add_patch(patch)
 
 
-def draw_badge(ax: plt.Axes, tile_center_x: float, tile_center_y: float, badge: Badge) -> None:
+def draw_badge(ax: plt.Axes, tile_center_x: float, tile_center_y: float, badge: Badge, page_color: str) -> None:
     """
-    Draw a badge over the top right corner of a tile, with a white edge so that it stands clear of the tile's edge.
+    Draw a badge over the top right corner of a tile, with an edge of the page's colour so that it stands clear of the tile's edge.
 
     :param ax: The axes to draw on
     :param tile_center_x: The tile's centre [millimetre]
     :param tile_center_y: The tile's centre [millimetre]
     :param badge: The badge
+    :param page_color: The colour of the page the figure is drawn on
     """
     center_x = tile_center_x + 0.5 * TILE_SIZE - BADGE_INSET  # [millimetre]
     center_y = tile_center_y + 0.5 * TILE_SIZE - BADGE_INSET  # [millimetre]
@@ -701,7 +748,7 @@ def draw_badge(ax: plt.Axes, tile_center_x: float, tile_center_y: float, badge: 
         BADGE_HEIGHT,
         0.5 * BADGE_HEIGHT,
         badge.face_color,
-        "#ffffff",
+        page_color,
     )
     draw_text_ink_centred(ax, center_x, center_y, badge.text, TYPEWRITER_FONT, SMALL_FONT_SIZE, badge.text_color)
 
@@ -712,6 +759,7 @@ def draw_icon_tile(
     center_y: float,
     icon: IconItem,
     style: RoleStyle,
+    page_color: str,
     is_dashed: bool = False,
     is_hatched: bool = False,
     badge: Badge | None = None,
@@ -724,8 +772,10 @@ def draw_icon_tile(
     :param center_y: The tile's centre [millimetre]
     :param icon: The icon, drawn in the middle of the tile
     :param style: The tile's and icon's colours
+    :param page_color: The colour of the page the figure is drawn on, which edges the badge
     :param is_dashed: Whether to dash the tile's edge, which marks an IDS which is not filled: empty, or partially filled
-    :param is_hatched: Whether to hatch the tile's background, in its edge colour at `PARTIAL_ALPHA`, which marks a partially filled IDS
+    :param is_hatched: Whether to hatch the tile's background, in its edge colour at `PARTIAL_ALPHA` over its background, which marks a partially
+        filled IDS
     :param badge: The badge, which says what the step is written in
     """
     draw_rounded_box(
@@ -738,11 +788,11 @@ def draw_icon_tile(
         style.face_color,
         style.edge_color,
         is_dashed,
-        hatch_color=blend_with_white(style.edge_color, PARTIAL_ALPHA) if is_hatched else None,
+        hatch_color=blend_over(style.edge_color, PARTIAL_ALPHA, style.face_color) if is_hatched else None,
     )
     icon.draw(ax, center_x, center_y, icon.size, style)
     if badge is not None:
-        draw_badge(ax, center_x, center_y, badge)
+        draw_badge(ax, center_x, center_y, badge, page_color)
 
 
 # ======================================================================================================================================
@@ -869,8 +919,8 @@ def draw_ids_tree_icon(
 ) -> None:
     """
     A tree of nodes, as an IDS is a tree of data: a root, and three leaves, which show how full the IDS is.
-    The leaves are white when it is empty, and half filled with its colour when it is partially filled or filled. The edges of the leaves, and the
-    root, are always the full colour.
+    The leaves are blank, the tile's colour, when it is empty, and half filled with its colour when it is partially filled or filled. The edges
+    of the leaves, and the root, are always the full colour.
     It is drawn in its tile's edge colour, which is the IDS's own colour, so that an IDS's tree is the same colour however full it is.
     """
     ids_color = style.edge_color
@@ -887,7 +937,7 @@ def draw_ids_tree_icon(
             leaf_face_color = to_rgba(style.face_color)
         case "partial":
             # Opaque, so that the hatched background of a partially filled IDS's tile does not show through the leaves
-            leaf_face_color = blend_with_white(ids_color, PARTIAL_ALPHA)
+            leaf_face_color = blend_over(ids_color, PARTIAL_ALPHA, style.face_color)
         case "filled":
             leaf_face_color = to_rgba(ids_color, FILLED_LEAF_ALPHA)
         case _:
@@ -969,47 +1019,55 @@ def draw_equilibrium_icon(ax: plt.Axes, center_x: float, center_y: float, size: 
 # ======================================================================================================================================
 # The figure
 # ======================================================================================================================================
-def draw_headers(ax: plt.Axes, header_y: float) -> None:
+def draw_headers(ax: plt.Axes, header_y: float, color: str) -> None:
     """
-    Write the input lanes' column headers, with the "Python" of the database reader's in Python's blue.
+    Write the input lanes' column headers, each centred on its column.
 
     :param ax: The axes to draw on
     :param header_y: The middle of the headers [millimetre]
+    :param color: The headers' colour
     """
-    column_headers: list[list[tuple[str, str]]] = [
-        [("XML settings", HEADER_COLOR)],
-        [("Empty IDS", HEADER_COLOR)],
-        [("Database reader", HEADER_COLOR)],
-        [("Filled IDS", HEADER_COLOR)],
-    ]
-    for i_column in range(len(column_headers)):
-        draw_text_segments(ax, INPUT_COLUMN_XS[i_column], header_y, column_headers[i_column], CAPTION_FONT_BOLD, BODY_FONT_SIZE)
+    column_headers: list[str] = ["XML settings", "Empty IDS", "Database reader", "Filled IDS"]
+    n_column = len(column_headers)
+    for i_column in range(n_column):
+        draw_text_line(ax, INPUT_COLUMN_XS[i_column], header_y, column_headers[i_column], CAPTION_FONT_BOLD, BODY_FONT_SIZE, color)
 
 
-def draw_input_lane(ax: plt.Axes, lane_y: float, ids_name: str, is_dotted: bool = False) -> None:
+def draw_input_lane(ax: plt.Axes, lane_y: float, ids_name: str, palette: Palette, is_dotted: bool = False) -> None:
     """
     Draw one input lane's tiles, XML settings -> empty IDS -> database reader -> filled IDS, and the arrows between them, but not their labels.
 
     :param ax: The axes to draw on
     :param lane_y: The tiles' vertical centre [millimetre]
     :param ids_name: The lane's IDS's name, or "optional" for the optional IDSs, which sets the colour its IDSs are drawn in
+    :param palette: The colours of the version of the figure being drawn
     :param is_dotted: Whether to draw the arrows as dots, which marks an optional step
     """
     settings_x, empty_x, reader_x, filled_x = INPUT_COLUMN_XS  # [millimetre]
-    draw_icon_tile(ax, settings_x, lane_y, IconItem(draw_xml_icon, ICON_SIZE), ROLE_STYLES["settings"])
-    draw_icon_tile(ax, empty_x, lane_y, IconItem(draw_empty_ids_icon, ICON_SIZE), make_white_tile_role_style(ids_name), is_dashed=True, badge=RUST_BADGE)
-    draw_icon_tile(ax, reader_x, lane_y, IconItem(draw_database_icon, ICON_SIZE), ROLE_STYLES["reader"], badge=PYTHON_BADGE)
-    draw_icon_tile(ax, filled_x, lane_y, IconItem(draw_filled_ids_icon, ICON_SIZE), ROLE_STYLES[ids_name], badge=RUST_BADGE)
+    page_color = palette.page_color
+    draw_icon_tile(ax, settings_x, lane_y, IconItem(draw_xml_icon, ICON_SIZE), palette.role_styles["settings"], page_color)
+    draw_icon_tile(
+        ax,
+        empty_x,
+        lane_y,
+        IconItem(draw_empty_ids_icon, ICON_SIZE),
+        make_unfilled_ids_role_style(ids_name, palette),
+        page_color,
+        is_dashed=True,
+        badge=RUST_BADGE,
+    )
+    draw_icon_tile(ax, reader_x, lane_y, IconItem(draw_database_icon, ICON_SIZE), palette.role_styles["reader"], page_color, badge=PYTHON_BADGE)
+    draw_icon_tile(ax, filled_x, lane_y, IconItem(draw_filled_ids_icon, ICON_SIZE), palette.role_styles[ids_name], page_color, badge=RUST_BADGE)
     n_column = len(INPUT_COLUMN_XS)
     for i_column in range(n_column - 1):
         arrow_points = [(INPUT_COLUMN_XS[i_column] + ARROW_CLEARANCE, lane_y), (INPUT_COLUMN_XS[i_column + 1] - ARROW_CLEARANCE, lane_y)]  # [millimetre]
         if is_dotted:
-            draw_dotted_arrow(ax, arrow_points)
+            draw_dotted_arrow(ax, arrow_points, palette.arrow_color)
         else:
-            draw_arrow(ax, arrow_points)
+            draw_arrow(ax, arrow_points, palette.arrow_color)
 
 
-def draw_input_lane_labels(ax: plt.Axes, lane_y: float, settings_label: TextItem, ids_label: TextItem) -> None:
+def draw_input_lane_labels(ax: plt.Axes, lane_y: float, settings_label: TextItem, ids_label: TextItem, color: str) -> None:
     """
     Label one input lane's XML settings, and its empty and filled IDSs. The database reader is labelled by its column's header alone.
 
@@ -1017,41 +1075,44 @@ def draw_input_lane_labels(ax: plt.Axes, lane_y: float, settings_label: TextItem
     :param lane_y: The tiles' vertical centre [millimetre]
     :param settings_label: The XML settings' label
     :param ids_label: The empty and filled IDSs' label
+    :param color: The labels' colour
     """
     settings_x, empty_x, _, filled_x = INPUT_COLUMN_XS  # [millimetre]
-    draw_tile_labels(ax, settings_x, lane_y, [settings_label])
-    draw_tile_labels(ax, empty_x, lane_y, [ids_label])
-    draw_tile_labels(ax, filled_x, lane_y, [ids_label])
+    draw_tile_labels(ax, settings_x, lane_y, [settings_label], color)
+    draw_tile_labels(ax, empty_x, lane_y, [ids_label], color)
+    draw_tile_labels(ax, filled_x, lane_y, [ids_label], color)
 
 
-def draw_input_lanes(ax: plt.Axes, lane_ys: list[float]) -> None:
+def draw_input_lanes(ax: plt.Axes, lane_ys: list[float], palette: Palette) -> None:
     """
     Draw the input IDSs' lanes: XML settings -> empty IDS -> database reader -> filled IDS, each step a labelled tile.
 
     :param ax: The axes to draw on
     :param lane_ys: The tiles' vertical centre in each input lane, from the top down [millimetre]
+    :param palette: The colours of the version of the figure being drawn
     """
     n_lane = len(lane_ys)
     for i_lane in range(n_lane):
         ids_name = INPUT_IDS_NAMES[i_lane]
-        draw_input_lane(ax, lane_ys[i_lane], ids_name)
-        draw_input_lane_labels(ax, lane_ys[i_lane], TextItem(f"{ids_name}.xml", TYPEWRITER_FONT), TextItem(ids_name, TYPEWRITER_FONT))
+        draw_input_lane(ax, lane_ys[i_lane], ids_name, palette)
+        draw_input_lane_labels(ax, lane_ys[i_lane], TextItem(f"{ids_name}.xml", TYPEWRITER_FONT), TextItem(ids_name, TYPEWRITER_FONT), palette.label_color)
 
 
-def draw_optional_lane(ax: plt.Axes, lane_y: float) -> None:
+def draw_optional_lane(ax: plt.Axes, lane_y: float, palette: Palette) -> None:
     """
     Draw the optional IDSs' lane, under the input lanes. It is drawn as an input lane is, but faded and with dotted arrows, as its steps are optional.
     Its labels are not faded, so that they can still be read.
 
     :param ax: The axes to draw on
     :param lane_y: The tiles' vertical centre [millimetre]
+    :param palette: The colours of the version of the figure being drawn
     """
-    with fade_drawing(ax):
-        draw_input_lane(ax, lane_y, "optional", is_dotted=True)
-    draw_input_lane_labels(ax, lane_y, TextItem(OPTIONAL_SETTINGS_LABEL, TYPEWRITER_FONT), TextItem(OPTIONAL_IDS_LABEL))
+    with fade_drawing(ax, palette.page_color):
+        draw_input_lane(ax, lane_y, "optional", palette, is_dotted=True)
+    draw_input_lane_labels(ax, lane_y, TextItem(OPTIONAL_SETTINGS_LABEL, TYPEWRITER_FONT), TextItem(OPTIONAL_IDS_LABEL), palette.label_color)
 
 
-def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: float, equilibrium_y: float) -> None:
+def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: float, equilibrium_y: float, palette: Palette) -> None:
     """
     Draw the `equilibrium` lane under the input lanes: XML settings -> empty IDS -> partially filled `equilibrium` IDS -> solve -> solved IDS.
     The input IDSs are copied into the `equilibrium` IDS along one arrow from above, which they each join with a label of what they give it.
@@ -1061,47 +1122,60 @@ def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: f
     :param lane_ys: The tiles' vertical centre in each input lane, from the top down [millimetre]
     :param optional_lane_y: The tiles' vertical centre in the optional IDSs' lane [millimetre]
     :param equilibrium_y: The tiles' vertical centre in the `equilibrium` lane [millimetre]
+    :param palette: The colours of the version of the figure being drawn
     """
     settings_x, empty_x = INPUT_COLUMN_XS[0], INPUT_COLUMN_XS[1]  # [millimetre]
     equilibrium_x, solve_x, solved_x = EQUILIBRIUM_COLUMN_XS  # [millimetre]
-    draw_icon_tile(ax, settings_x, equilibrium_y, IconItem(draw_xml_icon, ICON_SIZE), ROLE_STYLES["settings"])
+    page_color = palette.page_color
+    label_color = palette.label_color
+    draw_icon_tile(ax, settings_x, equilibrium_y, IconItem(draw_xml_icon, ICON_SIZE), palette.role_styles["settings"], page_color)
     draw_icon_tile(
         ax,
         empty_x,
         equilibrium_y,
         IconItem(draw_empty_ids_icon, ICON_SIZE),
-        make_white_tile_role_style("equilibrium"),
+        make_unfilled_ids_role_style("equilibrium", palette),
+        page_color,
         is_dashed=True,
         badge=RUST_BADGE,
     )
     # Partially filled: the input IDSs are copied into it, but it is not solved yet. Like the empty IDS before it, it is not filled,
-    # so it has a white tile with a dashed edge, but its background is hatched
+    # so it has a tile of the page's colour with a dashed edge, but its background is hatched
     draw_icon_tile(
         ax,
         equilibrium_x,
         equilibrium_y,
         IconItem(draw_partially_filled_ids_icon, ICON_SIZE),
-        make_white_tile_role_style("equilibrium"),
+        make_unfilled_ids_role_style("equilibrium", palette),
+        page_color,
         is_dashed=True,
         is_hatched=True,
         badge=RUST_BADGE,
     )
-    draw_icon_tile(ax, solve_x, equilibrium_y, IconItem(draw_gear_icon, ICON_SIZE), ROLE_STYLES["solve"])
-    draw_icon_tile(ax, solved_x, equilibrium_y, IconItem(draw_equilibrium_icon, 7.0), ROLE_STYLES["equilibrium"], badge=RUST_BADGE)
+    draw_icon_tile(ax, solve_x, equilibrium_y, IconItem(draw_gear_icon, ICON_SIZE), palette.role_styles["solve"], page_color)
+    draw_icon_tile(ax, solved_x, equilibrium_y, IconItem(draw_equilibrium_icon, 7.0), palette.role_styles["equilibrium"], page_color, badge=RUST_BADGE)
     draw_tile_labels(
-        ax, settings_x, equilibrium_y, [TextItem("equilibrium.xml", TYPEWRITER_FONT), TextItem(EQUILIBRIUM_SETTINGS_SUMMARY, size=SMALL_FONT_SIZE)]
+        ax,
+        settings_x,
+        equilibrium_y,
+        [TextItem("equilibrium.xml", TYPEWRITER_FONT), TextItem(EQUILIBRIUM_SETTINGS_SUMMARY, size=SMALL_FONT_SIZE)],
+        label_color,
     )
-    draw_tile_labels(ax, empty_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)])
-    draw_tile_labels(ax, equilibrium_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)])
-    draw_tile_labels(ax, solve_x, equilibrium_y, [TextItem("Solve", CAPTION_FONT_BOLD)])
-    draw_tile_labels(ax, solved_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)])
+    draw_tile_labels(ax, empty_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)], label_color)
+    draw_tile_labels(ax, equilibrium_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)], label_color)
+    draw_tile_labels(ax, solve_x, equilibrium_y, [TextItem("Solve", CAPTION_FONT_BOLD)], label_color)
+    draw_tile_labels(ax, solved_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)], label_color)
     # The partially filled and solved IDSs say how full they are above their tiles, as the column headers do for the input lanes' IDSs.
     # The partially filled IDS's label is to the right of the arrow which comes down into the middle of its tile, and the solved IDS's is centred
-    draw_fill_label(ax, equilibrium_x + PARTIALLY_FILLED_LABEL_ARROW_GAP, equilibrium_y, "Partially\nfilled IDS", ha="left")
-    draw_fill_label(ax, solved_x, equilibrium_y, "Filled IDS", ha="center")
+    draw_fill_label(ax, equilibrium_x + PARTIALLY_FILLED_LABEL_ARROW_GAP, equilibrium_y, "Partially\nfilled IDS", "left", palette.header_color)
+    draw_fill_label(ax, solved_x, equilibrium_y, "Filled IDS", "center", palette.header_color)
     lane_xs = [settings_x, empty_x, equilibrium_x, solve_x, solved_x]  # [millimetre]
     for i_column in range(len(lane_xs) - 1):
-        draw_arrow(ax, [(lane_xs[i_column] + ARROW_CLEARANCE, equilibrium_y), (lane_xs[i_column + 1] - ARROW_CLEARANCE, equilibrium_y)])
+        draw_arrow(
+            ax,
+            [(lane_xs[i_column] + ARROW_CLEARANCE, equilibrium_y), (lane_xs[i_column + 1] - ARROW_CLEARANCE, equilibrium_y)],
+            palette.arrow_color,
+        )
 
     # --- The input IDSs, each turning down onto one arrow into the `equilibrium` IDS, and labelled with what it gives it ---
     filled_right = INPUT_COLUMN_XS[3] + ARROW_CLEARANCE  # [millimetre]
@@ -1109,72 +1183,84 @@ def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: f
     label_x = 0.5 * (filled_right + equilibrium_x) - 0.6  # [millimetre]
     for i_lane in range(len(lane_ys)):
         lane_y = lane_ys[i_lane]  # [millimetre]
-        draw_join(ax, [(filled_right, lane_y), (equilibrium_x, lane_y)], (0.0, -1.0))
+        draw_join(ax, [(filled_right, lane_y), (equilibrium_x, lane_y)], (0.0, -1.0), palette.arrow_color)
         label = EQUILIBRIUM_INPUT_LABELS[INPUT_IDS_NAMES[i_lane]]
-        draw_text_line(ax, label_x, lane_y + ARROW_LABEL_OFFSET, label, CAPTION_FONT_ITALIC, SMALL_FONT_SIZE, LABEL_COLOR)
-    with fade_drawing(ax):
-        draw_join(ax, [(filled_right, optional_lane_y), (equilibrium_x, optional_lane_y)], (0.0, -1.0), is_dotted=True)
-    draw_text_line(ax, label_x, optional_lane_y + ARROW_LABEL_OFFSET, OPTIONAL_EQUILIBRIUM_INPUT_LABEL, CAPTION_FONT_ITALIC, SMALL_FONT_SIZE, LABEL_COLOR)
+        draw_text_line(ax, label_x, lane_y + ARROW_LABEL_OFFSET, label, CAPTION_FONT_ITALIC, SMALL_FONT_SIZE, label_color)
+    with fade_drawing(ax, page_color):
+        draw_join(ax, [(filled_right, optional_lane_y), (equilibrium_x, optional_lane_y)], (0.0, -1.0), palette.arrow_color, is_dotted=True)
+    draw_text_line(ax, label_x, optional_lane_y + ARROW_LABEL_OFFSET, OPTIONAL_EQUILIBRIUM_INPUT_LABEL, CAPTION_FONT_ITALIC, SMALL_FONT_SIZE, label_color)
     # The arrow starts where the top lane's line has turned onto it, and is labelled down its right-hand side, centred on it
     merge_top_y = lane_ys[0] - ARROW_CORNER_RADIUS  # [millimetre]
     merge_bottom_y = equilibrium_y + ARROW_CLEARANCE  # [millimetre]
-    draw_arrow(ax, [(equilibrium_x, merge_top_y), (equilibrium_x, merge_bottom_y)])
-    draw_text_segments_down(
+    draw_arrow(ax, [(equilibrium_x, merge_top_y), (equilibrium_x, merge_bottom_y)], palette.arrow_color)
+    # In one font, as the SVG's text is set in the fonts of the system it is viewed in, whose widths are not known here, so words in different
+    # fonts could not be placed one after the other
+    draw_text_down(
         ax,
         equilibrium_x + MERGE_LABEL_GAP,
         0.5 * (lane_ys[0] + merge_bottom_y),
-        [("Copy into", CAPTION_FONT), ("equilibrium", TYPEWRITER_FONT), ("IDS", CAPTION_FONT)],
+        "Copy into equilibrium IDS",
+        CAPTION_FONT,
         BODY_FONT_SIZE,
-        LABEL_COLOR,
+        label_color,
     )
 
 
-def plot_code_flow() -> plt.Figure:
+def plot_code_flow(palette: Palette) -> plt.Figure:
     """
     The input lanes, the optional IDSs' lane under them, and the `equilibrium` lane underneath.
 
+    :param palette: The colours of the version of the figure to draw
     :return: The figure
     """
     width = TEXT_WIDTH - 2.0 * CANVAS_MARGIN  # [millimetre]
     n_lane = len(INPUT_IDS_NAMES)
     # The input lanes, and the optional IDSs' lane, which is as tall
     height = HEADER_HEIGHT + (n_lane + 1) * LANE_HEIGHT + EQUILIBRIUM_LANE_GAP + EQUILIBRIUM_LANE_HEIGHT  # [millimetre]
-    fig, ax = create_canvas(width, height)
+    fig, ax = create_canvas(width, height, palette.page_color)
     lane_ys: list[float] = []  # [millimetre]
     for i_lane in range(n_lane):
         lane_ys.append(height - HEADER_HEIGHT - TILE_CENTER_BELOW_LANE_TOP - i_lane * LANE_HEIGHT)
     optional_lane_y = lane_ys[-1] - LANE_HEIGHT  # [millimetre]
     equilibrium_y = EQUILIBRIUM_LANE_HEIGHT - TILE_CENTER_BELOW_LANE_TOP  # [millimetre]
-    draw_headers(ax, height - 0.5 * HEADER_HEIGHT)
-    draw_input_lanes(ax, lane_ys)
-    draw_optional_lane(ax, optional_lane_y)
-    draw_equilibrium_lane(ax, lane_ys, optional_lane_y, equilibrium_y)
+    draw_headers(ax, height - 0.5 * HEADER_HEIGHT, palette.header_color)
+    draw_input_lanes(ax, lane_ys, palette)
+    draw_optional_lane(ax, optional_lane_y, palette)
+    draw_equilibrium_lane(ax, lane_ys, optional_lane_y, equilibrium_y, palette)
     return fig
 
 
 plt.rcParams["font.family"] = "serif"
 plt.rcParams["font.serif"] = [CAPTION_FONT]
-# The text is saved as paths, so the SVG looks the same on a machine without the Computer Modern fonts
-plt.rcParams["svg.fonttype"] = "path"
+# The SVGs' text is kept as text, to be set in the fonts of `SVG_FONT_CSS`
+plt.rcParams["svg.fonttype"] = "none"
 # The SVG's element IDs are otherwise random, which would change the file every time it is made
 plt.rcParams["svg.hashsalt"] = "gsfit_code_flow"
 
 
 if __name__ == "__main__":
-    fig = plot_code_flow()
-    figure_path = Path(__file__).resolve().parent / "code_flow.svg"
-    # No date, so the SVG only changes when the figure does
-    fig.savefig(figure_path, metadata={"Date": None})
-    # Enlarge the size the SVG is shown at, by scaling the `width` and `height` which matplotlib writes on its root `<svg>` tag
-    svg_text: str = figure_path.read_text()
-    svg_size_match: re.Match[str] | None = re.search('width="([0-9.]+)pt" height="([0-9.]+)pt"', svg_text)
-    if svg_size_match is None:
-        raise ValueError(f"no `width` and `height` in points found in {figure_path}")
-    svg_width: float = float(svg_size_match.group(1)) * SVG_DISPLAY_SCALE  # [point]
-    svg_height: float = float(svg_size_match.group(2)) * SVG_DISPLAY_SCALE  # [point]
-    svg_text = svg_text[: svg_size_match.start()] + f'width="{svg_width:f}pt" height="{svg_height:f}pt"' + svg_text[svg_size_match.end() :]
-    figure_path.write_text(svg_text)
-    print(f"saved {figure_path}")
-    # Save to PNG
-    figure_path = Path(__file__).resolve().parent / "code_flow.png"
-    fig.savefig(figure_path, dpi=400)
+    script_directory = Path(__file__).resolve().parent
+    for palette in [LIGHT_PALETTE, DARK_PALETTE]:
+        fig = plot_code_flow(palette)
+        figure_path = script_directory / f"code_flow_{palette.name}.svg"
+        # No date, so the SVG only changes when the figure does
+        fig.savefig(figure_path, metadata={"Date": None})
+        # Enlarge the size the SVG is shown at, by scaling the `width` and `height` which matplotlib writes on its root `<svg>` tag
+        svg_text: str = figure_path.read_text()
+        svg_size_match: re.Match[str] | None = re.search('width="([0-9.]+)pt" height="([0-9.]+)pt"', svg_text)
+        if svg_size_match is None:
+            raise ValueError(f"no `width` and `height` in points found in {figure_path}")
+        svg_width: float = float(svg_size_match.group(1)) * SVG_DISPLAY_SCALE  # [point]
+        svg_height: float = float(svg_size_match.group(2)) * SVG_DISPLAY_SCALE  # [point]
+        svg_text = svg_text[: svg_size_match.start()] + f'width="{svg_width:f}pt" height="{svg_height:f}pt"' + svg_text[svg_size_match.end() :]
+        # Set the text in the fonts of the system the SVG is viewed in, in place of Computer Modern, which matplotlib writes as `font-family: 'cmr10'`
+        for computer_modern_font, font_css in SVG_FONT_CSS.items():
+            svg_text = svg_text.replace(f"font-family: '{computer_modern_font}'", font_css)
+        if "font-family: '" in svg_text:
+            raise ValueError(f"text in a font with no CSS in `SVG_FONT_CSS` found in {figure_path}")
+        figure_path.write_text(svg_text)
+        print(f"saved {figure_path}")
+        # Save the light version to PNG
+        if palette.name == "light":
+            fig.savefig(script_directory / "code_flow.png", dpi=400)
+        plt.close(fig)

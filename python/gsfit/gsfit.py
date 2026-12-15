@@ -18,7 +18,7 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
     Example usage:
     ```python
     # Note, this example will only run inside Tokamak Energy's network
-    # This is a reproducton of `examples/example_01_st40_with_experimental_data.py`
+    # This is a simplified version of `examples/example_01__st40__experimental_data__magnetics_only.py`
 
     from gsfit import Gsfit
 

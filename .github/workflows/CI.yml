@@ -280,12 +280,13 @@ jobs:
 
       - name: Draw the code flow figure
         run: |
-          # `code_flow.svg` is not committed, so it is drawn here and published to GitHub Pages with the coverage reports.
+          # The code flow figure is not committed, so it is drawn here, in its light and dark versions, and published to GitHub Pages with the
+          # coverage reports.
           # It only needs numpy and matplotlib, which are installed here, as the Python coverage, which installs GSFit with them, is commented out
           uv pip install matplotlib numpy
           python documentation/code_flow/code_flow.py
           mkdir -p pages/code_flow
-          cp documentation/code_flow/code_flow.svg pages/code_flow/code_flow.svg
+          cp documentation/code_flow/code_flow_light.svg documentation/code_flow/code_flow_dark.svg pages/code_flow/
       - name: Upload coverage report to Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

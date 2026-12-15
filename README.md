@@ -43,7 +43,7 @@ For more information, the official [Rust book](https://doc.rust-lang.org/stable/
 
 Python is ubiquitous within the fusion industry.
 Using Python allows easy integration into existing workflows. For example, in
-[examples/example_02_mastu_with_synthetic_data_from_freegsnke.ipynb](examples/example_02_mastu_with_synthetic_data_from_freegsnke.ipynb), we reconstruct an equilibrium using synthetic "measured" data produced by the open source forward Grad-Shafranov solver [FreeGSNKE](https://github.com/FusionComputingLab/freegsnke).
+[examples/example_02__mastu__freegsnke_data.ipynb](examples/example_02__mastu__freegsnke_data.ipynb), we reconstruct an equilibrium using synthetic "measured" data produced by the open source forward Grad-Shafranov solver [FreeGSNKE](https://github.com/FusionComputingLab/freegsnke).
 
 # 1. Installation and environment
 
@@ -130,67 +130,103 @@ uv pip install --reinstall --editable .
 uv pip install --reinstall --editable .[dev]
 ```
 
-## 1.6 IDE
-[VS Code](https://code.visualstudio.com/) is the recommended IDE for GSFit.
+# 2. What GSFit can do
 
-A particularly useful extension is [`rust-analyzer`](https://github.com/rust-lang/rust-analyzer), which *"is a part of a larger rls-2.0 effort to create excellent IDE support for Rust."*
+## 2.1 Equilibrium reconstruction
 
-Another useful extension is [XML Form Editor](https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor), which opens GSFit's settings files as forms, see [section 2.1](#21-initialisation).
+## 2.2 Forward (predictive) Grad-Shafranov solving
 
-The [`PyO3`](https://crates.io/crates/pyo3) crate requires Python>=3.7.
-On machines where the `python3` command links to an unsupported Python version, you can change the following file: `~/.vscode-server/data/Machine/settings.json` to point to your desired Python's "standard library files", which will be <ins>**similar**</ins> to:
-```json
-{
-    "rust-analyzer.server.extraEnv": {
-        "PYO3_CROSS_LIB_DIR": "/home/<user.name>/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib"
-    }
-}
-```
-and Python's "standard library files" directory can be found by:
-```shell
-python -c "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"
-```
+## 2.3 Analytic solutions to the Grad-Shafranov equation
 
-# 2. GSFit program layout and flow
-![Code flow](https://tokamak-energy.github.io/gsfit/code_flow/code_flow.svg)
+## 2.4 Benchmarks against FreeGS and FreeGSNKE
 
-## 2.1 Initialisation
+## 2.5 Diagnostics and constraints
+
+## 2.6 Source functions and degrees of freedom
+
+## 2.7 Vacuum fields and circuit equations
+
+# 3. How GSFit works
+GSFit's inputs and results are held in IDSs (Interface Data Structures), from the [IMAS Data Dictionary](https://github.com/iterorganization/IMAS-Data-Dictionary).
+Each IDS describes one part of the machine or of the plasma, for example `pf_active` holds the poloidal field coils, `magnetics` the magnetic sensors, and `equilibrium` the reconstructed equilibrium.
+GSFit's IDSs are Rust structs, generated from the Data Dictionary in [`rust/imas_rs/`](rust/imas_rs/), and they are read from Python through `gsfit_rs.imas`.
+
+<p>
+  <a href="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_light.svg"><kbd>☀️ Light</kbd></a>
+  <a href="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_dark.svg"><kbd>🌙 Dark</kbd></a>
+</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_dark.svg">
+  <img src="https://tokamak-energy.github.io/gsfit/code_flow/code_flow_light.svg" alt="How GSFit's settings, Python database reader and Rust IDSs flow into a reconstructed equilibrium">
+</picture>
+
+The figure shows how the settings, the database reader and the IDSs flow into a reconstructed equilibrium, from left to right:
+* **XML settings**: each IDS has its own settings file, which `GSFIT_code_settings.xml` links to, e.g. [`pf_active/pf_active.xml`](python/gsfit/settings/default/pf_active/pf_active.xml) says where the PF coils' data is read from.
+* **Empty IDS**: each IDS is made from its settings, which it records in its `code/parameters`.
+* **Database reader**: the `database_reader` fills each IDS from a database, e.g. ST40's MDSplus trees, or from a FreeGS or FreeGSNKE simulation.
+  The database reader is written in Python (the `.py` badge), so that a reader for any database can be written, and the IDSs are Rust (the `.rs` badge).
+* **Filled IDS**: `pf_active`, `tf` and `wall`, which give the coil currents, the vacuum toroidal field and the limiter, are the minimum GSFit needs.
+  Optional IDSs, such as `magnetics`, which GSFit can use but does not need, are read in the same way.
+* **`equilibrium` IDS**: its own settings say which magnetic sensors to use, the numerical grid, and which time-slices to reconstruct.
+  The filled IDSs are copied into it, interpolated onto the time-slices, and it is then solved.
+
+## 3.1 Initialisation
 GSFit's solver and numerics are programmed in Rust, with the initialisation done within Python.
 
 The communication between Python and Rust is handled by the [`PyO3`](https://crates.io/crates/pyo3) crate.
 From the Python side the integration is seamless, and a general user would not know if a function / class is written in Python or Rust.
 In a similar way, a user interacting with `numpy` does not know if they are calling Python, C or Fortran.
 
-GSFit has the following implementations (which are similar to classes):
-* **`coils`** for the PF and TF coils. This object contains the geometry; measured values; and reconstructed values
-* **`passives`** for the toroidally conducting structures, such as the vacuum vessel and passive plates. `passives` also contains the degrees of freedom allowed for the passive conductors
-* **`plasma`** contains a $(R, Z)$ grid and the reconstructed equilibrium
-* **`bp_probes`** contains the Mirnov coils: geometry; measured values; which sensors to use in the reconstruction and their weights; and the reconstructed values
-* **`flux_loops`** the toroidal flux loops. Note the units are in weber.
-* **`rogowski_coils`** measuring toroidal currents
-* **`isoflux`** contains two time-dependent $(R, Z)$ coordinates which have equal poloidal flux
-* **`isoflux_boundary`** contains a time-dependent $(R, Z)$ coordinate which has the same poloidal flux as the plasma boundary. This can be used if we have measurements of where the strike point is, for example if there is an IR camera
+Each IDS is held by a Rust class of the same name, e.g. `gsfit_rs.PfActive` holds the `pf_active` IDS:
+* **`equilibrium`** holds the reconstruction's settings: the $(R, Z)$ grid, the time-slices to reconstruct, the `p_prime` and `ff_prime` source functions, and the constraints, which include which sensors to fit and their weights. The other IDSs are copied into it, and it holds the Green's tables and the reconstructed equilibrium
+* **`pf_active`** the PF coils: the geometry of their filaments, and their measured currents or voltages
+* **`pf_passive`** the toroidally conducting structures, such as the vacuum vessel and passive plates: their geometry and resistivity. Which of them to fit, and their degrees of freedom, are set by the `equilibrium` settings, in `equilibrium/pf_passive_dof.xml`
+* **`tf`** the vacuum toroidal field, times the major radius
+* **`wall`** the limiter: the vacuum vessel's contour, and the components which protrude inside it
+* **`magnetics`** the magnetic sensors: the poloidal field probes, flux loops, Rogowski coils, diamagnetic flux and plasma current. It also holds the constraints at points which can move: the isoflux, isoflux boundary and stationary point constraints. Note the flux loops are in weber
+* **`pulse_schedule`** (optional) the gap definitions, whose values are calculated from the reconstructed equilibrium
+* **`core_profiles`** (optional) the kinetic profiles, e.g. from Thomson scattering, which the pressure constraints are made from. It is only read when the equilibrium fits pressure
 
-All of these implementations are initialised from Python.
+The `database_reader` makes all of the IDSs from Python, and fills all but `equilibrium` with the data from the database.
 As a result, all of the database access is contained within Python, and any pre-processing such as filtering or smoothing experimental data can also be done within Python.
 
-Below is a reproduction of [`examples/example_01_st40_with_experimental_data.py`](examples/example_01_st40_with_experimental_data.py).
+`gsfit_controller.run()` performs the following steps:
+1. Makes the `database_writers`, which start preparing their databases, e.g. creating MDSplus nodes, while the rest of the run carries on
+2. Makes and fills the IDSs, with the `database_reader`, and copies each of them into the `equilibrium` IDS
+3. Calculates the Green's tables between the grid, the PF coils, the passive conductors and the magnetic sensors
+4. Solves the inverse Grad-Shafranov equation, with `gsfit_rs.solve_grad_shafranov`
+5. Writes the results, with each of the `database_writers`
+
+Below is a minimal example; [`examples/`](examples/) has more, such as [`examples/example_01__st40__experimental_data__magnetics_only.py`](examples/example_01__st40__experimental_data__magnetics_only.py).
 ```python
 # Note, this example will only run inside Tokamak Energy's network
 
 from gsfit import Gsfit
+from gsfit_rs.imas import equilibrium_paths
 
-# Construct the GSFit object
+pulseNo = 12050  # A real experimental shot
+
+# Construct the GSFit object, which reads the settings
 gsfit_controller = Gsfit(
-    pulseNo=12050,
+    pulseNo=pulseNo,
     run_name="TEST01",
     run_description="Test run",
     write_to_mds=True,
     settings_path="default",
 )
 
-# Run (solve the inverse Grad-Shafranov equation, and if requested write to database)
+# Run: read the IDSs, solve the inverse Grad-Shafranov equation, and write the results
 gsfit_controller.run()
+
+# Each quantity is read by its IMAS Data Dictionary path, e.g. the plasma current
+equilibrium = gsfit_controller.equilibrium
+
+# Get the plasma current as a function of time
+time = equilibrium.get(equilibrium_paths.time_slice[:].time)  # a numpy float64 array [second]
+ip = equilibrium.get(equilibrium_paths.time_slice[:].global_quantities.ip)  # a numpy float64 array [ampere]
+
+# Get the plasma current at the first time slice
+ip_first = equilibrium.get(equilibrium_paths.time_slice[0].global_quantities.ip)  # a python float [ampere]
 ```
 
 To improve reliability and traceability, the number of arguments needed to initialise the `gsfit_controller` object is <ins>deliberately kept to a minimum</ins>.
@@ -198,10 +234,14 @@ The `settings_path="default"` argument tells GSFit to use the settings (XML file
 Storing all the settings needed to run GSFit in XML files allows changes to be tracked through Git.
 Each settings file names its XSD schema, from [`python/gsfit/settings_schema/xsd/`](python/gsfit/settings_schema/xsd/), which documents the settings with their types and units.
 
-The settings are easiest to edit with the [XML Form Editor](https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor) VS Code extension ([source code](https://github.com/pfbuxton/xml-form-editor)).
+The settings are easiest to edit with the open-source [XML Form Editor](https://github.com/pfbuxton/xml-form-editor) VS Code extension ([extension marketplace](https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor)).
 It uses the schemas to show each settings file as a form: settings are shown with their documentation and units, values are checked as you type, and the files linked from `GSFIT_code_settings.xml` can be searched and edited from one form.
 To use it, open a settings file and click **Open Form Editor to the Side** in the editor title bar, or right-click the file in the Explorer and choose **Open in Form Editor**.
 
+<p>
+  <a href="https://github.com/tokamak-energy/gsfit/blob/main/documentation/xml_form_editor/xml_form_editor_light.svg"><kbd>☀️ Light</kbd></a>
+  <a href="https://github.com/tokamak-energy/gsfit/blob/main/documentation/xml_form_editor/xml_form_editor_dark.svg"><kbd>🌙 Dark</kbd></a>
+</p>
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=pfbuxton.xml-form-editor">
     <picture>
@@ -224,7 +264,7 @@ j_phi(R, Z) = C * max(1 - ((R - cur_r) / minor_radius)^2
 
 Custom settings directories must add `minor_radius` in metres and dimensionless `elongation` to `equilibrium/initial_guess.xml`. Direct callers of `gsfit_rs.Plasma(...)` must likewise pass `initial_guess_minor_radius` and `initial_guess_elongation`; these are required constructor arguments.
 
-## 2.2 Adding a new experimental device or coupling to a new forward Grad-Shafranov code
+## 3.2 Adding a new experimental device or coupling to a new forward Grad-Shafranov code
 The information needed to run GSFit comes from two sources:
 
 1. **[`python/gsfit/settings/`](python/gsfit/settings/)**: Contains parameters in XML files, such as:
@@ -237,7 +277,7 @@ The information needed to run GSFit comes from two sources:
     * measured signals from magnetic sensors
     * isoflux constraints
 
-These two sources of information are combined to initialise the Rust objects needed to run GSFit (as described in [section 2.1](#21-initialisation)).
+These two sources of information are combined to initialise the Rust objects needed to run GSFit (as described in [section 3.1](#31-initialisation)).
 
 Writing to the database is done through [`python/gsfit/database_writers/`](python/gsfit/database_writers/), in a similar format to `database_readers`.
 The writers selected in `database_writer.xml` are kept in the list `gsfit_controller.database_writers`, in the order they are listed, which is the order they write in.
@@ -254,29 +294,7 @@ for database_writer in gsfit_controller.database_writers:
 Included are the settings and readers for ST40's experimental data, and synthetic data produced by [FreeGS](https://github.com/freegs-plasma/freegs) and [FreeGSNKE](https://github.com/FusionComputingLab/freegsnke/) simulations.
 We welcome and are happy to include configurations for other devices.
 
-## 2.3 Where are the Green's tables stored?
-We can classify objects as either "current sources" or "sensors".
-* `coils`, `passives`, and `plasma` are "current sources".
-* `bp_probes`, `flux_loops`, `rogowski_coils`, `isoflux`, and `plasma` are "sensors".
-
-Note, `plasma` is both a current source and a sensor; this is because it contains the plasma current **and** the 2D (R, Z) grid where we want to take measurements on.
-
-Principles about where data should be:
-* "sensors" contain the Green's tables.
-* "current sources" contain the currents.
-
-The sensors and currents are linked by names; every magnetic probe and PF coil must have a unique name.
-
-<!--
-So the field which `bp_probe` `P101` detects will be:
-```rust
-field_bp_probe_101_detects = bp_probes["P101"]["greens"]["pf"]["SOL"] * coils["pf"]["SOL"]["current"]["measured"] + ... // PF coils
-    + bp_probes["P101"]["greens"]["plasma"] * plasma["two_d"]["j"] // plasma
-    + ... 
-```
--->
-
-## 2.4 Decision on coils vs PSUs
+## 3.3 Decision on coils vs PSUs
 On many tokamaks, including ST40, several PF coils are connected to a single PSU.
 For ST40 we have the `BVLT` and `BVLB` PF coils, both connected to the `BVL` PSU.
 
@@ -286,17 +304,7 @@ This is quite burdensome and **to keep GSFit simple to initialise, we have decid
 The work-around, if you want to have the PSU currents as a degree of freedom, is to combine all of the PF coils connected to a single power supply into a single coil.
 On ST40 we could create a PF coil called `BVL_combined` which contains both `BVLT` and `BVLB`.
 
-# 3. Advanced building
-GSFit is intended to be a Python library, where the Rust code is called from Python (Python is not called from within Rust).
-The advantage of this is that the Rust binary does not need to link agains `libpython-dev` which is not always installed on all machines.
-
-However, for testing, where the Rust code is run as it's own executable, not from within Python, **we must link to Python!**
-
-# 4. Planned future development
-* Interfacing to and from IMAS & OMAS.
-* More kinetic sensors, such as MSE, polarimeters, and interferometers.
-
-# 5. Citing GSFit
+# 4. Citing GSFit
 We intend on publishing a paper on GSFit.
 While GSFit is unpublished, please cite it as "P. F. Buxton, GSFit, https://github.com/tokamak-energy/gsfit, 2025"
 
