@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Schema for core_sources.xml: how the core_sources IDS is built, the sources of the plasma, `gsfit_rs.CoreSources`.
+    Schema for core_sources.xml: how the core_sources IDS is built, the sources of the plasma, `gsfit_rs.imas.CoreSources`.
 
     The root element is `core_sources_settings`, the IDS's name followed by `_settings`.
     `workflow` links to workflow.xml, the central list of the MDSplus trees which the database reader reads from, and which run of each.
-    No database reader builds core_sources yet: its sources are set from Python, e.g. the neutral beams' from an ASCOT5 run, by
-    `examples/write_ascot5_to_ids.py`.
+    No database reader builds core_sources yet: its sources are set from Python, with `set`, e.g. the neutral beams' from an ASCOT5 run.
     XmlPath and Link are the same in each IDS's schema, so change them all together.
     See ../GSFIT_code_settings.xsd for the conventions shared by all the schemas.
 -->

@@ -3,20 +3,21 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
-from gsfit_rs import Magnetics
+from gsfit_rs.imas import Magnetics
+from gsfit_rs.imas import magnetics_paths
 
 if TYPE_CHECKING:
     from . import MdsplusTreeRun
 
 
 def add_to_magnetics_diamagnetic_flux(
-    magnetics: Magnetics,
+    magnetics_ids: Magnetics,
     dialoop: "MdsplusTreeRun",
 ) -> None:
     """
-    Add the diamagnetic flux to `magnetics/diamagnetic_flux`, as the method `DIALOOP`.
+    Write the diamagnetic flux to `magnetics/diamagnetic_flux(0)`, as the method `DIALOOP`.
 
-    :param magnetics: the `Magnetics` the diamagnetic flux is added to
+    :param magnetics_ids: the magnetics IDS, `gsfit_rs.imas.Magnetics`, the diamagnetic flux is written to
     :param dialoop: the DIALOOP run the diamagnetic flux is read from, opened with `DatabaseReader.get_data`
 
     **This method is specific to ST40's experimental MDSplus database.**
@@ -26,7 +27,7 @@ def add_to_magnetics_diamagnetic_flux(
     which is added as it is.
 
     Not every pulse has a DIALOOP run. When MDSplus cannot read it, nothing is added, so the reconstruction can only run without the diamagnetic
-    flux: `equilibrium/constraints_diamagnetic_flux.xml` must then have no `diamagnetic_flux` element, as `Equilibrium.copy_from_magnetics_ids`
+    flux: `equilibrium/constraints_diamagnetic_flux.xml` must then have no `diamagnetic_flux` element, as `GradShafranov.copy_from_magnetics_ids`
     raises a `ValueError` for a diamagnetic flux in the fit settings which the Magnetics IDS does not have.
 
     The diamagnetic loop's path is not added: `magnetics/diamagnetic_flux` has no node for it.
@@ -43,8 +44,7 @@ def add_to_magnetics_diamagnetic_flux(
         print(f"DIALOOP could not be read, so `magnetics/diamagnetic_flux` is left empty: {exception}")
         return
 
-    magnetics.add_diamagnetic_flux(
-        method_name="DIALOOP",
-        time=time,
-        data=data,
-    )
+    magnetics_ids.allocate(magnetics_paths.diamagnetic_flux, 1)
+    magnetics_ids.set(magnetics_paths.diamagnetic_flux[0].method_name, "DIALOOP")
+    magnetics_ids.set(magnetics_paths.diamagnetic_flux[0].time, time)
+    magnetics_ids.set(magnetics_paths.diamagnetic_flux[0].data, data)

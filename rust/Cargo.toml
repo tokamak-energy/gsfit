@@ -1,7 +1,9 @@
 [workspace]
 members = [
-    "gsfit_rs",
-    "imas_rs",
+    "gsfit",
+    "gsfit_python_bindings",
+    "imas",
+    "imas_python_bindings",
     "interpolation",
     "npy_reader_and_writer"
     # "solovev_with_vacuum"

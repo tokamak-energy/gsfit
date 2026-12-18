@@ -1,0 +1,12 @@
+[package]
+name = "imas"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+ndarray = "0.17.2"
+num-complex = "0.4.6"
+
+# Index-based for loops are the house style (see `documentation/gsfit_coding_standards.md`)
+[lints.clippy]
+needless_range_loop = "allow"

@@ -62,11 +62,11 @@ Conventions to be aware of
    TODO (rust): flip the sign of `q` when going to COCOS 17, or store `q` in the IMAS convention
    directly. It is not done here, because negating a number is a calculation.
 
-   `profiles_2d/theta` is the exception that is *already* in the IMAS convention: `epp_theta_2d`
-   in `rust/gsfit_rs/src/plasma.rs` computes `theta = -atan2(z - z_mag, r - r_mag)`, the clockwise
+   `profiles_2d/theta` is the exception that is *already* in the IMAS convention: the equilibrium post-processor,
+   in `rust/gsfit/src/equilibrium_post_processor/profiles_2d/theta.rs`, computes `theta = -atan2(z - z_mag, r - r_mag)`, the clockwise
    (`sigma_rhothetaphi = +1`) sense COCOS 17 requires, so it passes through unchanged. That makes
    `theta` inconsistent with GSFit's COCOS 13 intent for everything else. If GSFit settles on
-   COCOS 13 throughout, `epp_theta_2d` is where the sense should be flipped, and `q` and `theta`
+   COCOS 13 throughout, that is where the sense should be flipped, and `q` and `theta`
    would then be handled the same way here.
 
    Note: `imas-python` only implements COCOS handling as part of its DD3 -> DD4 conversion (a sign
@@ -125,7 +125,7 @@ def _is_array_of_structures(path: typing.Any) -> bool:
     return not [name for name in dir(path) if not name.startswith("_")] and not _is_leaf(path)
 
 
-def _read_leaf(plasma: "gsfit_rs.Equilibrium", path: typing.Any) -> typing.Any:
+def _read_leaf(plasma: "gsfit_rs.GradShafranov", path: typing.Any) -> typing.Any:
     """Read one leaf out of the Rust IDS held by `plasma`, or `None` if its path does not exist.
 
     Every path read here selects a single element of each array of structures on it, e.g.
@@ -176,7 +176,7 @@ def _write_leaf(destination: typing.Any, name: str, values: typing.Any, data_typ
 def _copy_branch(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Equilibrium",
+    plasma: "gsfit_rs.GradShafranov",
     path: str,
     skipped: set[str],
 ) -> None:
@@ -221,7 +221,7 @@ def _copy_branch(
 def _copy_profiles_2d(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Equilibrium",
+    plasma: "gsfit_rs.GradShafranov",
     path: str,
     skipped: set[str],
 ) -> None:
@@ -264,7 +264,7 @@ def _first_scalar_leaf(source: typing.Any) -> typing.Any:
 def _copy_array_of_structures(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Equilibrium",
+    plasma: "gsfit_rs.GradShafranov",
     path: str,
     skipped: set[str],
 ) -> None:
@@ -292,7 +292,7 @@ def _copy_array_of_structures(
 def _copy_profiles_2d_branch(
     source: typing.Any,
     destination: typing.Any,
-    plasma: "gsfit_rs.Equilibrium",
+    plasma: "gsfit_rs.GradShafranov",
     path: str,
     skipped: set[str],
     n_dim1: int,

@@ -23,7 +23,6 @@ from . import numerics
 from . import pf_passive_dof
 from . import source_function_ff_prime
 from . import source_function_p_prime
-from . import timeslices
 
 __all__ = [
     "constraints_b_field_pol_probe",
@@ -42,5 +41,4 @@ __all__ = [
     "pf_passive_dof",
     "source_function_ff_prime",
     "source_function_p_prime",
-    "timeslices",
 ]

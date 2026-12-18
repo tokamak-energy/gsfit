@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    GSFit's own settings, which make the Equilibrium IDS.
+    GSFit's own settings, which fill the Equilibrium IDS that the database reader makes.
 
     This file holds no settings itself: each element links to the file which holds one group of them.
     A path is relative to this file. See ../../../settings_schema/xsd/equilibrium/equilibrium.xsd.
 -->
 <equilibrium_settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../settings_schema/xsd/equilibrium/equilibrium.xsd">
     <!-- Code settings -->
-    <timeslices href="timeslices.xml"/>
     <numerics href="numerics.xml"/>
     <grid href="grid.xml"/>
     <initial_guess href="initial_guess.xml"/>

@@ -1,11 +1,11 @@
 import typing
 
-from gsfit_rs import Equilibrium
-from gsfit_rs import Magnetics
-from gsfit_rs import PfActive
-from gsfit_rs import PfPassive
-from gsfit_rs import Tf
-from gsfit_rs import Wall
+from gsfit_rs import GradShafranov
+from gsfit_rs.imas import Magnetics
+from gsfit_rs.imas import PfActive
+from gsfit_rs.imas import PfPassive
+from gsfit_rs.imas import Tf
+from gsfit_rs.imas import Wall
 
 from ..interface import DatabaseReaderProtocol
 from .setup_equilibrium import setup_equilibrium
@@ -28,7 +28,7 @@ class DatabaseReader(DatabaseReaderProtocol):
     See `python/gsfit/database_readers/interface.py` for the interface definitions.
     """
 
-    def setup_equilibrium(self, *args: typing.Any, **kwargs: typing.Any) -> Equilibrium:
+    def setup_equilibrium(self, *args: typing.Any, **kwargs: typing.Any) -> GradShafranov:
         return setup_equilibrium(self, *args, **kwargs)
 
     def setup_magnetics(self, *args: typing.Any, **kwargs: typing.Any) -> Magnetics:

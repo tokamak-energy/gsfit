@@ -26,6 +26,7 @@ from .rtgsfit_code_settings import RtgsfitCodeSettings
 from .rtgsfit_initial_conditions import RtgsfitInitialConditions
 from .sensor_replacement import SensorReplacement
 from .tf.tf import TfSettings
+from .timeslices import Timeslices
 from .wall.wall import WallSettings
 
 
@@ -36,6 +37,7 @@ class GsfitCodeSettings:
 
     :param database_reader: The Python `database_reader` to use for the whole run.
     :param database_writer: List of Python `database_writer`'s to call after the run completes. Results can be written to multiple databases, or to none.
+    :param timeslices: The times to reconstruct: the database reader makes the empty `equilibrium` IDS with one time-slice for each.
     :param ids: Settings needed to build IDSs.
     :param rtgsfit_code_settings: RTGSFit's own settings, which the rtgsfit_mdsplus writer stores for it. Only needed with the rtgsfit_mdsplus writer.
     :param rtgsfit_initial_conditions: The equilibrium RTGSFit starts from, which the rtgsfit_mdsplus writer stores for it. Only needed with the rtgsfit_mdsplus writer.
@@ -47,6 +49,7 @@ class GsfitCodeSettings:
 
     database_reader: DatabaseReader
     database_writer: DatabaseWriter
+    timeslices: Timeslices
     ids: GsfitCodeSettingsIds
     rtgsfit_code_settings: RtgsfitCodeSettings | None = None
     rtgsfit_initial_conditions: RtgsfitInitialConditions | None = None
@@ -58,7 +61,7 @@ class GsfitCodeSettingsIds:
     """
     Settings needed to build IDSs. These settings will be stored within the IDSs once built.
 
-    :param equilibrium: Settings needed to build `equilibrium` IDS; e.g. `time_slices`, the numerical grid, ...
+    :param equilibrium: GSFit's own settings, which fill the `equilibrium` IDS; e.g. the numerical grid, and the constraints.
     :param core_profiles: Settings needed to build `core_profiles` IDS; e.g. where to read data from, and how the measurements are turned into the profiles. Needed when the equilibrium fits pressure, see equilibrium/constraints_pressure.xml.
     :param magnetics: Settings needed to build `magnetics` IDS; e.g. where to read data from.
     :param pf_active: Settings needed to build `pf_active` IDS; e.g. where to read data from.

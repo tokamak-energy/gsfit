@@ -2,8 +2,9 @@ from typing import TYPE_CHECKING
 
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import Magnetics
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import Magnetics
+from gsfit_rs.imas import magnetics_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.magnetics.magnetics import MagneticsSettings
@@ -25,7 +26,7 @@ def setup_magnetics(
     settings: MagneticsSettings,
 ) -> Magnetics:
     """
-    This method initialises the Rust `Magnetics` class, which holds an IMAS `magnetics` IDS.
+    This method makes the IMAS `magnetics` IDS, `gsfit_rs.imas.Magnetics`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `MagneticsSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which MAG run
@@ -33,7 +34,7 @@ def setup_magnetics(
 
     **This method is specific to ST40's experimental MDSplus database.**
 
-    Each kind of sensor is added by its own function:
+    Each kind of sensor is written by its own function:
     1. `add_to_magnetics_bp_probe` fills `magnetics/b_field_pol_probe`
     2. `add_to_magnetics_flux_loop` fills `magnetics/flux_loop`
     3. `add_to_magnetics_rogowski_coil` fills `magnetics/rogowski_coil`
@@ -78,14 +79,14 @@ def setup_magnetics(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the Magnetics Rust class
-    magnetics: Magnetics = Magnetics(settings_xml)
+    magnetics_ids: Magnetics = Magnetics()
+    magnetics_ids.set(magnetics_paths.code.parameters, settings_xml.parameters_value)
 
     # The poloidal field probes, flux loops and Rogowski coils are all read from the one MAG run
     mag: MdsplusTreeRun = self.get_data(mag_pulseNo, "MAG", mag_settings.run_name)
-    add_to_magnetics_bp_probe(self, magnetics, mag)
-    add_to_magnetics_flux_loop(self, magnetics, mag)
-    add_to_magnetics_rogowski_coil(self, magnetics, mag)
+    add_to_magnetics_bp_probe(self, magnetics_ids, mag)
+    add_to_magnetics_flux_loop(self, magnetics_ids, mag)
+    add_to_magnetics_rogowski_coil(self, magnetics_ids, mag)
 
     # The diamagnetic flux
     if dialoop_settings is not None:
@@ -94,6 +95,6 @@ def setup_magnetics(
         else:
             dialoop_pulseNo = dialoop_settings.pulseNo
         dialoop: MdsplusTreeRun = self.get_data(dialoop_pulseNo, "DIALOOP", dialoop_settings.run_name)
-        add_to_magnetics_diamagnetic_flux(magnetics, dialoop)
+        add_to_magnetics_diamagnetic_flux(magnetics_ids, dialoop)
 
-    return magnetics
+    return magnetics_ids

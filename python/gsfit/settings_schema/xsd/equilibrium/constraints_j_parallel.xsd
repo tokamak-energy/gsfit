@@ -4,7 +4,7 @@
 
     Named as in the IMAS Data Dictionary: equilibrium time_slice[:]/constraints/j_parallel[:], whose `measured` is
     `<J . B> / B0`, with `B0` the equilibrium's `vacuum_toroidal_field/b0`. A flux-surface average is a flux function, so each
-    constraint is on a flux surface, at its `psi_norm`, not at an (R, Z) point. Equilibrium::new puts each constraint here on the
+    constraint is on a flux surface, at its `psi_norm`, not at an (R, Z) point. GradShafranov::new puts each constraint here on the
     equilibrium time-slice at its `time`.
     The constraints are made outside GSFit, e.g. from the neoclassical currents on the flux surfaces of a previous equilibrium, which also
     gives `f` and `gm5` there, which make the constraint linear in the source functions.

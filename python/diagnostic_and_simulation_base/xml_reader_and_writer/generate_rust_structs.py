@@ -3,19 +3,20 @@ Generate Rust structs from an XML schema, and the code reading XML into them, so
 
 This module knows nothing about any one code's settings.
 Each code calls `generate_rust_structs` from a script of its own, giving the XML schema, the Rust file to write, and the names to use, e.g. GSFit's
-`python/gsfit/settings_schema/_generate_rust_schema.py`, which generates `rust/gsfit_rs/src/settings/settings_tf.rs` from `python/gsfit/settings_schema/xsd/tf/tf.xsd`.
+`python/gsfit/settings_schema/_generate_rust_schema.py`, which generates `rust/gsfit/src/settings/settings_equilibrium.rs` from
+`python/gsfit/settings_schema/xsd/equilibrium/equilibrium.xsd`.
 The examples below are GSFit's.
 The file is committed and is not generated at build time, so `cargo build` needs no Python: run the script after changing the XML schema.
 
 The Rust code is passed the settings as one XML document, as `serialise_python_dataclass_to_imas_parameters_input` writes it: the XML file, with each file it
-links to written in its link's place, e.g. `<tf_settings><vacuum_toroidal_field_reference_radius>0.4</vacuum_toroidal_field_reference_radius><workflow><tree>...`.
-So a link, an element naming the XML schema of the file it links to in `<xs:appinfo><schema>`, e.g. `<workflow href="../workflow.xml"/>`, is followed into the
+links to written in its link's place, e.g. `<equilibrium_settings><numerics><greens>...</greens></numerics></equilibrium_settings>`.
+So a link, an element naming the XML schema of the file it links to in `<xs:appinfo><schema>`, e.g. `<numerics href="numerics.xml"/>`, is followed into the
 root element of that XML schema, as if the link held it.
 A link to a file whose root element holds only one element, named as the link, is collapsed into that element, as GSFit's Python dataclasses collapse it: the
 link's field is that element's, read from inside the linked file's root element. E.g. `<b_field_pol_probe href="constraints_b_field_pol_probe.xml"/>`, whose
 root element holds only the repeated `<b_field_pol_probe>`, is `b_field_pol_probe: Vec<...>`, read from `<b_field_pol_probe><b_field_pol_probe>...`.
-A link to an XML schema which several settings files link to, e.g. GSFit's `workflow.xsd`, which every IDS's settings link to, is not followed: the XML schema is
-generated into a Rust module of its own, a `SharedModule`, e.g. `rust/gsfit_rs/src/settings/settings_workflow.rs`, by its own call to `generate_rust_structs`.
+A link to an XML schema which several settings files link to, e.g. GSFit's `workflow.xsd`, which the settings of each IDS read from MDSplus link to, can instead
+be generated into a Rust module of its own, a `SharedModule`, e.g. `settings_workflow.rs`, by its own call to `generate_rust_structs`, and is then not followed.
 The link's field is that module's root struct, e.g. `workflow: Option<SettingsWorkflow>`, which, with the function reading it, is imported from there, so that
 every settings file linking to it has the same struct.
 
@@ -28,11 +29,11 @@ The file holds:
   A matrix, an element holding only a repeated `row`, each a space-separated list of numbers, e.g. GSFit's `Regularisations`, is an `Array2<f64>` with a row for
   each `row`, rather than a struct holding a `Vec` of its rows.
   The `<xs:documentation>` becomes the doc comments, with the units in `<xs:appinfo>` appended, e.g. " [metre]"
-* `from_xml` on the root element's struct, e.g. `SettingsTf::from_xml`, and a function reading each struct from its XML element, which read the leaves with the
-  hand-written functions in the crate's leaf readers, e.g. `rust/gsfit_rs/src/settings/settings_leaf_readers.rs`
+* `from_xml` on the root element's struct, e.g. `SettingsEquilibrium::from_xml`, and a function reading each struct from its XML element, which read the leaves with the
+  hand-written functions in the crate's leaf readers, e.g. `rust/gsfit/src/settings/settings_leaf_readers.rs`
 
-The struct of an element of a named XML schema type is named after the type, following `named_type_struct_prefix`, e.g. `SettingsCoreProfilesThomsonScattering` for
-`ThomsonScattering`, and is one struct wherever the type is used.
+The struct of an element of a named XML schema type is named after the type, following `named_type_struct_prefix`, e.g. `SettingsEquilibriumPressureEdge` for
+`PressureEdge`, and is one struct wherever the type is used.
 The struct of an element of an anonymous type, including a link, whose linked file's root element has an anonymous type, is named after the struct holding it
 and the element, e.g. `SettingsEquilibriumNumerics` for `numerics`, inside `SettingsEquilibrium`.
 A field keeps its element's name, as the XML schema is the source of truth, even when that is not snake_case, e.g. `pulseNo`.
@@ -192,7 +193,7 @@ class FieldDefinition:
 
 @dataclass
 class StructDefinition:
-    name: str  # e.g. "SettingsCoreProfilesThomsonScattering"
+    name: str  # e.g. "SettingsEquilibriumPressureEdge"
     documentation: str
     xsd_type_name: str  # The named XML schema type the struct is read from, e.g. "WorkflowTree", or "" for an anonymous type
     xsd_path: Path  # The XML schema declaring the type
@@ -212,7 +213,7 @@ class StructBuilder:
     """
 
     def __init__(self, named_type_struct_prefix: str, shared_modules: list[SharedModule]) -> None:
-        # What the struct of each named XML schema type is named with, followed by the type's name, e.g. "SettingsCoreProfiles"
+        # What the struct of each named XML schema type is named with, followed by the type's name, e.g. "SettingsEquilibrium"
         self.named_type_struct_prefix: str = named_type_struct_prefix
         # The XML schemas generated into modules of their own, by their path, resolved
         self.shared_modules_by_xsd_path: dict[Path, SharedModule] = {}
@@ -652,28 +653,29 @@ def generate_rust_structs(
 
     For example, GSFit's `python/gsfit/settings_schema/_generate_rust_schema.py`, whose path is `generator_path`, calls:
         generate_rust_structs(
-            xsd_path=generator_path.parent / "xsd" / "tf" / "tf.xsd",
-            output_path=repository_path / "rust" / "gsfit_rs" / "src" / "settings" / "settings_tf.rs",
-            root_struct_name="SettingsTf",
-            named_type_struct_prefix="SettingsTf",
-            shared_modules=[workflow_module],
-            title="The settings the toroidal field is built with, read from their XML into structs",
+            xsd_path=generator_path.parent / "xsd" / "equilibrium" / "equilibrium.xsd",
+            output_path=repository_path / "rust" / "gsfit" / "src" / "settings" / "settings_equilibrium.rs",
+            root_struct_name="SettingsEquilibrium",
+            named_type_struct_prefix="SettingsEquilibrium",
+            shared_modules=[],
+            title="The settings the equilibrium is reconstructed with, read from their XML into structs",
             leaf_readers_module="crate::settings::settings_leaf_readers",
             rustfmt_config_path=repository_path / "rust" / "rustfmt.toml",
             rust_edition="2024",
             generator_path=generator_path,
             repository_path=repository_path,
         )
-    where `workflow_module` is the `SharedModule` of `workflow.xsd`, which `tf.xsd` links to.
+    as `equilibrium.xsd` links to no shared module.
 
     A shared module is generated by a call of its own, with its `xsd_path`, `root_struct_name`, and `shared_modules` holding it. Its root struct's reader is then
     public to the crate, so that the settings linking to it can read it.
 
-    :param xsd_path: The XML schema of the XML file, e.g. GSFit's `python/gsfit/settings_schema/xsd/tf/tf.xsd`
-    :param output_path: The Rust file to write, e.g. `rust/gsfit_rs/src/settings/settings_tf.rs`
-    :param root_struct_name: The struct of the root element, which the struct of each element of an anonymous type is named after, e.g. "SettingsTf"
-    :param named_type_struct_prefix: What the struct of each named XML schema type is named with, followed by the type's name, e.g. "SettingsCoreProfiles" for
-        `SettingsCoreProfilesThomsonScattering`, from `ThomsonScattering`, or "Settings" for `SettingsWorkflowTree`, from `WorkflowTree`
+    :param xsd_path: The XML schema of the XML file, e.g. GSFit's `python/gsfit/settings_schema/xsd/equilibrium/equilibrium.xsd`
+    :param output_path: The Rust file to write, e.g. `rust/gsfit/src/settings/settings_equilibrium.rs`
+    :param root_struct_name: The struct of the root element, which the struct of each element of an anonymous type is named after, e.g.
+        "SettingsEquilibrium"
+    :param named_type_struct_prefix: What the struct of each named XML schema type is named with, followed by the type's name, e.g. "SettingsEquilibrium" for
+        `SettingsEquilibriumPressureEdge`, from `PressureEdge`, or "Settings" for `SettingsWorkflowTree`, from `WorkflowTree`
     :param shared_modules: The XML schemas generated into modules of their own, which are not followed when linked to, but imported from their module
     :param title: The first line of the Rust file's documentation
     :param leaf_readers_module: The Rust module holding the hand-written functions reading the leaves, e.g. "crate::settings::settings_leaf_readers"
@@ -762,8 +764,8 @@ def render_rust_file(
 ) -> str:
     """
     :param struct_definitions: The structs, the root's first
-    :param root_struct_name: The struct of the root element, e.g. "SettingsTf"
-    :param root_element_name: The name of the root element, e.g. "tf_settings"
+    :param root_struct_name: The struct of the root element, e.g. "SettingsEquilibrium"
+    :param root_element_name: The name of the root element, e.g. "equilibrium_settings"
     :param root_xsd_path: The XML schema of the root element, resolved
     :param is_shared_module: Whether this is a shared module, whose root struct's reader is public to the crate, for the settings linking to it
     :param linked_shared_modules: The shared modules linked to, whose root struct, and the function reading it, are imported
@@ -997,7 +999,7 @@ def render_reader(struct_definition: StructDefinition, is_public_to_crate: bool)
             lines += render_collapsed_link_reader(field_definition)
             continue
         if field_definition.is_repeated:
-            # The path of each item is that of the element, with its index, e.g. "tf_settings/workflow/tree(0)"
+            # The path of each item is that of the element, with its index, e.g. "equilibrium_settings/pf_passive_dof/passive(0)"
             lines.append(
                 f'            "{field_definition.name}" => {field_definition.name}.push({field_definition.reader_name}(child, &format!("{{child_path}}({{}})", {field_definition.name}.len()))?),'
             )
@@ -1249,8 +1251,8 @@ def pascal_case(name: str) -> str:
 
 def reader_function_name(struct_name: str) -> str:
     """
-    :param struct_name: e.g. `SettingsCoreProfilesThomsonScattering`
-    :return: The name of the generated function reading the struct from its XML element, e.g. `read_settings_core_profiles_thomson_scattering`
+    :param struct_name: e.g. `SettingsEquilibriumPressureEdge`
+    :return: The name of the generated function reading the struct from its XML element, e.g. `read_settings_equilibrium_pressure_edge`
     """
 
     snake_case_name: str = ""

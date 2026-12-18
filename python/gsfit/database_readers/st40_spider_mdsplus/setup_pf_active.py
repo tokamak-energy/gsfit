@@ -5,8 +5,9 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import PfActive
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import PfActive
+from gsfit_rs.imas import pf_active_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.pf_active.pf_active import PfActiveSettings
@@ -28,7 +29,7 @@ def setup_pf_active(
     settings: PfActiveSettings,
 ) -> PfActive:
     """
-    This method initialises the Rust `PfActive` class, which holds an IMAS `pf_active` IDS.
+    This method makes the IMAS `pf_active` IDS, `gsfit_rs.imas.PfActive`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `PfActiveSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which SPIDER
@@ -63,8 +64,14 @@ def setup_pf_active(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the PfActive Rust class
-    pf_active: PfActive = PfActive(settings_xml)
+    # Each PF coil's filaments, and its current per turn, on the experimental timebase
+    pf_coil_names: list[str] = []
+    pf_coil_element_r: list[npt.NDArray[np.float64]] = []  # [metre]
+    pf_coil_element_z: list[npt.NDArray[np.float64]] = []  # [metre]
+    pf_coil_element_width: list[npt.NDArray[np.float64]] = []  # [metre]
+    pf_coil_element_height: list[npt.NDArray[np.float64]] = []  # [metre]
+    pf_coil_current_time: list[npt.NDArray[np.float64]] = []  # [second]
+    pf_coil_current_data: list[npt.NDArray[np.float64]] = []  # [ampere]
 
     conn: mdsthin.Connection = mdsthin.Connection("smaug")
     conn.openTree("SPIDER", spider_pulseNo)
@@ -81,14 +88,35 @@ def setup_pf_active(
         cells_r, cells_z, cells_width, cells_height = divide_spider_coil(SPIDER_COILS[coil_name])
         n_cell: int = len(cells_r)
 
-        pf_active.add_pf_coil(
-            name=coil_name,
-            r=cells_r,
-            z=cells_z,
-            width=cells_width,
-            height=cells_height,
-            time=time,
-            current=spider_coil_current(coil_name=coil_name, psus_current=psus_current) / n_cell,
-        )
+        pf_coil_names.append(coil_name)
+        pf_coil_element_r.append(cells_r)
+        pf_coil_element_z.append(cells_z)
+        pf_coil_element_width.append(cells_width)
+        pf_coil_element_height.append(cells_height)
+        pf_coil_current_time.append(time)
+        pf_coil_current_data.append(spider_coil_current(coil_name=coil_name, psus_current=psus_current) / n_cell)
 
-    return pf_active
+    # The pf_active IDS, with the settings it is built from in `pf_active/code/parameters`, where IMAS records the parameters of the code which
+    # made an IDS
+    pf_active_ids: PfActive = PfActive()
+    pf_active_ids.set(pf_active_paths.code.parameters, settings_xml.parameters_value)
+
+    # One coil for each PF coil
+    n_pf_coil: int = len(pf_coil_names)
+    pf_active_ids.allocate(pf_active_paths.coil, n_pf_coil)
+    pf_active_ids.set(pf_active_paths.coil[:].name, pf_coil_names)
+    # With one element for each filament, a rectangle of one turn, and the current per turn. The coils have different numbers of filaments, so
+    # they are written one coil at a time
+    for i_pf_coil in range(n_pf_coil):
+        n_element: int = len(pf_coil_element_r[i_pf_coil])
+        pf_active_ids.allocate(pf_active_paths.coil[i_pf_coil].element, n_element)
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].element[:].turns_with_sign, np.ones(n_element))
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].element[:].geometry.geometry_type, np.full(n_element, 2))  # rectangle
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].element[:].geometry.rectangle.r, pf_coil_element_r[i_pf_coil])  # [metre]
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].element[:].geometry.rectangle.z, pf_coil_element_z[i_pf_coil])  # [metre]
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].element[:].geometry.rectangle.width, pf_coil_element_width[i_pf_coil])  # [metre]
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].element[:].geometry.rectangle.height, pf_coil_element_height[i_pf_coil])  # [metre]
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].current.time, pf_coil_current_time[i_pf_coil])  # [second]
+        pf_active_ids.set(pf_active_paths.coil[i_pf_coil].current.data, pf_coil_current_data[i_pf_coil])  # [ampere]
+
+    return pf_active_ids

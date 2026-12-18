@@ -42,7 +42,6 @@ from .numerics import Numerics
 from .pf_passive_dof import PfPassiveDof
 from .source_function_ff_prime import SourceFunctionFfPrime
 from .source_function_p_prime import SourceFunctionPPrime
-from .timeslices import Timeslices
 
 
 @dataclass(kw_only=True)
@@ -50,7 +49,6 @@ class EquilibriumSettings:
     """
     Settings to make the Equilibrium IDS.
 
-    :param timeslices: The times to reconstruct.
     :param numerics: Numerical settings: solver, convergence, threads and Green's functions.
     :param grid: The (R, Z) grid the equilibrium is solved on, and the psi_norm grid for the 1D profiles.
     :param initial_guess: Initial guess for first iteration. An ellipse of current, with current density quadratic in R and in Z, and falls to zero at its edge.
@@ -63,7 +61,6 @@ class EquilibriumSettings:
     # The XML schema of the XML files whose root element this is, relative to `python/gsfit/settings_schema/xsd/`
     XSD_PATH: typing.ClassVar[str] = "equilibrium/equilibrium.xsd"
 
-    timeslices: Timeslices
     numerics: Numerics
     grid: Grid
     initial_guess: InitialGuess
@@ -85,7 +82,7 @@ class EquilibriumConstraints:
     :param isoflux: The isoflux constraints: pairs of points on the same flux surface. The isoflux constraints, which make pairs of points lie on the same flux surface, one `isoflux` per pair. Each is fitted with the two points of the isoflux constraint of the same `name` in the Magnetics IDS, `magnetics/isoflux`, a custom key, which the database reader adds, each on its own timebase; listing one which the Magnetics IDS does not have is an error. A `KeyedList`, which can be indexed by `name` as well as by position, e.g. `isoflux[name]`
     :param isoflux_boundary: The isoflux boundary constraints: points on the plasma boundary. The isoflux boundary constraints, which make points lie on the plasma boundary, one `isoflux_boundary` per point. Each is fitted with the point of the isoflux boundary constraint of the same `name` in the Magnetics IDS, `magnetics/isoflux_boundary`, a custom key, which the database reader adds, on its own timebase; listing one which the Magnetics IDS does not have is an error. A `KeyedList`, which can be indexed by `name` as well as by position, e.g. `isoflux_boundary[name]`
     :param j_parallel: How each flux-surface averaged parallel current constraint is fitted. Fitting settings for the flux-surface averaged parallel current constraints, with one `j_parallel` element per constraint.
-    :param pressure: How pressure sensors are fitted. Whether pressure is fitted, and how the pressure constraints are made from the core_profiles IDS, by Equilibrium.copy_from_core_profiles_ids.
+    :param pressure: How pressure sensors are fitted. Whether pressure is fitted, and how the pressure constraints are made from the core_profiles IDS, by GradShafranov.copy_from_core_profiles_ids.
     :param rogowski_coil: How each Rogowski coil is fitted. Fitting settings for the Rogowski coils, with one `rogowski_coil` element per Rogowski coil. A Rogowski coil measures the current through it: the plasma current and the currents in the structures it encloses. A Rogowski coil read by the `database_reader` which is not listed here is not included in the fit. Not read by the freegs reader. A `KeyedList`, which can be indexed by `name` as well as by position, e.g. `rogowski_coil[name]`
     :param stationary_point: The stationary point constraints: points where d(psi)/d(r) and d(psi)/d(z) are zero, each an X-point or the magnetic axis. The stationary point constraints, which make d(psi)/d(r) and d(psi)/d(z) zero at points, each an X-point or the magnetic axis, one `stationary_point` per point. Each is fitted with the point of the stationary point constraint of the same `name` in the Magnetics IDS, `magnetics/stationary_point`, a custom key, which the database reader adds, on its own timebase; listing one which the Magnetics IDS does not have is an error. A `KeyedList`, which can be indexed by `name` as well as by position, e.g. `stationary_point[name]`
     """

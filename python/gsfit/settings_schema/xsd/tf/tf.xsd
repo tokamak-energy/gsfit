@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Schema for tf.xml: how the database reader builds the tf IDS, the toroidal field, `gsfit_rs.Tf`.
+    Schema for tf.xml: how the database reader builds the tf IDS, the toroidal field, `gsfit_rs.imas.Tf`.
 
     The root element is `tf_settings`, the IDS's name followed by `_settings`.
     The reference radius is needed by every reader.

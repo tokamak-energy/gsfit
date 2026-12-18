@@ -5,8 +5,9 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import Tf
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import Tf
+from gsfit_rs.imas import tf_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.tf.tf import TfSettings
@@ -24,7 +25,7 @@ def setup_tf(
     settings: TfSettings,
 ) -> Tf:
     """
-    This method initialises the Rust `Tf` class, which holds an IMAS `tf` IDS.
+    This method makes the IMAS `tf` IDS, `gsfit_rs.imas.Tf`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `TfSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which SPIDER run to read
@@ -32,8 +33,8 @@ def setup_tf(
     **This method is specific to ST40's SPIDER runs on MDSplus.**
 
     Two nodes are filled:
-    1. `tf/r0`, the reference major radius the vacuum toroidal field is quoted at, which `Tf` sets from the settings
-    2. `tf/b_field_phi_vacuum_r`, the vacuum field times major radius, on SPIDER's timebase, `TIME`. `Equilibrium.copy_from_tf_ids` interpolates it
+    1. `tf/r0`, the reference major radius the vacuum toroidal field is quoted at, from the settings
+    2. `tf/b_field_phi_vacuum_r`, the vacuum field times major radius, on SPIDER's timebase, `TIME`. `GradShafranov.copy_from_tf_ids` interpolates it
        onto the reconstruction times itself, so it is not interpolated here.
 
     SPIDER's vacuum toroidal field, `GLOBAL:BTVAC_GEO`, is quoted at the plasma's geometric axis, `GLOBAL:RGEO`. `b_field_phi_vacuum_r = R * B_phi`
@@ -63,9 +64,6 @@ def setup_tf(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the Tf Rust class, which sets the reference major radius for the vacuum toroidal field from the settings
-    tf: Tf = Tf(settings_xml)
-
     conn: mdsthin.Connection = mdsthin.Connection("smaug")
     conn.openTree("SPIDER", spider_pulseNo)
     run_path: str = f"\\SPIDER::TOP.{spider_settings.run_name}"
@@ -74,9 +72,11 @@ def setup_tf(
     b_field_phi_vacuum_geometric_axis: npt.NDArray[np.float64] = conn.get(f"{run_path}.GLOBAL:BTVAC_GEO").data().astype(np.float64)  # [tesla]
     geometric_axis_r: npt.NDArray[np.float64] = conn.get(f"{run_path}.GLOBAL:RGEO").data().astype(np.float64)  # [metre]
 
-    tf.set_b_field_phi_vacuum_r(
-        time=time,
-        data=b_field_phi_vacuum_geometric_axis * geometric_axis_r,
-    )
+    # The tf IDS, with the settings it is built from in `tf/code/parameters`, where IMAS records the parameters of the code which made an IDS
+    tf_ids: Tf = Tf()
+    tf_ids.set(tf_paths.code.parameters, settings_xml.parameters_value)
+    tf_ids.set(tf_paths.r0, settings.vacuum_toroidal_field_reference_radius)  # [metre]
+    tf_ids.set(tf_paths.b_field_phi_vacuum_r.time, time)  # [second]
+    tf_ids.set(tf_paths.b_field_phi_vacuum_r.data, b_field_phi_vacuum_geometric_axis * geometric_axis_r)  # [tesla * metre]
 
-    return tf
+    return tf_ids

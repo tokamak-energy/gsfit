@@ -11,9 +11,12 @@
     <database_reader href="database_reader.xml"/>
     <database_writer href="database_writer.xml"/>
 
+    <!-- The times to reconstruct: the database reader makes the empty Equilibrium IDS with one time-slice for each -->
+    <timeslices href="timeslices.xml"/>
+
     <!-- The IDSs -->
     <ids>
-        <!-- The IDS GSFit writes, built by GSFit -->
+        <!-- The IDS GSFit writes, made empty by the database reader and filled by GSFit -->
         <equilibrium href="equilibrium/equilibrium.xml"/>
 
         <!-- The IDSs GSFit reads, built by the database reader -->

@@ -17,7 +17,7 @@ from dataclasses import dataclass
 @dataclass(kw_only=True)
 class ConstraintsPressure:
     """
-    Whether pressure is fitted, and how the pressure constraints are made from the core_profiles IDS, by Equilibrium.copy_from_core_profiles_ids.
+    Whether pressure is fitted, and how the pressure constraints are made from the core_profiles IDS, by GradShafranov.copy_from_core_profiles_ids.
 
     :param pressure: Whether pressure is fitted, and how the pressure constraints are made.
     """

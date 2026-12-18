@@ -57,8 +57,8 @@ def test_02_delta_z_shift_greater_than_d_z() -> None:
     settings_xml.ids.equilibrium.grid.n_z = 321
 
     # Reconstruct only the single frozen time-slice
-    settings_xml.ids.equilibrium.timeslices.method = "user_defined"
-    settings_xml.ids.equilibrium.timeslices.user_defined = [130e-3]  # [second]
+    settings_xml.timeslices.method = "user_defined"
+    settings_xml.timeslices.user_defined = [130e-3]  # [second]
 
     # Run the reconstruction, which should converge
     # Note: The only way we know that the first iteration's vertical shift exceeds the cell height is by adding print statements

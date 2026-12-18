@@ -1,0 +1,72 @@
+/// Calculates the Hessian determinant for the poloidal flux function `psi`:
+/// * det(Hessian(R, Z)) > 0: Both curvatures have the same sign ⇒ turning point (minimum or maximum)
+///     * trace > 0: Minimum
+///     * trace < 0: Maximum
+/// * det(Hessian(R, Z)) < 0: Curvatures have opposite signs ⇒ saddle point
+/// * det(Hessian(R, Z)) ≈ 0: Degenerate case ⇒ function could be flat (can be saddle point, local minimum, or local maximum)
+///     * trace can be any value
+///
+/// # Arguments
+/// * `d2_psi_d_r2` - Second derivative of poloidal flux `psi` with respect to R, [weber**2 / metre**2]
+/// * `d2_psi_d_z2` - Second derivative of poloidal flux `psi` with respect to Z, [weber**2 / metre**2]
+/// * `d2_psi_d_r_d_z` - Mixed second derivative of poloidal flux `psi` with respect to R and Z, [weber**2 / metre**2]
+///
+/// # Returns
+/// * `determinant` - the determinant of the Hessian matrix, [weber**4 / metre**4]
+/// * `trace` - the sum of the diagonal elements of the Hessian matrix, [weber**2 / metre**2]
+///
+/// # Example
+/// ```
+/// use gsfit::plasma_geometry::hessian;
+///
+/// // Second derivatives
+/// let d2_psi_d_r2: f64 = 1.0;
+/// let d2_psi_d_z2: f64 = -1.0;
+/// let d2_psi_d_r_d_z: f64 = 0.0;
+///
+/// let (hessian_determinant, hessian_trace): (f64, f64) = hessian(d2_psi_d_r2, d2_psi_d_r_d_z, d2_psi_d_z2);
+/// if hessian_determinant < 0.0 {
+///     println!("Saddle point");
+/// } else if hessian_determinant > 0.0 && hessian_trace > 0.0 {
+///     println!("Local minimum");
+/// } else if hessian_determinant > 0.0 && hessian_trace < 0.0 {
+///     println!("Local maximum");
+/// } else {
+///     println!("This point can be a saddle point, local minimum, or local maximum");
+/// }
+/// ```
+pub fn hessian(d2_psi_d_r2: f64, d2_psi_d_r_d_z: f64, d2_psi_d_z2: f64) -> (f64, f64) {
+    // Calculate the Hessian determinant
+    let hessian_determinant: f64 = d2_psi_d_r2 * d2_psi_d_z2 - d2_psi_d_r_d_z.powi(2);
+
+    let hessian_trace: f64 = d2_psi_d_r2 + d2_psi_d_z2;
+
+    (hessian_determinant, hessian_trace)
+}
+
+/// Test the `hessian` function with a known maximum point.
+///
+/// See the Jupyter notebook for a plot detailing the test
+/// `rust/gsfit/test_assets/plasma_geometry/hessian/test_hessian_for_maximum.ipynb`
+#[test]
+fn test_hessian_for_maximum() {
+    // Define the plasma geometry parameters
+    let r_center: f64 = 0.43;
+    // let z_center: f64 = 0.12;
+    let vertical_curvature: f64 = 0.35;
+
+    // Points close to the center
+    let r: f64 = 0.41000000000000003;
+    let z: f64 = 0.33333333333333326;
+
+    let d2_psi_d_r2: f64 = -2.0;
+
+    let d2_psi_d_z2: f64 = -4.0 * vertical_curvature * (r - r_center) - 8.0 * vertical_curvature.powi(2) * z.powi(2) - 2.0;
+
+    let d2_psi_d_r_d_z: f64 = -4.0 * vertical_curvature * z;
+
+    let (hessian_determinant, hessian_trace): (f64, f64) = hessian(d2_psi_d_r2, d2_psi_d_r_d_z, d2_psi_d_z2);
+
+    assert!(hessian_determinant > 0.0);
+    assert!(hessian_trace < 0.0);
+}

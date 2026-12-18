@@ -3,7 +3,7 @@ The Guazzotto-Freidberg analytic solution's Python driver.
 
 It reads the settings, `GUAZZOTTO_FREIDBERG_code_settings.xml` and the XML files it links to, into dataclasses, which can be changed in
 Python, e.g. for a scan, and then solves the analytic equilibrium with the Rust code, `gsfit_rs.analytic_grad_shafranov.guazzotto_freidberg`,
-as GSFit's driver does with `gsfit_rs.Equilibrium`:
+as GSFit's driver does with `gsfit_rs.GradShafranov`:
 
     from analytic_grad_shafranov.guazzotto_freidberg import GuazzottoFreidberg
 

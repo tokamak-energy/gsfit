@@ -49,11 +49,11 @@ class Gsfit_Ts(Gsfit):
             link_run_to_best=link_run_to_best,
         )
 
-        equilibrium_settings: EquilibriumSettings = self.settings_xml.ids.equilibrium
         # 1. Only reconstruct the time-slices where the pressure (TS) sensors are "good".
         #    `run` reads them from the PPTS tree; until then there are none
-        equilibrium_settings.timeslices.method = "user_defined"
-        equilibrium_settings.timeslices.user_defined = []  # [second]
+        self.settings_xml.timeslices.method = "user_defined"
+        self.settings_xml.timeslices.user_defined = []  # [second]
+        equilibrium_settings: EquilibriumSettings = self.settings_xml.ids.equilibrium
         # 2. Turn on the pressure (Thomson scattering) sensors.
         equilibrium_settings.constraints.pressure.include = True
         # 3. Use the EFIT polynomial for p' and select the edge-pressure constraint.
@@ -105,7 +105,7 @@ class Gsfit_Ts(Gsfit):
                 "so there is nothing to reconstruct"
             )
 
-        self.settings_xml.ids.equilibrium.timeslices.user_defined = good_times.tolist()  # [second]
+        self.settings_xml.timeslices.user_defined = good_times.tolist()  # [second]
         self.logger.info(msg=f"Reconstructing the {n_good_time} good time-slices of PPTS run {ppts_settings.run_name}, of pulse {ppts_pulseNo}")
 
 

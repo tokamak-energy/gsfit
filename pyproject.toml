@@ -75,7 +75,10 @@ Repository = "https://github.com/tokamak-energy/gsfit"
 features = ["pyo3/extension-module"]
 python-source = "python"
 python-packages = ["analytic_grad_shafranov", "gsfit", "gsfit_rs", "diagnostic_and_simulation_base"]
-manifest-path = "rust/gsfit_rs/Cargo.toml"
+# The Python extension module, `gsfit_rs`, is built from the bindings crate, whose library is `gsfit_python_bindings`, so its module name is
+# given here: it is the `gsfit_rs` submodule of the `gsfit_rs` package, which re-exports it
+manifest-path = "rust/gsfit_python_bindings/Cargo.toml"
+module-name = "gsfit_rs.gsfit_rs"
 gsfit.data = ["gsfit/settings/"]
 
 # Decide which `mypy` rules to apply

@@ -4,7 +4,8 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import CoreProfiles
+from gsfit_rs.imas import CoreProfiles
+from gsfit_rs.imas import core_profiles_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.core_profiles.core_profiles import CoreProfilesSettings
@@ -74,7 +75,7 @@ def setup_core_profiles(
     settings: CoreProfilesSettings,
 ) -> CoreProfiles:
     """
-    This method initialises the Rust `CoreProfiles` class, which holds an IMAS `core_profiles` IDS, from ST40's Thomson scattering (TS).
+    This method makes the IMAS `core_profiles` IDS, `gsfit_rs.imas.CoreProfiles`, from ST40's Thomson scattering (TS).
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `CoreProfilesSettings` object, read from `core_profiles/core_profiles.xml`, whose `workflow` says which PPTS and TS runs
@@ -89,7 +90,7 @@ def setup_core_profiles(
        pressure when the ions have the electrons' density and temperature. A thermal pressure at or below `minimum_pressure` is not physical,
        so it is NaN, which the equilibrium does not fit.
 
-    Both are on the **experimental** timebase. `Equilibrium.copy_from_core_profiles_ids` makes the pressure constraints from
+    Both are on the **experimental** timebase. `GradShafranov.copy_from_core_profiles_ids` makes the pressure constraints from
     `pressure_thermal`, interpolated onto the reconstruction times itself, so do not interpolate here. `Gsfit_Ts` reconstructs only the
     good time-slices, which it reads with `get_good_pressure_sensor_times`.
 
@@ -129,9 +130,6 @@ def setup_core_profiles(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the CoreProfiles Rust class
-    core_profiles = CoreProfiles(settings_xml)
-
     # Find the "good" time-slices using the `BAD_MA` flag in the PPTS tree
     good_indices, good_times = _read_good_time_slices(ppts_pulseNo, ppts_settings.run_name)
 
@@ -153,12 +151,21 @@ def setup_core_profiles(
     pressure_thermal = thomson_scattering_settings.pressure_multiplier * electrons_pressure
     pressure_thermal[pressure_thermal <= thomson_scattering_settings.minimum_pressure] = np.nan
 
-    core_profiles.set_profiles_2d_irregular_rz(
-        time=good_times,
-        r=channel_r,
-        z=channel_z,
-        electrons_pressure=electrons_pressure,
-        pressure_thermal=pressure_thermal,
-    )
+    # The core_profiles IDS, with the settings it is built from in `core_profiles/code/parameters`, where IMAS records the parameters of the
+    # code which made an IDS
+    core_profiles_ids: CoreProfiles = CoreProfiles()
+    core_profiles_ids.set(core_profiles_paths.code.parameters, settings_xml.parameters_value)
 
-    return core_profiles
+    # One `profiles_2d` for each time, at the TS channels: the irregular (R, Z) grid `irregular_rz_na`, index 91 of the data dictionary's poloidal plane
+    # coordinates, whose fields are on `values(i_point, 0)`
+    n_time: int = len(good_times)
+    core_profiles_ids.allocate(core_profiles_paths.profiles_2d, n_time)
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].time, good_times)  # [second]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid_type.name, ["irregular_rz_na"] * n_time)
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid_type.index, np.full(n_time, 91))
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid.dim1, np.tile(channel_r, (n_time, 1)))  # [metre]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid.dim2, np.tile(channel_z, (n_time, 1)))  # [metre]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].electrons.pressure, electrons_pressure[:, :, np.newaxis])  # [pascal]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].pressure_thermal, pressure_thermal[:, :, np.newaxis])  # [pascal]
+
+    return core_profiles_ids

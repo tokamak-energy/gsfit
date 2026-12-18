@@ -21,7 +21,7 @@ assert diamagnetic_flux is not None
 diamagnetic_flux.weight = 1e2
 diamagnetic_flux.include = True
 # Need to lower time_end from 250ms to 249ms since DIALOOP doesn't have data at 250ms
-gsfit_controller.settings_xml.ids.equilibrium.timeslices.arange.time_end = 249.0e-3  # [second]
+gsfit_controller.settings_xml.timeslices.arange.time_end = 249.0e-3  # [second]
 
 # Run
 gsfit_controller.run()

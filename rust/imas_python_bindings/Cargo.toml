@@ -1,0 +1,17 @@
+[package]
+name = "imas_python_bindings"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+# Local dependency: the data dictionary's structs, which these bindings expose to Python
+imas = { path = "../imas" }
+
+# External dependencies
+ndarray = "0.17.2"
+numpy = "0.30.0"  # must be the same version as `gsfit_rs` uses
+pyo3 = "0.30.1"  # must be the same version as `gsfit_rs` uses
+
+# Index-based for loops are the house style (see `documentation/gsfit_coding_standards.md`)
+[lints.clippy]
+needless_range_loop = "allow"

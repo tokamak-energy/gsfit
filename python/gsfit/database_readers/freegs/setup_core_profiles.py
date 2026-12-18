@@ -1,9 +1,12 @@
 import typing
 from typing import TYPE_CHECKING
 
+import numpy as np
+import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import CoreProfiles
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import CoreProfiles
+from gsfit_rs.imas import core_profiles_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.core_profiles.core_profiles import CoreProfilesSettings
@@ -20,13 +23,15 @@ def setup_core_profiles(
     **kwargs: typing.Any,
 ) -> CoreProfiles:
     """
-    This method initialises the Rust `CoreProfiles` class, which holds an IMAS `core_profiles` IDS: the kinetic profiles which the
-    pressure constraints are made from.
+    This method makes the IMAS `core_profiles` IDS, `gsfit_rs.imas.CoreProfiles`: the kinetic profiles which the pressure constraints are
+    made from.
 
     :param pulseNo: Pulse number. Not used: the kinetic profiles are passed to `Gsfit.run`
     :param settings: `CoreProfilesSettings` object containing the XML settings read from the `settings` directory. Not used: the kinetic
         profiles are passed to `Gsfit.run`
-    :param profiles_2d_irregular_rz: The kinetic profiles, a dictionary of the keyword arguments of `CoreProfiles.set_profiles_2d_irregular_rz`
+    :param profiles_2d_irregular_rz: The kinetic profiles at a list of points, a dictionary of: `time`, the times, shape = [n_time]
+        [second]; `r` and `z`, the major radius and height of each point, shape = [n_point] [metre]; and `electrons_pressure` and
+        `pressure_thermal`, the electron and thermal pressures, shape = [n_time, n_point] [pascal]
     :param kwargs: The other keyword arguments of `Gsfit.run`, e.g. `freegs_eqs`, which this method does not use
 
     **This method is specific to FreeGS.**
@@ -50,8 +55,27 @@ def setup_core_profiles(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the CoreProfiles Rust class
-    core_profiles: CoreProfiles = CoreProfiles(settings_xml)
-    core_profiles.set_profiles_2d_irregular_rz(**profiles_2d_irregular_rz)
+    time: npt.NDArray[np.float64] = np.asarray(profiles_2d_irregular_rz["time"], dtype=np.float64)  # [second]
+    point_r: npt.NDArray[np.float64] = np.asarray(profiles_2d_irregular_rz["r"], dtype=np.float64)  # [metre]
+    point_z: npt.NDArray[np.float64] = np.asarray(profiles_2d_irregular_rz["z"], dtype=np.float64)  # [metre]
+    electrons_pressure: npt.NDArray[np.float64] = np.asarray(profiles_2d_irregular_rz["electrons_pressure"], dtype=np.float64)  # [pascal]
+    pressure_thermal: npt.NDArray[np.float64] = np.asarray(profiles_2d_irregular_rz["pressure_thermal"], dtype=np.float64)  # [pascal]
 
-    return core_profiles
+    # The core_profiles IDS, with the settings it is built from in `core_profiles/code/parameters`, where IMAS records the parameters of the
+    # code which made an IDS
+    core_profiles_ids: CoreProfiles = CoreProfiles()
+    core_profiles_ids.set(core_profiles_paths.code.parameters, settings_xml.parameters_value)
+
+    # One `profiles_2d` for each time, at the points: the irregular (R, Z) grid `irregular_rz_na`, index 91 of the data dictionary's poloidal plane
+    # coordinates, whose fields are on `values(i_point, 0)`
+    n_time: int = len(time)
+    core_profiles_ids.allocate(core_profiles_paths.profiles_2d, n_time)
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].time, time)  # [second]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid_type.name, ["irregular_rz_na"] * n_time)
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid_type.index, np.full(n_time, 91))
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid.dim1, np.tile(point_r, (n_time, 1)))  # [metre]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid.dim2, np.tile(point_z, (n_time, 1)))  # [metre]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].electrons.pressure, electrons_pressure[:, :, np.newaxis])  # [pascal]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].pressure_thermal, pressure_thermal[:, :, np.newaxis])  # [pascal]
+
+    return core_profiles_ids

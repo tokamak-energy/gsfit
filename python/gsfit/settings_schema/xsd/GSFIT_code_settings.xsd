@@ -4,8 +4,8 @@
 
     GSFIT_code_settings.xml holds no settings itself. It links to the files which do, one element per
     file, with the file's path in `href`: database_reader.xml and database_writer.xml, which pick the
-    database reader and writer for the whole run, then, inside `ids`, one file per IDS, each in its own
-    directory.
+    database reader and writer for the whole run, timeslices.xml, the times to reconstruct, then, inside
+    `ids`, one file per IDS, each in its own directory.
 
     Conventions shared by every schema in this directory, and its sub-directories:
     * The schemas are laid out as a settings directory is, so the schema of a settings file has the same
@@ -19,8 +19,9 @@
         pf_active/pf_active.xml, and the reader selects the trees it needs from it by their `tree_name`. So far only the
         st40_mdsplus_with_digital_filter reader reads every IDS's file. An IDS's file holds only its link to workflow.xml,
         and the settings which do not come from a tree, such as tf's reference radius, which every reader needs.
-      * The IDS GSFit writes, equilibrium, is built by GSFit itself. equilibrium/equilibrium.xml links to
-        GSFit's own settings, e.g. the grid and the constraints, in the same directory.
+      * The IDS GSFit writes, equilibrium, is made empty by the database reader, with one time-slice for each
+        time in timeslices.xml, and filled by GSFit itself. equilibrium/equilibrium.xml links to GSFit's own
+        settings, e.g. the grid and the constraints, in the same directory.
     * A link's path is relative to the file holding the link, so a settings directory can use a file
       from another directory, e.g. href="../default/wall/wall.xml".
     * A link names the schema of the file it links to in `xs:appinfo/schema`, relative to the schema
@@ -30,10 +31,10 @@
       link, with `__` for `/`, e.g. `database_reader`, and `constraints__flux_loop` for
       `constraints/flux_loop` in equilibrium.xml, so that the files, and the Python classes generated
       from them, do not share names. The exception is an IDS's file, whose root element is the IDS's
-      name followed by `_settings`, e.g. `wall_settings`. So its Python class, `WallSettings`, is not
-      mistaken for the IDS, or for GSFit's object holding it, `gsfit_rs.Wall`.
+      name followed by `_settings`, e.g. `tf_settings`. So its Python class, `TfSettings`, is not
+      mistaken for the IDS, `gsfit_rs.imas.Tf`.
     * A link to a file whose root element holds only one element, named as the link, is collapsed in the
-      Python classes and in the Rust structs, `gsfit_rs::settings`: the link's field holds that element. E.g.
+      Python classes and in the Rust structs, `gsfit::settings`: the link's field holds that element. E.g.
       `constraints.b_field_pol_probe` holds the probes listed in constraints_b_field_pol_probe.xml, rather
       than `constraints.b_field_pol_probe.b_field_pol_probe`. The files, and code/parameters, keep the
       linked file's root element, `constraints__b_field_pol_probe`.
@@ -64,7 +65,7 @@
       * a name, e.g. of a sensor or a run -> `Name`, which has no whitespace; free text, e.g. a comment -> xs:string
     * JSON's `null` is `xsi:nil="true"` on an element declared `nillable="true"`.
     * An array of numbers is a space-separated list, e.g. "0.1 0.2 0.3", such as the times in
-      equilibrium/timeslices.xml. A matrix is an element holding only
+      timeslices.xml. A matrix is an element holding only
       a repeated `row`, one per row, each a list of numbers. It is read into a 2D numpy array, of shape
       [n_rows, n_columns]: no `row` is shape (0, 0), and an empty `row` or rows of different lengths are an error.
     * A list of named items, such as the constraints, is one element per item, with its name in `name`.
@@ -112,7 +113,7 @@
             <xs:element name="equilibrium" type="Link">
                 <xs:annotation>
                     <xs:documentation>
-                        Settings needed to build `equilibrium` IDS; e.g. `time_slices`, the numerical grid, ...
+                        GSFit's own settings, which fill the `equilibrium` IDS; e.g. the numerical grid, and the constraints.
                     </xs:documentation>
                     <xs:appinfo>
                         <schema>equilibrium/equilibrium.xsd</schema>
@@ -222,6 +223,18 @@
                         </xs:documentation>
                         <xs:appinfo>
                             <schema>database_writer.xsd</schema>
+                        </xs:appinfo>
+                    </xs:annotation>
+                </xs:element>
+
+                <!-- The times to reconstruct, for the whole run -->
+                <xs:element name="timeslices" type="Link">
+                    <xs:annotation>
+                        <xs:documentation>
+                            The times to reconstruct: the database reader makes the empty `equilibrium` IDS with one time-slice for each.
+                        </xs:documentation>
+                        <xs:appinfo>
+                            <schema>timeslices.xsd</schema>
                         </xs:appinfo>
                     </xs:annotation>
                 </xs:element>

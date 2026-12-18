@@ -26,15 +26,17 @@ def test_gsfit_ts_classes_configure_efit_and_edge_pressure(gsfit_ts_class: type[
     assert settings_tokamak_energy_mdsplus_new is not None
     assert settings_tokamak_energy_mdsplus_new.script_name == "GSFIT_TS"
 
+    # The times are the good time-slices of the PPTS tree, which `run` reads; until then there are none
+    assert gsfit_controller.settings_xml.timeslices.method == "user_defined"
+    assert gsfit_controller.settings_xml.timeslices.user_defined == []
+
     # Check the settings are for pressure-constrained
     equilibrium_settings = gsfit_controller.settings_xml.ids.equilibrium
-    # The times are the good time-slices of the PPTS tree, which `run` reads; until then there are none
-    assert equilibrium_settings.timeslices.method == "user_defined"
-    assert equilibrium_settings.timeslices.user_defined == []
     assert equilibrium_settings.constraints.pressure.include is True
     assert equilibrium_settings.source_function_p_prime.method == "efit_polynomial"
     assert equilibrium_settings.source_function_p_prime.pressure_edge.free is pressure_edge_free
 
     # The changed settings must still be valid against the XML schema
+    serialise_python_dataclass_to_imas_parameters_input(settings=gsfit_controller.settings_xml.timeslices, xsd_directory_path=XSD_DIRECTORY_PATH)
     serialise_python_dataclass_to_imas_parameters_input(settings=equilibrium_settings, xsd_directory_path=XSD_DIRECTORY_PATH)
     serialise_python_dataclass_to_imas_parameters_input(settings=gsfit_controller.settings_xml.database_writer, xsd_directory_path=XSD_DIRECTORY_PATH)

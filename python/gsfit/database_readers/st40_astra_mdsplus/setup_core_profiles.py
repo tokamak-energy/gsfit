@@ -5,8 +5,9 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import CoreProfiles
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import CoreProfiles
+from gsfit_rs.imas import core_profiles_paths
 from scipy.constants import elementary_charge
 from scipy.interpolate import RectBivariateSpline
 
@@ -25,8 +26,8 @@ def setup_core_profiles(
     settings: CoreProfilesSettings,
 ) -> CoreProfiles:
     """
-    This method initialises the Rust `CoreProfiles` class, which holds an IMAS `core_profiles` IDS, with ASTRA's synthetic pressure at the
-    positions of ST40's Thomson scattering (TS) channels.
+    This method makes the IMAS `core_profiles` IDS, `gsfit_rs.imas.CoreProfiles`, with ASTRA's synthetic pressure at the positions of ST40's
+    Thomson scattering (TS) channels.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `CoreProfilesSettings` object, read from `core_profiles/core_profiles.xml`, whose `workflow` says which ASTRA run to read
@@ -48,7 +49,7 @@ def setup_core_profiles(
     magnetic axis and on the boundary of `PROFILES.PSI_NORM:PSI`. A channel outside the plasma, `psi_norm > 1`, is NaN, which the equilibrium
     does not fit; the TS channels are along the midplane, away from any X-point, so `psi_norm <= 1` is inside the plasma.
 
-    Both are on ASTRA's timebase. `Equilibrium.copy_from_core_profiles_ids` makes the pressure constraints from `pressure_thermal`, interpolated
+    Both are on ASTRA's timebase. `GradShafranov.copy_from_core_profiles_ids` makes the pressure constraints from `pressure_thermal`, interpolated
     onto the reconstruction times itself, so do not interpolate here.
 
     See `python/gsfit/database_readers/interface.py` for more details on how a new database_reader should be implemented.
@@ -78,9 +79,6 @@ def setup_core_profiles(
         settings=CoreProfilesSettings(workflow=Workflow(tree=KeyedList([astra_settings, ts_settings]))),
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
-
-    # Initialise the CoreProfiles Rust class
-    core_profiles: CoreProfiles = CoreProfiles(settings_xml)
 
     # The TS channels' positions
     with mdsthin.Connection("smaug") as conn:
@@ -130,12 +128,20 @@ def setup_core_profiles(
             astra_grid_electrons_density[i_time, :] * astra_grid_electrons_temperature[i_time, :] * elementary_charge,
         )
 
-    core_profiles.set_profiles_2d_irregular_rz(
-        time=time,
-        r=channel_r,
-        z=channel_z,
-        electrons_pressure=electrons_pressure,
-        pressure_thermal=pressure_thermal,
-    )
+    # The core_profiles IDS, with the settings it is built from in `core_profiles/code/parameters`, where IMAS records the parameters of the
+    # code which made an IDS
+    core_profiles_ids: CoreProfiles = CoreProfiles()
+    core_profiles_ids.set(core_profiles_paths.code.parameters, settings_xml.parameters_value)
 
-    return core_profiles
+    # One `profiles_2d` for each time, at the TS channels: the irregular (R, Z) grid `irregular_rz_na`, index 91 of the data dictionary's poloidal plane
+    # coordinates, whose fields are on `values(i_point, 0)`
+    core_profiles_ids.allocate(core_profiles_paths.profiles_2d, n_time)
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].time, time)  # [second]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid_type.name, ["irregular_rz_na"] * n_time)
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid_type.index, np.full(n_time, 91))
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid.dim1, np.tile(channel_r, (n_time, 1)))  # [metre]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].grid.dim2, np.tile(channel_z, (n_time, 1)))  # [metre]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].electrons.pressure, electrons_pressure[:, :, np.newaxis])  # [pascal]
+    core_profiles_ids.set(core_profiles_paths.profiles_2d[:].pressure_thermal, pressure_thermal[:, :, np.newaxis])  # [pascal]
+
+    return core_profiles_ids

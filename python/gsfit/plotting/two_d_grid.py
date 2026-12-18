@@ -1,7 +1,7 @@
 import matplotlib.axes
 import numpy as np
 import numpy.typing as npt
-from gsfit_rs import Equilibrium
+from gsfit_rs import GradShafranov
 from gsfit_rs.imas import equilibrium_paths
 
 from ..gsfit import Gsfit
@@ -19,7 +19,7 @@ def plot(
     :param ax: the matplotlib axes to draw on
     :param show_lines: whether to draw the lines joining the grid points, along each row and column; the points are always drawn
     """
-    equilibrium: Equilibrium = gsfit_controller.equilibrium
+    equilibrium: GradShafranov = gsfit_controller.equilibrium
 
     # `profiles_2d(0)` because GSFit solves on a single rectangular (R, Z) grid
     if show_lines:

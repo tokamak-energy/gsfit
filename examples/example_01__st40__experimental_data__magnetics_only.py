@@ -1,7 +1,7 @@
 # Note, this example will only run inside Tokamak Energy's network
 
 from gsfit import Gsfit
-from gsfit.settings_schema.python.equilibrium.timeslices import Timeslices
+from gsfit.settings_schema.python.timeslices import Timeslices
 from gsfit.settings_schema.python.workflow import Workflow
 
 # pulseNo = 13662
@@ -22,7 +22,7 @@ for pulseNo in [11842]:
         settings_path="st40_P2p3_calibrations",
         pulseNo_write=pulseNo_write,
     )
-    timeslices_settings: Timeslices = gsfit_controller.settings_xml.ids.equilibrium.timeslices
+    timeslices_settings: Timeslices = gsfit_controller.settings_xml.timeslices
     # timeslices_settings.method = "user_defined"
     # timeslices_settings.user_defined = [143.0e-3]  # [second]
 

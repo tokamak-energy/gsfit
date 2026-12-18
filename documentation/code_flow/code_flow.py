@@ -3,18 +3,22 @@
 Each input IDS (`pf_active`, `tf` and `wall`, the minimum GSFit needs) has its own XML settings file, which says where its data is read from.
 GSFit makes an empty IDS, and the database reader fills it with the coils, vacuum toroidal field or limiter.
 Optional IDSs, such as `magnetics`, which GSFit can use but does not need, are read in the same way.
-The `equilibrium` IDS has its own XML settings file too: which magnetic sensors to use, the numerical grid and which time-slices to reconstruct.
+The `equilibrium` IDS is made empty with one time-slice for each time to reconstruct, which `timeslices.xml` gives. `GradShafranov` fills it from
+GSFit's own XML settings file, `equilibrium.xml`: which magnetic sensors to use, and the numerical grid.
 The input IDSs, and any optional IDSs, are added to the `equilibrium` IDS, which is then solved.
 
 The database reader is written in Python, so that a reader for any database can be written, and the IDSs are Rust. Each database reader tile has
 a ".py" badge, in Python's blue and yellow, and each IDS tile a ".rs" badge, in Rust's red.
 
 Each step is an icon on a tile, labelled underneath. There is a lane for each input IDS, then one lane which stands for any optional IDSs, and under
-them a lane for the `equilibrium` IDS, which the input and optional IDSs are copied into. An IDS is drawn as a tree, whose leaves are blank when it
+them a lane for the `equilibrium` IDS, which the input and optional IDSs are copied into, with `equilibrium.xml` under it. An IDS is drawn as a
+tree, whose leaves are blank when it
 is empty, and half filled with its colour when it holds data.
 An IDS which is not filled has a tile of the page's colour with a dashed edge, whose background is hatched when it is partially filled, as the
 `equilibrium` IDS is before it is solved. The optional IDSs' steps are faded, and their arrows are dotted. A faded step is drawn as it would be
 otherwise, and then all of it but its labels is blended towards the page's colour, so that its labels can still be read.
+The partially filled `equilibrium` IDS and the solve are drawn in a box of their own, named `GradShafranov` underneath them, with a ".rs" badge:
+`gsfit_rs.GradShafranov` is the Rust class which fills the `equilibrium` IDS from `equilibrium.xml`, copies the input IDSs into it and solves it.
 Everything is laid out by hand in millimetres, on an axes which covers the whole figure.
 The text is set in the paper's caption font, Computer Modern, with the IDS and file names in its typewriter face, so the figure reads with the
 paper's other figures. The figure is the 153 millimetre \\textwidth set by the IOP class.
@@ -151,6 +155,15 @@ MERGE_LABEL_GAP = 1.2  # [millimetre]
 FILL_LABEL_ABOVE_TILE = 2.0  # [millimetre]
 # The partially filled IDS's label starts this far to the right of the arrow which comes down into the middle of its tile, which clears its head
 PARTIALLY_FILLED_LABEL_ARROW_GAP = 1.5  # [millimetre]
+# `GradShafranov`, which holds the partially filled `equilibrium` IDS and solves it, is a box around their tiles, their labels and the partially
+# filled IDS's label above it, which is named under their labels. Its sides are this far out from the tiles, so that the arrows into and out
+# of it cross its edge on their lines rather than on their heads
+GRAD_SHAFRANOV_SIDE_PADDING = 3.5  # [millimetre]
+# Its name is this far under the tiles' labels
+GRAD_SHAFRANOV_LABEL_GAP = 0.8  # [millimetre]
+# Its top and bottom are this far beyond the lines of text they enclose
+GRAD_SHAFRANOV_TEXT_PADDING = 0.6  # [millimetre]
+GRAD_SHAFRANOV_CORNER_RADIUS = 2.5  # [millimetre]
 
 # --- The layout, in millimetres from the drawing's left edge ---
 # The tile centres of each input lane: XML settings, empty IDS, database reader and filled IDS
@@ -159,11 +172,14 @@ HEADER_HEIGHT = 5.0  # [millimetre]
 LANE_HEIGHT = 15.5  # [millimetre]
 # A lane's tile sits at its top, with its labels underneath
 TILE_CENTER_BELOW_LANE_TOP = 0.5 * TILE_SIZE + 0.5  # [millimetre]
-# The `equilibrium` lane, under the input lanes. Its XML settings and empty IDS are in the input lanes' first two columns; these are the tile
-# centres of the `equilibrium` IDS, which the input IDSs merge into from above, the solve and the solved IDS
+# The `equilibrium` lane, under the input lanes. The times to reconstruct and the empty IDS are in the input lanes' first two columns; these
+# are the tile centres of the `equilibrium` IDS, which the input IDSs merge into from above, the solve and the solved IDS
 EQUILIBRIUM_COLUMN_XS: list[float] = [112.0, 128.5, 145.0]  # [millimetre]
 EQUILIBRIUM_LANE_GAP = 5.0  # [millimetre]
-EQUILIBRIUM_LANE_HEIGHT = 18.5  # [millimetre]
+# The lane, and the row under it, of `equilibrium.xml`, whose arrow runs under the lane and up into `GradShafranov`
+EQUILIBRIUM_LANE_HEIGHT = 30.0  # [millimetre]
+# `equilibrium.xml`'s tile is this far under the labels of the times to reconstruct, above it
+EQUILIBRIUM_SETTINGS_TILE_GAP = 1.5  # [millimetre]
 
 # --- The IDSs ---
 # The IDSs the database reader fills, which are the minimum GSFit needs, in the order they are drawn, top to bottom
@@ -179,8 +195,10 @@ EQUILIBRIUM_INPUT_LABELS: dict[str, str] = {
 OPTIONAL_SETTINGS_LABEL = "***.xml"
 OPTIONAL_IDS_LABEL = "optional IDSs"
 OPTIONAL_EQUILIBRIUM_INPUT_LABEL = "optional"
-# What the `equilibrium` IDS's XML settings hold
-EQUILIBRIUM_SETTINGS_SUMMARY = "sensors to use, grid,\ntime-slices"
+# What `timeslices.xml` holds, which makes the empty `equilibrium` IDS
+EQUILIBRIUM_TIMES_SUMMARY = "time-slices"
+# What `equilibrium.xml`, GSFit's own settings, gives `GradShafranov`
+EQUILIBRIUM_SETTINGS_LABEL = "sensors to use, grid"
 
 
 @dataclass(frozen=True)
@@ -729,18 +747,18 @@ def draw_rounded_box(
     ax.add_patch(patch)
 
 
-def draw_badge(ax: plt.Axes, tile_center_x: float, tile_center_y: float, badge: Badge, page_color: str) -> None:
+def draw_badge(ax: plt.Axes, box_right: float, box_top: float, badge: Badge, page_color: str) -> None:
     """
-    Draw a badge over the top right corner of a tile, with an edge of the page's colour so that it stands clear of the tile's edge.
+    Draw a badge over the top right corner of a tile, or of a box, with an edge of the page's colour so that it stands clear of its edge.
 
     :param ax: The axes to draw on
-    :param tile_center_x: The tile's centre [millimetre]
-    :param tile_center_y: The tile's centre [millimetre]
+    :param box_right: The right edge of the tile or box [millimetre]
+    :param box_top: The top edge of the tile or box [millimetre]
     :param badge: The badge
     :param page_color: The colour of the page the figure is drawn on
     """
-    center_x = tile_center_x + 0.5 * TILE_SIZE - BADGE_INSET  # [millimetre]
-    center_y = tile_center_y + 0.5 * TILE_SIZE - BADGE_INSET  # [millimetre]
+    center_x = box_right - BADGE_INSET  # [millimetre]
+    center_y = box_top - BADGE_INSET  # [millimetre]
     draw_rounded_box(
         ax,
         center_x - 0.5 * BADGE_WIDTH,
@@ -793,7 +811,7 @@ def draw_icon_tile(
     )
     icon.draw(ax, center_x, center_y, icon.size, style)
     if badge is not None:
-        draw_badge(ax, center_x, center_y, badge, page_color)
+        draw_badge(ax, center_x + 0.5 * TILE_SIZE, center_y + 0.5 * TILE_SIZE, badge, page_color)
 
 
 # ======================================================================================================================================
@@ -1115,9 +1133,12 @@ def draw_optional_lane(ax: plt.Axes, lane_y: float, palette: Palette) -> None:
 
 def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: float, equilibrium_y: float, palette: Palette) -> None:
     """
-    Draw the `equilibrium` lane under the input lanes: XML settings -> empty IDS -> partially filled `equilibrium` IDS -> solve -> solved IDS.
+    Draw the `equilibrium` lane under the input lanes: the times to reconstruct -> empty IDS -> partially filled `equilibrium` IDS -> solve ->
+    solved IDS.
     The input IDSs are copied into the `equilibrium` IDS along one arrow from above, which they each join with a label of what they give it.
     The optional IDSs join it in the same way, but with a dotted and faded line, as their lane is drawn.
+    The partially filled IDS and the solve are in a box, `GradShafranov`, the Rust class which holds the IDS and solves it, which GSFit's own
+    settings, `equilibrium.xml`, go into from under the lane, with a label of what they give it.
 
     :param ax: The axes to draw on
     :param lane_ys: The tiles' vertical centre in each input lane, from the top down [millimetre]
@@ -1129,6 +1150,41 @@ def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: f
     equilibrium_x, solve_x, solved_x = EQUILIBRIUM_COLUMN_XS  # [millimetre]
     page_color = palette.page_color
     label_color = palette.label_color
+    line_height = get_line_height(BODY_FONT_SIZE)  # [millimetre]
+    partially_filled_label = "Partially\nfilled IDS"
+
+    # --- `GradShafranov`, a box around the partially filled IDS and the solve, drawn first so that their tiles and the arrows are on top of it ---
+    # Its name is under the tiles' labels, which are one line each, and its top is over the partially filled IDS's label, whose last line is
+    # `FILL_LABEL_ABOVE_TILE` above the tile
+    grad_shafranov_label_y = equilibrium_y - 0.5 * TILE_SIZE - LABEL_GAP - line_height - GRAD_SHAFRANOV_LABEL_GAP - 0.5 * line_height  # [millimetre]
+    n_partially_filled_label_line = partially_filled_label.count("\n") + 1
+    grad_shafranov_left = equilibrium_x - 0.5 * TILE_SIZE - GRAD_SHAFRANOV_SIDE_PADDING  # [millimetre]
+    grad_shafranov_right = solve_x + 0.5 * TILE_SIZE + GRAD_SHAFRANOV_SIDE_PADDING  # [millimetre]
+    grad_shafranov_bottom = grad_shafranov_label_y - 0.5 * line_height - GRAD_SHAFRANOV_TEXT_PADDING  # [millimetre]
+    grad_shafranov_top = (
+        equilibrium_y + 0.5 * TILE_SIZE + FILL_LABEL_ABOVE_TILE + (n_partially_filled_label_line - 0.5) * line_height + GRAD_SHAFRANOV_TEXT_PADDING
+    )  # [millimetre]
+    draw_rounded_box(
+        ax,
+        grad_shafranov_left,
+        grad_shafranov_bottom,
+        grad_shafranov_right - grad_shafranov_left,
+        grad_shafranov_top - grad_shafranov_bottom,
+        GRAD_SHAFRANOV_CORNER_RADIUS,
+        "none",
+        palette.header_color,
+    )
+    draw_badge(ax, grad_shafranov_right, grad_shafranov_top, RUST_BADGE, page_color)
+    draw_text_line(
+        ax,
+        0.5 * (grad_shafranov_left + grad_shafranov_right),
+        grad_shafranov_label_y,
+        "GradShafranov",
+        TYPEWRITER_FONT,
+        BODY_FONT_SIZE,
+        label_color,
+    )
+
     draw_icon_tile(ax, settings_x, equilibrium_y, IconItem(draw_xml_icon, ICON_SIZE), palette.role_styles["settings"], page_color)
     draw_icon_tile(
         ax,
@@ -1159,7 +1215,7 @@ def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: f
         ax,
         settings_x,
         equilibrium_y,
-        [TextItem("equilibrium.xml", TYPEWRITER_FONT), TextItem(EQUILIBRIUM_SETTINGS_SUMMARY, size=SMALL_FONT_SIZE)],
+        [TextItem("timeslices.xml", TYPEWRITER_FONT), TextItem(EQUILIBRIUM_TIMES_SUMMARY, size=SMALL_FONT_SIZE)],
         label_color,
     )
     draw_tile_labels(ax, empty_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)], label_color)
@@ -1168,7 +1224,7 @@ def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: f
     draw_tile_labels(ax, solved_x, equilibrium_y, [TextItem("equilibrium", TYPEWRITER_FONT)], label_color)
     # The partially filled and solved IDSs say how full they are above their tiles, as the column headers do for the input lanes' IDSs.
     # The partially filled IDS's label is to the right of the arrow which comes down into the middle of its tile, and the solved IDS's is centred
-    draw_fill_label(ax, equilibrium_x + PARTIALLY_FILLED_LABEL_ARROW_GAP, equilibrium_y, "Partially\nfilled IDS", "left", palette.header_color)
+    draw_fill_label(ax, equilibrium_x + PARTIALLY_FILLED_LABEL_ARROW_GAP, equilibrium_y, partially_filled_label, "left", palette.header_color)
     draw_fill_label(ax, solved_x, equilibrium_y, "Filled IDS", "center", palette.header_color)
     lane_xs = [settings_x, empty_x, equilibrium_x, solve_x, solved_x]  # [millimetre]
     for i_column in range(len(lane_xs) - 1):
@@ -1177,6 +1233,21 @@ def draw_equilibrium_lane(ax: plt.Axes, lane_ys: list[float], optional_lane_y: f
             [(lane_xs[i_column] + ARROW_CLEARANCE, equilibrium_y), (lane_xs[i_column + 1] - ARROW_CLEARANCE, equilibrium_y)],
             palette.arrow_color,
         )
+
+    # --- `equilibrium.xml`, under the times to reconstruct, whose arrow runs under the lane and turns up into `GradShafranov`, under its name ---
+    times_label_bottom = equilibrium_y - 0.5 * TILE_SIZE - LABEL_GAP - get_line_height(BODY_FONT_SIZE) - get_line_height(SMALL_FONT_SIZE)  # [millimetre]
+    settings_y = times_label_bottom - EQUILIBRIUM_SETTINGS_TILE_GAP - 0.5 * TILE_SIZE  # [millimetre]
+    draw_icon_tile(ax, settings_x, settings_y, IconItem(draw_xml_icon, ICON_SIZE), palette.role_styles["settings"], page_color)
+    draw_tile_labels(ax, settings_x, settings_y, [TextItem("equilibrium.xml", TYPEWRITER_FONT)], label_color)
+    grad_shafranov_center_x = 0.5 * (grad_shafranov_left + grad_shafranov_right)  # [millimetre]
+    draw_arrow(
+        ax,
+        [(settings_x + ARROW_CLEARANCE, settings_y), (grad_shafranov_center_x, settings_y), (grad_shafranov_center_x, grad_shafranov_bottom)],
+        palette.arrow_color,
+    )
+    # Its label is between the database reader's and the filled IDS's columns, where nothing is above it
+    settings_label_x = 0.5 * (INPUT_COLUMN_XS[2] + INPUT_COLUMN_XS[3])  # [millimetre]
+    draw_text_line(ax, settings_label_x, settings_y + ARROW_LABEL_OFFSET, EQUILIBRIUM_SETTINGS_LABEL, CAPTION_FONT_ITALIC, SMALL_FONT_SIZE, label_color)
 
     # --- The input IDSs, each turning down onto one arrow into the `equilibrium` IDS, and labelled with what it gives it ---
     filled_right = INPUT_COLUMN_XS[3] + ARROW_CLEARANCE  # [millimetre]

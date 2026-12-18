@@ -3,6 +3,7 @@ import time as time_py
 import typing
 
 import gsfit_rs
+import gsfit_rs.imas
 from diagnostic_and_simulation_base import DiagnosticAndSimulationBase
 
 from .database_readers import get_database_reader
@@ -40,19 +41,25 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
     # The dataclass which `GSFIT_code_settings.xml`, and the XML files it links to, are read into, as `self.settings_xml`
     settings_xml_class = GsfitCodeSettings
 
-    equilibrium: gsfit_rs.Equilibrium
-    pf_active: gsfit_rs.PfActive
-    pf_passive: gsfit_rs.PfPassive
-    tf: gsfit_rs.Tf
-    wall: gsfit_rs.Wall
+    equilibrium: gsfit_rs.GradShafranov
+    # The pf_active IDS itself, as GSFit only reads its PF coils
+    pf_active: gsfit_rs.imas.PfActive
+    # The pf_passive IDS itself, as GSFit only reads its passive conductors
+    pf_passive: gsfit_rs.imas.PfPassive
+    # The tf IDS itself, as GSFit only reads its vacuum toroidal field
+    tf: gsfit_rs.imas.Tf
+    # The wall IDS itself, as GSFit only reads its limiter
+    wall: gsfit_rs.imas.Wall
+    # The magnetics IDS itself, as GSFit only reads the magnetic sensors, and the constraints at points which can move
+    magnetics: gsfit_rs.imas.Magnetics
 
     # Optional: only built when the equilibrium fits pressure, from the `core_profiles.xml` which `GSFIT_code_settings.xml` links.
     # `None` otherwise
-    core_profiles: gsfit_rs.CoreProfiles | None = None
+    core_profiles: gsfit_rs.imas.CoreProfiles | None = None
 
     # Optional: only a `database_reader` which reads gap definitions builds one. `None` means
-    # the equilibrium has no gaps
-    pulse_schedule: gsfit_rs.PulseSchedule | None = None
+    # the equilibrium has no gaps. The pulse_schedule IDS itself, as GSFit only reads its gaps
+    pulse_schedule: gsfit_rs.imas.PulseSchedule | None = None
 
     # The database writers selected in `database_writer/method`, in the order they are listed, made at the start of `run`.
     # Each holds what it writes, its `results`, e.g. the `imas` writer's is the IMAS `equilibrium` IDS
@@ -92,9 +99,9 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
         for database_writer in self.database_writers:
             database_writer.stage_1_prepare_database(self)
 
-        # Read the data, with the `database_reader`, and initialise the following Rust implementations:
-        # `equilibrium`, `pf_active`, `pf_passive`, `tf`, `wall` and `magnetics`,
-        # and the optional `pulse_schedule` and `core_profiles`
+        # Read the data, with the `database_reader`, and initialise the following IDS's:
+        # `equilibrium`, `pf_active`, `pf_passive`, `tf`, `wall` and `magnetics`.
+        # Optionally: `pulse_schedule` and `core_profiles`
         self.setup_objects(**kwargs)
 
         # Calculate the Greens functions for all permutations between current source objects and sensors.
@@ -178,6 +185,7 @@ class Gsfit(DiagnosticAndSimulationBase[GsfitCodeSettings]):
         self.equilibrium = database_reader.setup_equilibrium(
             pulseNo=self.pulseNo,
             settings=settings_xml.ids.equilibrium,
+            timeslices=settings_xml.timeslices,
             **kwargs,
         )
         toc = time_py.time()

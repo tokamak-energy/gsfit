@@ -29,7 +29,7 @@ class DiagnosticAndSimulationBase(typing.Generic[SettingsXmlT]):
     settings_xml_class: type[SettingsXmlT] | None = None
 
     # The *.xml settings, read into `settings_xml_class` by `_load_settings_from_files`. They can be changed in Python until the analysis starts, e.g.
-    # `gsfit_controller.settings_xml.ids.equilibrium.timeslices.method = "user_defined"`
+    # `gsfit_controller.settings_xml.timeslices.method = "user_defined"`
     settings_xml: SettingsXmlT
 
     # The path of each *.xml file read into `settings_xml`, by where its settings are, e.g. `("ids", "wall")` for `settings_xml.ids.wall`;

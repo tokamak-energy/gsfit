@@ -5,7 +5,8 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import PulseSchedule
+from gsfit_rs.imas import PulseSchedule
+from gsfit_rs.imas import pulse_schedule_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.pulse_schedule.pulse_schedule import PulseScheduleSettings
@@ -22,7 +23,7 @@ def setup_pulse_schedule(
     settings: PulseScheduleSettings,
 ) -> PulseSchedule:
     """
-    This method initialises the Rust `PulseSchedule` class, which holds an IMAS `pulse_schedule` IDS.
+    This method makes the IMAS `pulse_schedule` IDS, `gsfit_rs.imas.PulseSchedule`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `PulseScheduleSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which ELMAG
@@ -31,7 +32,7 @@ def setup_pulse_schedule(
     **This method is specific to ST40's experimental MDSplus database, with a digital filter.**
 
     Only the gap definitions are filled, `pulse_schedule/position_control/gap(i)/name`, `.../r`, `.../z` and `.../angle`.
-    `Equilibrium.copy_from_pulse_schedule_ids` copies them onto the Equilibrium IDS, and `solve_grad_shafranov` calculates the value of each gap.
+    `GradShafranov.copy_from_pulse_schedule_ids` copies them onto the Equilibrium IDS, and `solve_grad_shafranov` calculates the value of each gap.
 
     **The angle is converted.**
     ELMAG stores `GAPS.ANGLE` counter-clockwise from the outward major radius, in the usual plot with `R` to the right and `Z` upwards.
@@ -76,16 +77,16 @@ def setup_pulse_schedule(
             f"NAMES={n_gaps}, ANGLE={len(gaps_angle)}, R_ORIGIN={len(gaps_r)}, Z_ORIGIN={len(gaps_z)}"
         )
 
-    # Initialise the PulseSchedule Rust class
-    pulse_schedule = PulseSchedule(settings_xml)
+    # The pulse_schedule IDS, with the settings it is built from in `pulse_schedule/code/parameters`, where IMAS records the parameters of the
+    # code which made an IDS
+    pulse_schedule_ids: PulseSchedule = PulseSchedule()
+    pulse_schedule_ids.set(pulse_schedule_paths.code.parameters, settings_xml.parameters_value)
 
-    # A run with no gaps leaves the pulse schedule without any, which is allowed
-    for i_gap in range(n_gaps):
-        pulse_schedule.add_gap(
-            name=gaps_name[i_gap],
-            r=float(gaps_r[i_gap]),
-            z=float(gaps_z[i_gap]),
-            angle=float(gaps_angle[i_gap]),
-        )
+    # The gap definitions. A run with no gaps leaves the pulse schedule without any, which is allowed
+    pulse_schedule_ids.allocate(pulse_schedule_paths.position_control.gap, n_gaps)
+    pulse_schedule_ids.set(pulse_schedule_paths.position_control.gap[:].name, gaps_name)
+    pulse_schedule_ids.set(pulse_schedule_paths.position_control.gap[:].r, gaps_r)  # [metre]
+    pulse_schedule_ids.set(pulse_schedule_paths.position_control.gap[:].z, gaps_z)  # [metre]
+    pulse_schedule_ids.set(pulse_schedule_paths.position_control.gap[:].angle, gaps_angle)  # [radian]
 
-    return pulse_schedule
+    return pulse_schedule_ids

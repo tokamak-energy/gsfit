@@ -18,7 +18,7 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 
-# How the current is distributed over a passive's filaments, by `Equilibrium.copy_from_pf_passive_ids`.
+# How the current is distributed over a passive's filaments, by `GradShafranov.copy_from_pf_passive_ids`.
 CurrentDistributionType: typing.TypeAlias = typing.Literal[
     "constant_current_density",
     "eig",
@@ -28,7 +28,7 @@ CurrentDistributionType: typing.TypeAlias = typing.Literal[
 @dataclass(kw_only=True)
 class PfPassiveDof:
     """
-    The passive structures to fit, one `passive` for each, in the order they are fitted, with the degrees of freedom of each one's current, and their regularisation. `Equilibrium.copy_from_pf_passive_ids` reads them, finding each passive structure in the pf_passive IDS by its `name`, and makes the degrees of freedom from its filaments. `include` is not read at present.
+    The passive structures to fit, one `passive` for each, in the order they are fitted, with the degrees of freedom of each one's current, and their regularisation. `GradShafranov.copy_from_pf_passive_ids` reads them, finding each passive structure in the pf_passive IDS by its `name`, and makes the degrees of freedom from its filaments. `include` is not read at present.
 
     :param passive: One passive structure. A `KeyedList`, which can be indexed by `name` as well as by position, e.g. `passive[name]`
     """

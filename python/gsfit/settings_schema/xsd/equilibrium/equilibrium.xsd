@@ -149,16 +149,6 @@
         <xs:complexType>
             <xs:all>
                 <!-- Code settings -->
-                <xs:element name="timeslices" type="Link">
-                    <xs:annotation>
-                        <xs:documentation>
-                            The times to reconstruct.
-                        </xs:documentation>
-                        <xs:appinfo>
-                            <schema>timeslices.xsd</schema>
-                        </xs:appinfo>
-                    </xs:annotation>
-                </xs:element>
                 <xs:element name="numerics" type="Link">
                     <xs:annotation>
                         <xs:documentation>

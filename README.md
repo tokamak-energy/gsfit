@@ -13,15 +13,18 @@
 [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty)
 [![Checked with mypy](https://www.mypy-lang.org/static/mypy_badge.svg)](http://mypy-lang.org/)
 
-[![gsfit_rs.imas generated from IMAS DD](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftokamak-energy%2Fgsfit%2Fmain%2Frust%2Fimas_rs%2Fsrc%2Fimas_dd_version.txt&search=%5E%28%5B0-9%5D%5B%5E-%5Cs%5D%2A%28%3F%3A-%5B0-9%5D%2B%29%3F%29%28%3F%3A-g%5B0-9a-f%5D%2B%29%3F%28-dirty%29%3F&replace=%241%242&label=gsfit_rs.imas%20generated%20from%20IMAS%20DD&color=lightgrey)](rust/imas_rs/src/imas_dd_version.txt)
+[![gsfit_rs.imas generated from IMAS DD](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Ftokamak-energy%2Fgsfit%2Fmain%2Frust%2Fimas%2Fsrc%2Fimas_dd_version.txt&search=%5E%28%5B0-9%5D%5B%5E-%5Cs%5D%2A%28%3F%3A-%5B0-9%5D%2B%29%3F%29%28%3F%3A-g%5B0-9a-f%5D%2B%29%3F%28-dirty%29%3F&replace=%241%242&label=gsfit_rs.imas%20generated%20from%20IMAS%20DD&color=lightgrey)](rust/imas/src/imas_dd_version.txt)
 [![IMAS DD latest](https://img.shields.io/github/v/release/iterorganization/IMAS-Data-Dictionary?label=IMAS%20DD%20latest&color=lightgrey)](https://github.com/iterorganization/IMAS-Data-Dictionary/releases)
 [![IMAS DD develop commits ahead](https://img.shields.io/github/commits-since/iterorganization/IMAS-Data-Dictionary/latest/develop?label=IMAS%20DD%20develop%20commits%20ahead&color=lightgrey)](https://github.com/iterorganization/IMAS-Data-Dictionary/commits/develop)
+
+> **GSFit project update**: Recently, there has been a lot of reorganization, several merges contained more than 100k line changes. We are nearing the end of this and soon will stabilize the codebase and documentation. `v1.0.0` will mark the first stable release.
 
 GSFit is a modern tokamak equilibrium code.
 Developed by Tokamak Energy Ltd. for use on ST40, the world's highest field spherical tokamak.
 GSFit's main purpose is to reconstruct the equilibrium from experimental measurements.
-Beyond the main purpose, GSFit also includes the ability to solve the forward (predictive) Grad-Shafranov equation, and we include analytic solutions to the Grad-Shafranov equation (see [section 2](#2-what-gsfit-can-do)).
-
+Beyond the main purpose, if the user doesn't supply any constraints and imposes `p_prime` and `ff_prime`, then GSFit will solve the forward (predictive) Grad-Shafranov equation.
+We also include two analytic solutions to the Grad-Shafranov equation.
+For a complete list of features, see [Sect. 2: What GSFit can do](#2-what-gsfit-can-do).
 
 The Grad-Shafranov equation is the equilibrium solution to the ideal, single-fluid, MHD equations, assuming axisymmetry.
 The Grad-Shafranov equation has two free degrees of freedom, often referred to as the source functions: the pressure gradient `p_prime` and `ff_prime`, where `f` gives rise to the poloidal plasma current. 
@@ -169,7 +172,7 @@ uv pip install --reinstall --editable ".[dev]"
 # 3. How GSFit works
 GSFit's inputs and results are held in IDSs (Interface Data Structures), from the [IMAS Data Dictionary](https://github.com/iterorganization/IMAS-Data-Dictionary).
 Each IDS describes one part of the machine or of the plasma, for example `pf_active` holds the poloidal field coils, `magnetics` the magnetic sensors, and `equilibrium` the reconstructed equilibrium.
-GSFit's IDSs are Rust structs, generated from the Data Dictionary in [`rust/imas_rs/`](rust/imas_rs/), and they are read from Python through `gsfit_rs.imas`.
+GSFit's IDSs are Rust structs, generated from the Data Dictionary in [`rust/imas/`](rust/imas/), and they are read and written from Python through `gsfit_rs.imas`, whose bindings are in [`rust/imas_python_bindings/`](rust/imas_python_bindings/).
 
 <details name="code-flow-theme" open>
 <summary><b>Light</b></summary>
@@ -188,18 +191,21 @@ The figure shows how the settings, the database reader and the IDSs flow into a 
   The database reader is written in Python (the `.py` badge), so that a reader for any database can be written, and the IDSs are Rust (the `.rs` badge).
 * **Filled IDS**: `pf_active`, `tf` and `wall`, which give the coil currents, the vacuum toroidal field and the limiter, are the minimum GSFit needs.
   Optional IDSs, such as `magnetics`, which GSFit can use but does not need, are read in the same way.
-* **`equilibrium` IDS**: its own settings say which magnetic sensors to use, the numerical grid, and which time-slices to reconstruct.
+* **`equilibrium` IDS**: it is made empty, with one time-slice for each time to reconstruct, which [`timeslices.xml`](python/gsfit/settings/default/timeslices.xml) gives, as which times to reconstruct is the run's choice.
+  `GradShafranov` fills it from GSFit's own settings, [`equilibrium/equilibrium.xml`](python/gsfit/settings/default/equilibrium/equilibrium.xml), which say which magnetic sensors to use and the numerical grid.
   The filled IDSs are copied into it, interpolated onto the time-slices, and it is then solved.
+* **`GradShafranov`**: the Rust class, `gsfit_rs.GradShafranov`, which fills the empty `equilibrium` IDS from its settings, copies the filled IDSs into it, and solves it.
 
 ## 3.1 Initialisation
 GSFit's solver and numerics are programmed in Rust, with the initialisation done within Python.
 
 The communication between Python and Rust is handled by the [`PyO3`](https://crates.io/crates/pyo3) crate.
+The solver is the crate [`rust/gsfit/`](rust/gsfit/), which has no Python in it, so that other languages can be bound to it too, and its Python bindings, the extension module `gsfit_rs`, are the crate [`rust/gsfit_python_bindings/`](rust/gsfit_python_bindings/).
 From the Python side the integration is seamless, and a general user would not know if a function / class is written in Python or Rust.
 In a similar way, a user interacting with `numpy` does not know if they are calling Python, C or Fortran.
 
-Each IDS is held by a Rust class of the same name, e.g. `gsfit_rs.PfActive` holds the `pf_active` IDS:
-* **`equilibrium`** holds the reconstruction's settings: the $(R, Z)$ grid, the time-slices to reconstruct, the `p_prime` and `ff_prime` source functions, and the constraints, which include which sensors to fit and their weights. The other IDSs are copied into it, and it holds the Green's tables and the reconstructed equilibrium
+Each IDS is held by its own Rust class, e.g. `gsfit_rs.imas.Magnetics` for the `magnetics` IDS, except the `equilibrium` IDS, which `gsfit_rs.GradShafranov` holds as it solves it:
+* **`equilibrium`** holds a time-slice for each time to reconstruct, and the reconstruction's settings: the $(R, Z)$ grid, the `p_prime` and `ff_prime` source functions, and the constraints, which include which sensors to fit and their weights. The other IDSs are copied into it, and it holds the Green's tables and the reconstructed equilibrium
 * **`pf_active`** the PF coils: the geometry of their filaments, and their measured currents or voltages
 * **`pf_passive`** the toroidally conducting structures, such as the vacuum vessel and passive plates: their geometry and resistivity. Which of them to fit, and their degrees of freedom, are set by the `equilibrium` settings, in `equilibrium/pf_passive_dof.xml`
 * **`tf`** the vacuum toroidal field, times the major radius
@@ -278,7 +284,7 @@ j_phi(R, Z) = C * max(1 - ((R - cur_r) / minor_radius)^2
 
 `C` is calculated on the discrete plasma grid so that the integrated current equals the configured initial `ip`. The edge of this current-density support is an initial numerical guess, not an LCFS or an inverse-problem constraint. The configured ellipse must lie inside the plasma grid and vessel and must not contain a limiter point.
 
-Custom settings directories must give `minor_radius`, in metres, and the dimensionless `elongation` in `equilibrium/initial_guess.xml`: its XSD schema requires them, and `gsfit_rs.Equilibrium`, which is built from the settings, refuses settings which leave them out.
+Custom settings directories must give `minor_radius`, in metres, and the dimensionless `elongation` in `equilibrium/initial_guess.xml`: its XSD schema requires them, and `gsfit_rs.GradShafranov`, which is built from the settings, refuses settings which leave them out.
 
 ## 3.2 Adding a new experimental device or coupling to a new forward Grad-Shafranov code
 The information needed to run GSFit comes from two sources:

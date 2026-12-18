@@ -124,8 +124,8 @@ for i_config in range(n_configs):
     equilibrium_settings: EquilibriumSettings = gsfit_controller.settings_xml.ids.equilibrium
 
     # Reconstruct only the time-slices where the pressure sensors are good (PPTS `BAD_MA` flag)
-    equilibrium_settings.timeslices.method = "user_defined"
-    equilibrium_settings.timeslices.user_defined = good_times.tolist()  # [second]
+    gsfit_controller.settings_xml.timeslices.method = "user_defined"
+    gsfit_controller.settings_xml.timeslices.user_defined = good_times.tolist()  # [second]
 
     # Every IDS's settings link to the same `workflow.xml`, so changing a tree's run here changes it for all of them
     workflow: Workflow | None = gsfit_controller.settings_xml.ids.pf_active.workflow

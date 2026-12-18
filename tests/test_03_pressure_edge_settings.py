@@ -10,9 +10,10 @@ import pytest
 import xmlschema
 from diagnostic_and_simulation_base.xml_reader_and_writer import read_xml_settings_to_dataclasses
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
+from gsfit.database_readers.empty_equilibrium_ids import empty_equilibrium_ids
 from gsfit.settings_schema import XSD_DIRECTORY_PATH
 from gsfit.settings_schema.python.gsfit_code_settings import GsfitCodeSettings
-from gsfit_rs import Equilibrium
+from gsfit_rs import GradShafranov
 from gsfit_rs.imas import equilibrium_paths
 
 SETTINGS_ROOT_PATH: Path = Path(__file__).resolve().parents[1] / "python" / "gsfit" / "settings"
@@ -50,8 +51,9 @@ def test_equilibrium_reads_pressure_edge_from_p_prime_settings(free: bool, regul
     pressure_edge.free = free
     pressure_edge.regularisation_weight = regularisation_weight
 
-    equilibrium: Equilibrium = Equilibrium(
-        serialise_python_dataclass_to_imas_parameters_input(settings=settings.ids.equilibrium, xsd_directory_path=XSD_DIRECTORY_PATH)
+    equilibrium: GradShafranov = GradShafranov(
+        serialise_python_dataclass_to_imas_parameters_input(settings=settings.ids.equilibrium, xsd_directory_path=XSD_DIRECTORY_PATH),
+        empty_equilibrium_ids(settings.timeslices),
     )
 
     # The equilibrium records the settings it was built with in `code/parameters`

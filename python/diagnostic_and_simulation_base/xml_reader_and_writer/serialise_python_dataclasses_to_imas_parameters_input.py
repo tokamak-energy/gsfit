@@ -8,7 +8,7 @@ A link to another XML file, e.g. `<workflow href="../workflow.xml"/>`, is writte
 every setting, and needs no other file. The XML schema recorded has the linked file's XML schema merged in to match; see `_merge_linked_xml_schemas`.
 
 This module knows nothing about any one code's settings: the XML schema says how each field is written.
-The `ParametersInput` made is `imas_rs`'s, from `gsfit_rs.dd_support`, which is what the Rust code takes.
+The `ParametersInput` made is `imas_python_bindings`'s, from `gsfit_rs.dd_support`, which is what the Rust code takes.
 """
 
 import copy

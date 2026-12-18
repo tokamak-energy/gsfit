@@ -16,8 +16,8 @@ gsfit_controller: Gsfit = Gsfit(
     settings_path="st40_setup_for_rtgsfit",
 )
 
-# Reconstruct the `arange` times in `st40_setup_for_rtgsfit`'s `equilibrium/timeslices.xml`
-gsfit_controller.settings_xml.ids.equilibrium.timeslices.method = "arange"
+# Reconstruct the `arange` times in `st40_setup_for_rtgsfit`'s `timeslices.xml`
+gsfit_controller.settings_xml.timeslices.method = "arange"
 # Write GSFit's own results
 gsfit_controller.settings_xml.database_writer.method = ["tokamak_energy_mdsplus_new"]
 

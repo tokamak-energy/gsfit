@@ -4,7 +4,7 @@
 
     Named as in the IMAS Data Dictionary: equilibrium time_slice[:]/constraints/pressure[:]. There it is
     an array, one element per measurement. Here it is a single element, which says how
-    Equilibrium.copy_from_core_profiles_ids makes that array from the core_profiles IDS: one constraint per point of
+    GradShafranov.copy_from_core_profiles_ids makes that array from the core_profiles IDS: one constraint per point of
     core_profiles/profiles_2d(itime), all fitted the same way. How core_profiles is made from the measurements is in
     core_profiles/core_profiles.xml.
     The root element is `constraints__pressure`, the path of this file's link in equilibrium.xml
@@ -19,7 +19,7 @@
     <xs:element name="constraints__pressure">
         <xs:annotation>
             <xs:documentation>
-                Whether pressure is fitted, and how the pressure constraints are made from the core_profiles IDS, by Equilibrium.copy_from_core_profiles_ids.
+                Whether pressure is fitted, and how the pressure constraints are made from the core_profiles IDS, by GradShafranov.copy_from_core_profiles_ids.
             </xs:documentation>
         </xs:annotation>
         <xs:complexType>

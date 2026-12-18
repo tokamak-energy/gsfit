@@ -6,8 +6,9 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import Magnetics
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import Magnetics
+from gsfit_rs.imas import magnetics_paths
 from st40_database import GetData
 
 from ...settings_schema import XSD_DIRECTORY_PATH
@@ -62,7 +63,7 @@ def setup_magnetics(
     settings: MagneticsSettings,
 ) -> Magnetics:
     """
-    This method initialises the Rust `Magnetics` class, which holds an IMAS `magnetics` IDS.
+    This method makes the IMAS `magnetics` IDS, `gsfit_rs.imas.Magnetics`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `MagneticsSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which SPIDER
@@ -121,8 +122,8 @@ def setup_magnetics(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the Magnetics Rust class
-    magnetics: Magnetics = Magnetics(settings_xml)
+    magnetics_ids: Magnetics = Magnetics()
+    magnetics_ids.set(magnetics_paths.code.parameters, settings_xml.parameters_value)
 
     # The sensors' geometry
     mag: GetData = GetData(mag_pulseNo, f"MAG#{mag_settings.run_name}", is_fail_quiet=False)
@@ -145,19 +146,22 @@ def setup_magnetics(
         spider_probes_name.append(str(spider_probe_name).strip())
     spider_probes_field: npt.NDArray[np.float64] = conn.get(f"{run_path}.BPPROBE.ALL:B").data().astype(np.float64)  # [n_time, n_probe] [tesla]
     n_probe: int = len(probes_name_long)
+    probes_name: list[str] = []
+    probes_field: npt.NDArray[np.float64] = np.full((n_probe, len(time)), np.nan)  # [tesla]
     for i_probe in range(n_probe):
         probe_name_long: str = str(probes_name_long[i_probe]).strip()
         i_spider_probe: int = find_spider_sensor(spider_names=spider_probes_name, name_long=probe_name_long, node_path=f"{run_path}.BPPROBE.ALL:NAME")
-        magnetics.add_b_field_pol_probe(
-            name=probe_name_long.replace("BPPROBE_", "P"),
-            r=float(probes_r[i_probe]),
-            z=float(probes_z[i_probe]),
-            poloidal_angle=float(probes_poloidal_angle[i_probe]),
-            time=time,
-            field=spider_probes_field[:, i_spider_probe],
-        )
+        probes_name.append(probe_name_long.replace("BPPROBE_", "P"))
+        probes_field[i_probe, :] = spider_probes_field[:, i_spider_probe]
+    magnetics_ids.allocate(magnetics_paths.b_field_pol_probe, n_probe)
+    magnetics_ids.set(magnetics_paths.b_field_pol_probe[:].name, probes_name)
+    magnetics_ids.set(magnetics_paths.b_field_pol_probe[:].position.r, probes_r)
+    magnetics_ids.set(magnetics_paths.b_field_pol_probe[:].position.z, probes_z)
+    magnetics_ids.set(magnetics_paths.b_field_pol_probe[:].poloidal_angle, probes_poloidal_angle)
+    magnetics_ids.set(magnetics_paths.b_field_pol_probe[:].field.time, np.tile(time, (n_probe, 1)))
+    magnetics_ids.set(magnetics_paths.b_field_pol_probe[:].field.data, probes_field)
 
-    # 2. The flux loops
+    # 2. The flux loops, each a loop all the way around the machine, `poloidal_flux`, with one position
     flux_loops_name_long: list[str] = typing.cast(list[str], mag.get("FLOOP.ALL.NAMES"))
     flux_loops_r: npt.NDArray[np.float64] = typing.cast(npt.NDArray[np.float32], mag.get("FLOOP.ALL.R")).astype(np.float64)  # [metre]
     flux_loops_z: npt.NDArray[np.float64] = typing.cast(npt.NDArray[np.float32], mag.get("FLOOP.ALL.Z")).astype(np.float64)  # [metre]
@@ -166,6 +170,8 @@ def setup_magnetics(
         spider_flux_loops_name.append(str(spider_flux_loop_name).strip())
     spider_flux_loops_flux: npt.NDArray[np.float64] = conn.get(f"{run_path}.FLOOP.ALL:PSI").data().astype(np.float64)  # [n_time, n_flux_loop] [weber]
     n_flux_loop: int = len(flux_loops_name_long)
+    flux_loops_name: list[str] = []
+    flux_loops_flux: npt.NDArray[np.float64] = np.full((n_flux_loop, len(time)), np.nan)  # [weber]
     for i_flux_loop in range(n_flux_loop):
         flux_loop_name_long: str = str(flux_loops_name_long[i_flux_loop]).strip()
         i_spider_flux_loop: int = find_spider_sensor(
@@ -173,13 +179,19 @@ def setup_magnetics(
             name_long=flux_loop_name_long,
             node_path=f"{run_path}.FLOOP.ALL:NAME",
         )
-        magnetics.add_flux_loop(
-            name=flux_loop_name_long.replace("FLOOP_", "L"),
-            r=float(flux_loops_r[i_flux_loop]),
-            z=float(flux_loops_z[i_flux_loop]),
-            time=time,
-            flux=spider_flux_loops_flux[:, i_spider_flux_loop],
-        )
+        flux_loops_name.append(flux_loop_name_long.replace("FLOOP_", "L"))
+        flux_loops_flux[i_flux_loop, :] = spider_flux_loops_flux[:, i_spider_flux_loop]
+    magnetics_ids.allocate(magnetics_paths.flux_loop, n_flux_loop)
+    for i_flux_loop in range(n_flux_loop):
+        magnetics_ids.allocate(magnetics_paths.flux_loop[i_flux_loop].position, 1)
+    magnetics_ids.set(magnetics_paths.flux_loop[:].name, flux_loops_name)
+    magnetics_ids.set(magnetics_paths.flux_loop[:].type.name, ["poloidal_flux"] * n_flux_loop)
+    magnetics_ids.set(magnetics_paths.flux_loop[:].type.index, np.full(n_flux_loop, 1))
+    magnetics_ids.set(magnetics_paths.flux_loop[:].type.description, ["Poloidal flux loop"] * n_flux_loop)
+    magnetics_ids.set(magnetics_paths.flux_loop[:].position[0].r, flux_loops_r)
+    magnetics_ids.set(magnetics_paths.flux_loop[:].position[0].z, flux_loops_z)
+    magnetics_ids.set(magnetics_paths.flux_loop[:].flux.time, np.tile(time, (n_flux_loop, 1)))
+    magnetics_ids.set(magnetics_paths.flux_loop[:].flux.data, flux_loops_flux)
 
     # 3. The Rogowski coils
     rogowski_coils_name_long: list[str] = typing.cast(list[str], mag.get("ROG.ALL.NAMES"))
@@ -220,17 +232,15 @@ def setup_magnetics(
             )
             current = spider_rogowski_coils_current[:, i_spider_rogowski_coil]
 
-        magnetics.add_rogowski_coil(
-            name=rogowski_coil_name,
-            r=path_r,
-            z=path_z,
-            time=time,
-            current=current,
-            gaps_name=[],
-            gaps_r_start=np.array([]),
-            gaps_r_end=np.array([]),
-            gaps_z_start=np.array([]),
-            gaps_z_end=np.array([]),
-        )
+        # The coils have different numbers of points in their paths, so they are added one coil at a time
+        i_magnetics_rogowski_coil: int = len(magnetics_ids.get(magnetics_paths.rogowski_coil[:].name))
+        magnetics_ids.allocate(magnetics_paths.rogowski_coil, i_magnetics_rogowski_coil + 1)
+        rogowski_coil_path = magnetics_paths.rogowski_coil[i_magnetics_rogowski_coil]
+        magnetics_ids.set(rogowski_coil_path.name, rogowski_coil_name)
+        magnetics_ids.allocate(rogowski_coil_path.position, len(path_r))
+        magnetics_ids.set(rogowski_coil_path.position[:].r, path_r)
+        magnetics_ids.set(rogowski_coil_path.position[:].z, path_z)
+        magnetics_ids.set(rogowski_coil_path.current.time, time)
+        magnetics_ids.set(rogowski_coil_path.current.data, current)
 
-    return magnetics
+    return magnetics_ids

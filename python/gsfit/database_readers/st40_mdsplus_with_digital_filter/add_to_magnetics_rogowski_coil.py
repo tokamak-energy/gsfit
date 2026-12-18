@@ -3,7 +3,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
-from gsfit_rs import Magnetics
+from gsfit_rs.imas import Magnetics
+from gsfit_rs.imas import magnetics_paths
 
 if TYPE_CHECKING:
     from . import DatabaseReader
@@ -12,18 +13,20 @@ if TYPE_CHECKING:
 
 def add_to_magnetics_rogowski_coil(
     self: "DatabaseReader",
-    magnetics: Magnetics,
+    magnetics_ids: Magnetics,
     mag: "MdsplusTreeRun",
 ) -> None:
     """
-    Add every Rogowski coil to `magnetics/rogowski_coil`.
+    Write every Rogowski coil to `magnetics/rogowski_coil`.
 
-    :param magnetics: the `Magnetics` the Rogowski coils are added to
+    :param magnetics_ids: the magnetics IDS, `gsfit_rs.imas.Magnetics`, the Rogowski coils are written to
     :param mag: the MAG run the Rogowski coils are read from, opened with `DatabaseReader.get_data`
 
     Each Rogowski coil's current is read from its node `self.rogowski_coil_current_node`, e.g. `ROG.INIVC000.I_PROCESSED`.
     The gaps in INIVC000 are read from MAG#RUN14C of the machine description pulse 11010605, with `DatabaseReader.get_nodes`, as `GetData`
-    does not know them.
+    does not know them, and written to `rogowski_coil(i1)/gap(i2)`, a custom key, as the data dictionary has none. Each gap runs from
+    `position/first_point`, its centre less MAG's `DR` and `DZ`, to `position/second_point`, its centre plus them, so their signs set
+    which way it runs.
 
     The rogowski coil measures ∮ B·dl.
     A current into the page (counter clockwise when viewed from above) means the poloidal field
@@ -79,12 +82,18 @@ def add_to_magnetics_rogowski_coil(
         current_mds_path: str = f"ROG.{sensor_name}.{self.rogowski_coil_current_node}"
         current: npt.NDArray[np.float64] = typing.cast(npt.NDArray[np.float32], mag.get(current_mds_path)).astype(np.float64)  # [ampere]
 
+        # The coils have different numbers of points in their paths, so they are written one coil at a time
+        i_rogowski_coil: int = len(magnetics_ids.get(magnetics_paths.rogowski_coil[:].name))
+        magnetics_ids.allocate(magnetics_paths.rogowski_coil, i_rogowski_coil + 1)
+        rogowski_coil_path = magnetics_paths.rogowski_coil[i_rogowski_coil]
+        magnetics_ids.set(rogowski_coil_path.name, sensor_name)
+        magnetics_ids.allocate(rogowski_coil_path.position, len(path_r))
+        magnetics_ids.set(rogowski_coil_path.position[:].r, path_r)
+        magnetics_ids.set(rogowski_coil_path.position[:].z, path_z)
+        magnetics_ids.set(rogowski_coil_path.current.time, time)
+        magnetics_ids.set(rogowski_coil_path.current.data, current)
+
         # Only INIVC000 has gaps
-        gaps_name: list[str] = []
-        gaps_r_start: npt.NDArray[np.float64] = np.array([])  # [metre]
-        gaps_r_end: npt.NDArray[np.float64] = np.array([])  # [metre]
-        gaps_z_start: npt.NDArray[np.float64] = np.array([])  # [metre]
-        gaps_z_end: npt.NDArray[np.float64] = np.array([])  # [metre]
         if sensor_name == "INIVC000":
             gaps_nodes: list[typing.Any] = self.get_nodes(
                 pulseNo=11010605,
@@ -98,24 +107,14 @@ def add_to_magnetics_rogowski_coil(
             gaps_half_height: npt.NDArray[np.float64] = np.asarray(gaps_nodes[3]).astype(np.float64)  # [metre]
             gaps_name_raw: npt.NDArray[np.str_] = np.asarray(gaps_nodes[4])
 
-            gaps_r_start = gaps_centre_r - gaps_half_width
-            gaps_r_end = gaps_centre_r + gaps_half_width
-            gaps_z_start = gaps_centre_z - gaps_half_height
-            gaps_z_end = gaps_centre_z + gaps_half_height
             n_gaps: int = len(gaps_name_raw)
+            gaps_name: list[str] = []
             for i_gap in range(n_gaps):
                 # mdsthin returns the names as strings, e.g. "INIVC000_gap_outboard_upper"; `strip` removes any padding
                 gaps_name.append(str(gaps_name_raw[i_gap]).strip())
-
-        magnetics.add_rogowski_coil(
-            name=sensor_name,
-            r=path_r,
-            z=path_z,
-            time=time,
-            current=current,
-            gaps_name=gaps_name,
-            gaps_r_start=gaps_r_start,
-            gaps_r_end=gaps_r_end,
-            gaps_z_start=gaps_z_start,
-            gaps_z_end=gaps_z_end,
-        )
+            magnetics_ids.allocate(rogowski_coil_path.gap, n_gaps)
+            magnetics_ids.set(rogowski_coil_path.gap[:].name, gaps_name)
+            magnetics_ids.set(rogowski_coil_path.gap[:].position.first_point.r, gaps_centre_r - gaps_half_width)
+            magnetics_ids.set(rogowski_coil_path.gap[:].position.first_point.z, gaps_centre_z - gaps_half_height)
+            magnetics_ids.set(rogowski_coil_path.gap[:].position.second_point.r, gaps_centre_r + gaps_half_width)
+            magnetics_ids.set(rogowski_coil_path.gap[:].position.second_point.z, gaps_centre_z + gaps_half_height)

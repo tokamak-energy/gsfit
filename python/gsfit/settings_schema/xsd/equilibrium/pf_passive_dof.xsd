@@ -12,7 +12,7 @@
     <xs:simpleType name="CurrentDistributionType">
         <xs:annotation>
             <xs:documentation>
-                How the current is distributed over a passive's filaments, by `Equilibrium.copy_from_pf_passive_ids`.
+                How the current is distributed over a passive's filaments, by `GradShafranov.copy_from_pf_passive_ids`.
             </xs:documentation>
         </xs:annotation>
         <xs:restriction base="xs:string">
@@ -178,7 +178,7 @@
     <xs:element name="pf_passive_dof">
         <xs:annotation>
             <xs:documentation>
-                The passive structures to fit, one `passive` for each, in the order they are fitted, with the degrees of freedom of each one's current, and their regularisation. `Equilibrium.copy_from_pf_passive_ids` reads them, finding each passive structure in the pf_passive IDS by its `name`, and makes the degrees of freedom from its filaments. `include` is not read at present.
+                The passive structures to fit, one `passive` for each, in the order they are fitted, with the degrees of freedom of each one's current, and their regularisation. `GradShafranov.copy_from_pf_passive_ids` reads them, finding each passive structure in the pf_passive IDS by its `name`, and makes the degrees of freedom from its filaments. `include` is not read at present.
             </xs:documentation>
         </xs:annotation>
         <xs:complexType>

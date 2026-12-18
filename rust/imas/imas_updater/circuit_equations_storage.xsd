@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    The results of the circuit equations, a structure of GSFit's own rather than part of any IDS. `build_ids.py` generates its structs,
+    `CircuitEquationsResults` and the structures in it, into `rust/gsfit/src/circuit_equations/circuit_equations_storage.rs`, and their
+    Python bindings and their pickling into `rust/gsfit_python_bindings/src/circuit_equations_results_paths.rs`;
+    `gsfit::circuit_equations::CircuitEquations` holds them, in `results`.
+
+    They are generated as an IDS's are, so that they have the same accessors: in Rust an array of structures is selected from with a range,
+    e.g. `results.pf_passive(..).name`, or by a name, e.g. `results.pf_passive(name)`, and in Python they are read with a path, e.g.
+    `CircuitEquations.get(circuit_equations_results_paths.pf_passive["IVC"].element_current)`. The schema is written as `greens_storage.xsd`
+    is; see `build_structure` in `build_ids.py`.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
+
+    <xs:include schemaLocation="IMAS-Data-Dictionary/schemas/utilities/dd_support.xsd"/>
+
+    <xs:element name="circuit_equations_results">
+        <xs:annotation>
+            <xs:documentation>
+                The results of the circuit equations: the current in each PF coil and in each element of each passive conductor, on one timebase, `time`.
+
+                They are GSFit's own, and the data dictionary has no nodes for them: a pf_passive IDS has a current for each passive conductor, `pf_passive/loop(i1)/current`, but none for each of its elements, which the circuit equations treat as circuits of their own.
+                So they are kept apart from the pf_active and pf_passive IDSs the circuit equations are made from, which are left as they are: `gsfit::circuit_equations::CircuitEquations` holds them, in `results`.
+
+                The PF coils are in the order of `pf_active/coil`, and the passive conductors in the order of `pf_passive/loop`, each with its name.
+                They are empty until `CircuitEquations.solve` is called, apart from the names, which `CircuitEquations` sets when it is made.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="time">
+                    <xs:annotation>
+                        <xs:documentation>
+                            The timebase of every current: the times the circuit equations were solved at, or `times_to_solve` when the currents are interpolated onto them
+                        </xs:documentation>
+                        <xs:appinfo>
+                            <units>s</units>
+                        </xs:appinfo>
+                    </xs:annotation>
+                    <xs:complexType>
+                        <xs:group ref="FLT_1D"/>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="pf_active" type="circuit_equations_results_pf_active" minOccurs="0" maxOccurs="unbounded">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Each PF coil, in the order of `pf_active/coil`
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <xs:element name="pf_passive" type="circuit_equations_results_pf_passive" minOccurs="0" maxOccurs="unbounded">
+                    <xs:annotation>
+                        <xs:documentation>
+                            Each passive conductor, in the order of `pf_passive/loop`
+                        </xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:complexType name="circuit_equations_results_pf_active">
+        <xs:annotation>
+            <xs:documentation>
+                One PF coil, `pf_active/coil(i1)`
+            </xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="name">
+                <xs:annotation>
+                    <xs:documentation>
+                        Name of the PF coil, `pf_active/coil(i1)/name`
+                    </xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                    <xs:group ref="STR_0D"/>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="current">
+                <xs:annotation>
+                    <xs:documentation>
+                        The current in the coil, per turn, as `pf_active/coil(i1)/current` is, on `time`.
+                        For a coil whose voltage is prescribed, the simulated current; for a coil whose current is prescribed, its prescribed current, interpolated onto `time`
+                    </xs:documentation>
+                    <xs:appinfo>
+                        <units>A</units>
+                    </xs:appinfo>
+                </xs:annotation>
+                <xs:complexType>
+                    <xs:group ref="FLT_1D"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="circuit_equations_results_pf_passive">
+        <xs:annotation>
+            <xs:documentation>
+                One passive conductor, `pf_passive/loop(i1)`
+            </xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="name">
+                <xs:annotation>
+                    <xs:documentation>
+                        Name of the passive conductor, `pf_passive/loop(i1)/name`
+                    </xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                    <xs:group ref="STR_0D"/>
+                </xs:complexType>
+            </xs:element>
+            <xs:element name="element_current">
+                <xs:annotation>
+                    <xs:documentation>
+                        The simulated current in each of the passive conductor's elements, `pf_passive/loop(i1)/element(i2)`, on `time`.
+                        Shape = `(n_element, n_time)`
+                    </xs:documentation>
+                    <xs:appinfo>
+                        <units>A</units>
+                    </xs:appinfo>
+                </xs:annotation>
+                <xs:complexType>
+                    <xs:group ref="FLT_2D"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+</xs:schema>

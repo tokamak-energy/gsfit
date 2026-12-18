@@ -5,8 +5,9 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import Tf
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import Tf
+from gsfit_rs.imas import tf_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.tf.tf import TfSettings
@@ -26,7 +27,7 @@ def setup_tf(
     settings: TfSettings,
 ) -> Tf:
     """
-    This method initialises the Rust `Tf` class, which holds an IMAS `tf` IDS.
+    This method makes the IMAS `tf` IDS, `gsfit_rs.imas.Tf`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `TfSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which ASTRA run to read
@@ -34,8 +35,8 @@ def setup_tf(
     **This method is specific to ST40's ASTRA runs on MDSplus.**
 
     Two nodes are filled:
-    1. `tf/r0`, the reference major radius the vacuum toroidal field is quoted at, which `Tf` sets from the settings
-    2. `tf/b_field_phi_vacuum_r`, the vacuum field times major radius, on ASTRA's timebase. `Equilibrium.copy_from_tf_ids` interpolates it onto the
+    1. `tf/r0`, the reference major radius the vacuum toroidal field is quoted at, from the settings
+    2. `tf/b_field_phi_vacuum_r`, the vacuum field times major radius, on ASTRA's timebase. `GradShafranov.copy_from_tf_ids` interpolates it onto the
        reconstruction times itself, so it is not interpolated here.
 
     ASTRA's vacuum toroidal field, `GLOBAL:BTVAC`, is quoted at `R = 0.5 m`. `b_field_phi_vacuum_r = R * B_phi` is the same at every `R` in vacuum,
@@ -64,9 +65,6 @@ def setup_tf(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the Tf Rust class, which sets the reference major radius for the vacuum toroidal field from the settings
-    tf: Tf = Tf(settings_xml)
-
     conn: mdsthin.Connection = mdsthin.Connection("smaug")
     conn.openTree("ASTRA", astra_pulseNo)
     run_path: str = f"\\ASTRA::TOP.{astra_settings.run_name}"
@@ -76,9 +74,11 @@ def setup_tf(
     # ASTRA's `TIME` holds every time it was to run to, and each signal only the times it was run to, which are the first of them
     time: npt.NDArray[np.float64] = conn.get(f"{run_path}:TIME").data().astype(np.float64)[:n_time]  # [second]
 
-    tf.set_b_field_phi_vacuum_r(
-        time=time,
-        data=b_field_phi_vacuum * ASTRA_BTVAC_REFERENCE_RADIUS,
-    )
+    # The tf IDS, with the settings it is built from in `tf/code/parameters`, where IMAS records the parameters of the code which made an IDS
+    tf_ids: Tf = Tf()
+    tf_ids.set(tf_paths.code.parameters, settings_xml.parameters_value)
+    tf_ids.set(tf_paths.r0, settings.vacuum_toroidal_field_reference_radius)  # [metre]
+    tf_ids.set(tf_paths.b_field_phi_vacuum_r.time, time)  # [second]
+    tf_ids.set(tf_paths.b_field_phi_vacuum_r.data, b_field_phi_vacuum * ASTRA_BTVAC_REFERENCE_RADIUS)  # [tesla * metre]
 
-    return tf
+    return tf_ids

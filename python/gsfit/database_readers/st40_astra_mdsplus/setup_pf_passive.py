@@ -5,8 +5,9 @@ import numpy as np
 import numpy.typing as npt
 from diagnostic_and_simulation_base.xml_reader_and_writer import KeyedList
 from diagnostic_and_simulation_base.xml_reader_and_writer import serialise_python_dataclass_to_imas_parameters_input
-from gsfit_rs import PfPassive
 from gsfit_rs.dd_support import ParametersInput
+from gsfit_rs.imas import PfPassive
+from gsfit_rs.imas import pf_passive_paths
 
 from ...settings_schema import XSD_DIRECTORY_PATH
 from ...settings_schema.python.pf_passive.pf_passive import PfPassiveSettings
@@ -26,7 +27,7 @@ def setup_pf_passive(
     settings: PfPassiveSettings,
 ) -> PfPassive:
     """
-    This method initialises the Rust `PfPassive` class, which holds an IMAS `pf_passive` IDS.
+    This method makes the IMAS `pf_passive` IDS, `gsfit_rs.imas.PfPassive`.
 
     :param pulseNo: Pulse number, used to read from the database
     :param settings: `PfPassiveSettings` object containing the XML settings read from the `settings` directory, whose `workflow` says which ASTRA run to read
@@ -36,7 +37,7 @@ def setup_pf_passive(
     The passive structures are ASTRA's filaments, `PASSIVES`, which its equilibrium, SPIDER, ran with, from ASTRA's `exp/equ/MCVC/fires.dat`.
     One `loop(i1)` is added for each passive structure, in the order its first filament comes in, with one `element(i2)` per filament: these are
     machine data only, and which of them to fit, and how, is the equilibrium's, `equilibrium/pf_passive_dof.xml`, which
-    `Equilibrium.copy_from_pf_passive_ids` reads.
+    `GradShafranov.copy_from_pf_passive_ids` reads.
 
     The gas baffles, GASBFLB and GASBFLT, are part of the in-vessel coil, IVC, as they are in ST40's ELMAG, which the settings are made for.
 
@@ -67,9 +68,6 @@ def setup_pf_passive(
         xsd_directory_path=XSD_DIRECTORY_PATH,
     )
 
-    # Initialise the PfPassive Rust class
-    pf_passive: PfPassive = PfPassive(settings_xml)
-
     conn: mdsthin.Connection = mdsthin.Connection("smaug")
     conn.openTree("ASTRA", astra_pulseNo)
     run_path: str = f"\\ASTRA::TOP.{astra_settings.run_name}"
@@ -96,19 +94,49 @@ def setup_pf_passive(
             passive_names.append(passive_name)
     filaments_passive_name: npt.NDArray[np.str_] = np.array(filament_passive_names)
 
+    # Each passive structure's filaments: rectangles, described from their bottom left corners, with sides along R and Z
+    loop_names: list[str] = []
+    loop_resistivity: list[float] = []  # [ohm * metre]
+    loop_oblique_r: list[npt.NDArray[np.float64]] = []  # [metre]
+    loop_oblique_z: list[npt.NDArray[np.float64]] = []  # [metre]
+    loop_oblique_length_alpha: list[npt.NDArray[np.float64]] = []  # [metre]
+    loop_oblique_length_beta: list[npt.NDArray[np.float64]] = []  # [metre]
+    loop_oblique_alpha: list[npt.NDArray[np.float64]] = []  # [radian]
+    loop_oblique_beta: list[npt.NDArray[np.float64]] = []  # [radian]
     for passive_name in passive_names:
         in_passive: npt.NDArray[np.bool_] = filaments_passive_name == passive_name
         n_filament_passive: int = int(np.sum(in_passive))
+        loop_names.append(passive_name)
+        loop_resistivity.append(float(np.mean(filaments_resistivity[in_passive])))
+        loop_oblique_r.append(filaments_r[in_passive] - filaments_d_r[in_passive] / 2.0)
+        loop_oblique_z.append(filaments_z[in_passive] - filaments_d_z[in_passive] / 2.0)
+        loop_oblique_length_alpha.append(filaments_d_r[in_passive])
+        loop_oblique_length_beta.append(filaments_d_z[in_passive])
+        loop_oblique_alpha.append(np.zeros(n_filament_passive))
+        loop_oblique_beta.append(np.zeros(n_filament_passive))
 
-        pf_passive.add_loop(
-            name=passive_name,
-            r=filaments_r[in_passive] - filaments_d_r[in_passive] / 2.0,
-            z=filaments_z[in_passive] - filaments_d_z[in_passive] / 2.0,
-            length_alpha=filaments_d_r[in_passive],
-            length_beta=filaments_d_z[in_passive],
-            alpha=np.zeros(n_filament_passive),
-            beta=np.zeros(n_filament_passive),
-            resistivity=float(np.mean(filaments_resistivity[in_passive])),
-        )
+    # The pf_passive IDS, with the settings it is built from in `pf_passive/code/parameters`, where IMAS records the parameters of the code
+    # which made an IDS
+    pf_passive_ids: PfPassive = PfPassive()
+    pf_passive_ids.set(pf_passive_paths.code.parameters, settings_xml.parameters_value)
 
-    return pf_passive
+    # One loop for each passive structure
+    n_loop: int = len(loop_names)
+    pf_passive_ids.allocate(pf_passive_paths.loop, n_loop)
+    pf_passive_ids.set(pf_passive_paths.loop[:].name, loop_names)
+    pf_passive_ids.set(pf_passive_paths.loop[:].resistivity, np.array(loop_resistivity))  # [ohm * metre]
+    # With one element for each filament, a parallelogram of one turn, described from one of its corners, `oblique`. The loops have different
+    # numbers of filaments, so they are written one loop at a time
+    for i_loop in range(n_loop):
+        n_element: int = len(loop_oblique_r[i_loop])
+        pf_passive_ids.allocate(pf_passive_paths.loop[i_loop].element, n_element)
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].turns_with_sign, np.ones(n_element))
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.geometry_type, np.full(n_element, 3))  # oblique
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.r, loop_oblique_r[i_loop])  # [metre]
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.z, loop_oblique_z[i_loop])  # [metre]
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.length_alpha, loop_oblique_length_alpha[i_loop])  # [metre]
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.length_beta, loop_oblique_length_beta[i_loop])  # [metre]
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.alpha, loop_oblique_alpha[i_loop])  # [radian]
+        pf_passive_ids.set(pf_passive_paths.loop[i_loop].element[:].geometry.oblique.beta, loop_oblique_beta[i_loop])  # [radian]
+
+    return pf_passive_ids

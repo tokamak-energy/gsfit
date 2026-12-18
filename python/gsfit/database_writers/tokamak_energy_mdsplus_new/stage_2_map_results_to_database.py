@@ -379,9 +379,9 @@ def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew
     results["GLOBAL"]["I_ROD"] = 2.0 * np.pi * r0 * b0 / mu_0
 
     # The magnetic sensors, from `constraints/b_field_pol_probe`, `constraints/flux_loop` and `constraints/rogowski_coil`, which
-    # `Equilibrium.copy_from_magnetics_ids` filled on every time-slice with each sensor in the fit settings, in the order of the Magnetics IDS:
+    # `GradShafranov.copy_from_magnetics_ids` filled on every time-slice with each sensor in the fit settings, in the order of the Magnetics IDS:
     # `measured`, the measurement interpolated onto the time-slice's time, `reconstructed`, the reconstruction's value of it, and `weight`,
-    # which `Equilibrium` set from the fit settings. MDSplus holds one weight for each sensor, so the first time-slice's is written.
+    # which `GradShafranov` set from the fit settings. MDSplus holds one weight for each sensor, so the first time-slice's is written.
     # Whether each sensor is fitted is its fit settings' `include`, in the equilibrium's settings, which the equilibrium was built from
     constraints_settings: EquilibriumConstraints = gsfit_controller.settings_xml.ids.equilibrium.constraints
     b_field_pol_probe_include: dict[str, np.int32] = {}
@@ -421,7 +421,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew
     # Every Rogowski coil on the MDSplus tree, as `GSFIT_new_format.csv` defines its nodes. `CONSTRAINTS.ROGOWSKI.ALL` stacks all of them,
     # so each needs data, but the equilibrium only fits those in its settings: every coil starts as not included, with NaN, and the
     # fitted ones are overwritten below
-    # TODO: some Rogowski coils are not added to GSFit Magnetics
+    # TODO: some Rogowski coils are not added to the Magnetics IDS
     rogowski_coil_names_on_mdsplus: list[str] = [
         "BVLB",
         "BVLT",
@@ -476,7 +476,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew
         )
 
     # Diamagnetic flux, from `constraints/diamagnetic_flux`, whose `reconstructed` the equilibrium post-processor calculates. GSFit fits a
-    # single diamagnetic flux, `magnetics/diamagnetic_flux(0)`, which `Equilibrium.copy_from_magnetics_ids` copies in only when the fit
+    # single diamagnetic flux, `magnetics/diamagnetic_flux(0)`, which `GradShafranov.copy_from_magnetics_ids` copies in only when the fit
     # settings have a diamagnetic flux, recording where from in `source`
     diamagnetic_flux_source: str = str(equilibrium.get(equilibrium_paths.time_slice[0].constraints.diamagnetic_flux.source))
     diamagnetic_flux_settings: DiamagneticFlux | None = constraints_settings.diamagnetic_flux
@@ -486,7 +486,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew
         results["CONSTRAINTS"]["DIAMAG_FLUX"]["RECONSTRUCT"] = equilibrium.get(equilibrium_paths.time_slice[:].constraints.diamagnetic_flux.reconstructed)
         results["CONSTRAINTS"]["DIAMAG_FLUX"]["WEIGHT"] = float(equilibrium.get(equilibrium_paths.time_slice[0].constraints.diamagnetic_flux.weight))
 
-    # The PF coil currents, from `constraints/pf_current`, which `Equilibrium.copy_from_pf_active_ids` filled on every time-slice
+    # The PF coil currents, from `constraints/pf_current`, which `GradShafranov.copy_from_pf_active_ids` filled on every time-slice
     pf_current_names = [str(pf_name) for pf_name in equilibrium.get(equilibrium_paths.time_slice[0].constraints.pf_current[:].name)]
     for pf_name in pf_current_names:
         # results["CONSTRAINTS"]["PF_CURRENT"][pf_name]["EXACT"]
@@ -510,7 +510,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew
     # Passive conductors: for each loop the equilibrium fits, its degrees of freedom, which are the amplitudes the reconstruction fitted and
     # their current distributions, and the geometry of its filaments.
     # The loops the equilibrium fits, and their degrees of freedom, are `constraints/pf_passive_current(:)/dof(:)`, which
-    # `Equilibrium.copy_from_pf_passive_ids` made, the same on every time-slice. The fitted amplitudes are each time-slice's
+    # `GradShafranov.copy_from_pf_passive_ids` made, the same on every time-slice. The fitted amplitudes are each time-slice's
     # `passive_dof_values`, NaN on a time-slice which failed, in that order, which is also the order of the Greens tables, `greens_tables/grid/pf_passive`
     passive_dof_values: npt.NDArray[np.float64] = equilibrium.get(equilibrium_paths.time_slice[:].passive_dof_values)  # shape = [n_time, n_dof_total]
     # Each name is gathered into a numpy array of strings, which `tolist` turns into a list of `str`
@@ -560,7 +560,7 @@ def stage_2_map_results_to_database(self: "DatabaseWriterTokamakEnergyMDSplusNew
         results["CONSTRAINTS"]["PF_PASSIVE"][passive_name]["GEOMETRY"]["R"] = oblique_r + 0.5 * (side_alpha_r + side_beta_r)
         results["CONSTRAINTS"]["PF_PASSIVE"][passive_name]["GEOMETRY"]["Z"] = oblique_z + 0.5 * (side_alpha_z + side_beta_z)
 
-    # Pressure, from `constraints/pressure`, which `Equilibrium.copy_from_core_profiles_ids` makes from the core_profiles IDS when the fit
+    # Pressure, from `constraints/pressure`, which `GradShafranov.copy_from_core_profiles_ids` makes from the core_profiles IDS when the fit
     # settings include pressure, one constraint per point of `core_profiles/profiles_2d`, the same on every time-slice. Their
     # `reconstructed` and `position/psi` the equilibrium post-processor calculates
     pressure_names: npt.NDArray[np.str_] = equilibrium.get(equilibrium_paths.time_slice[0].constraints.pressure[:].name)

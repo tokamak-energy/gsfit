@@ -21,6 +21,7 @@ from . import rtgsfit_code_settings
 from . import rtgsfit_initial_conditions
 from . import sensor_replacement
 from . import tf
+from . import timeslices
 from . import wall
 from . import workflow
 
@@ -39,6 +40,7 @@ __all__ = [
     "rtgsfit_initial_conditions",
     "sensor_replacement",
     "tf",
+    "timeslices",
     "wall",
     "workflow",
 ]
