@@ -250,8 +250,8 @@ def test_rtgsfit_boundary_segment_self_inductance(delta_r: float, delta_z: float
 @pytest.mark.parametrize(
     ("delta_r", "delta_z", "reference_h", "relative_tolerance"),
     [
-        pytest.param(0.03, 0.03, 1.2023396742819062e-6, 2e-4, id="square"),
-        pytest.param(0.03, 0.01, 1.3545120376458807e-6, 2e-5, id="wider-than-tall"),
+        pytest.param(0.03, 0.03, 1.2023396742819062e-6, 2e-7, id="square"),
+        pytest.param(0.03, 0.01, 1.3545120376458807e-6, 2e-7, id="wider-than-tall"),
         pytest.param(0.01, 0.03, 1.3547121353169627e-6, 2e-7, id="taller-than-wide"),
     ],
 )
