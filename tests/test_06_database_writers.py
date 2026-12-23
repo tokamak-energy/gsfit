@@ -24,6 +24,7 @@ from gsfit.database_writers import get_database_writers
 from gsfit.database_writers.geqdsk import DatabaseWriterGeqdsk
 from gsfit.database_writers.log_file import DatabaseWriterLogFile
 from gsfit.database_writers.rtgsfit_mdsplus import DatabaseWriterRTGSFitMDSplus
+from gsfit.database_writers.rtgsfit_mdsplus.greens_with_boundary_points import self_inductance_rectangle_cross_section
 from gsfit.database_writers.tokamak_energy_mdsplus_new import DatabaseWriterTokamakEnergyMDSplusNew
 from gsfit.settings_schema.python.database_writer import DatabaseWriter
 from gsfit.settings_schema.python.database_writer import Geqdsk
@@ -230,6 +231,40 @@ def test_mdsplus_writers_map_but_do_not_write_without_write_to_mds() -> None:
     assert isinstance(database_writer_rtgsfit_mdsplus, DatabaseWriterRTGSFitMDSplus)
     assert database_writer_tokamak_energy_mdsplus_new.results["GLOBAL"]["IP"] == 400.0e3
     assert database_writer_rtgsfit_mdsplus.results["PRESHOT"]["N_R"] == 3
+
+
+@pytest.mark.parametrize(
+    ("delta_r", "delta_z", "reference_h"),
+    [
+        pytest.param(0.03, 0.0, 1.463802416912804e-6, id="horizontal"),
+        pytest.param(0.0, 0.03, 1.464035123882343e-6, id="vertical"),
+    ],
+)
+def test_rtgsfit_boundary_segment_self_inductance(delta_r: float, delta_z: float, reference_h: float) -> None:
+    # Reference values in H: the full elliptic Green's function averaged numerically over both source and receiver segments.
+    inductance = self_inductance_rectangle_cross_section(r=0.3, delta_r=delta_r, delta_z=delta_z)
+
+    assert inductance == pytest.approx(reference_h, rel=2e-7, abs=0.0)
+
+
+@pytest.mark.parametrize(
+    ("delta_r", "delta_z", "reference_h", "relative_tolerance"),
+    [
+        pytest.param(0.03, 0.03, 1.2023396742819062e-6, 2e-7, id="square"),
+        pytest.param(0.03, 0.01, 1.3545120376458807e-6, 2e-7, id="wider-than-tall"),
+        pytest.param(0.01, 0.03, 1.3547121353169627e-6, 2e-7, id="taller-than-wide"),
+    ],
+)
+def test_rtgsfit_rectangle_self_inductance(
+    delta_r: float,
+    delta_z: float,
+    reference_h: float,
+    relative_tolerance: float,
+) -> None:
+    # References are full elliptic Green's-function averages; Eq. (88) is an approximation to them.
+    inductance = self_inductance_rectangle_cross_section(r=0.3, delta_r=delta_r, delta_z=delta_z)
+
+    assert inductance == pytest.approx(reference_h, rel=relative_tolerance, abs=0.0)
 
 
 def test_geqdsk_writer_writes_each_file_into_the_working_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
